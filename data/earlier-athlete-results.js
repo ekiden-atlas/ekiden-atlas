@@ -54,7 +54,21 @@ const osakoResults=[
   status:gradeAtRace?'student':'OB',gradeAtRace,source,pb,verification:'primary'
 }));
 
+const niizuma2025Results = [
+  ['hyogo-district-ekiden','02-02',2,'男子第79回兵庫県郡市区対抗駅伝競走大会','5区（6.0km）','17:27',1,'1部・区間賞','https://www.haaa.jp/2024/eki/%E5%85%B5%E5%BA%AB%E9%83%A1%E5%B8%82%E5%8C%BA%E9%A7%85%E4%BC%9D%E7%B7%8F%E5%90%88%E6%88%90%E7%B8%BE_%E7%94%B7%E5%AD%90%E9%83%A8%E9%96%80%E9%A0%86%E4%BD%8D%E9%A0%86.pdf','加古川市（西脇工業高校）'],
+  ['u20-cross-country','02-22',2,'第40回U20日本陸上競技選手権大会・クロスカントリー競走','8km','23:27',3,'U20男子','https://www.jaaf.or.jp/files/competition/document/1916-7.pdf'],
+  ['hyogo-field','03-08',2,'兵庫フィールド記録会・長距離記録会','5000m','14:14.49',1,'記録会1組','https://haaa.jp/2024/field/web/rel034.html'],
+  ['ina','03-23',2,'第48回春の高校伊那駅伝','2区（7.52km）','23:11',6,'区間順位','https://www.ina-ekiden.jp/wpnew/wp-content/uploads/2025/03/2025danshi.pdf'],
+  ['toban-spring','04-05',3,'兵庫県高等学校陸上競技東播地区記録会','1500m','3:53.24',1,'決勝','https://www.haaa.jp/~koukou/touban/2025/tikubetsu/html/rel100.html'],
+  ['hyogo-relay-carnival','04-20',3,'第73回兵庫リレーカーニバル','5000m','14:17.41',1,'男子高校・決勝','https://www.jaaf.or.jp/files/competition/document/1932-7.pdf'],
+  ['toban-ih','05-10',3,'第65回東播高等学校陸上競技対校選手権大会','1500m','3:49.89',1,'決勝・大会新','https://www.haaa.jp/~koukou/touban/2025/IH/html/rel127.html']
+].map(([id,day,gradeAtRace,meet,event,time,rank,stage,source,unit='西脇工業高校'])=>({
+  id:'earlier-niizuma-2025-'+id,name:'新妻 遼己',year:2025,date:'2025-'+day,
+  gradeAtRace,status:'highSchool',unit,meet,event,time,rank,stage,source,verification:'primary'
+}));
+
 export const EARLIER_ATHLETE_RESULTS = [
+  ...niizuma2025Results,
   ...osakoResults,
   {
     id:'mashiko-2019-national-primary-cross-country',
