@@ -67,7 +67,21 @@ const niizuma2025Results = [
   gradeAtRace,status:'highSchool',unit,meet,event,time,rank,stage,source,verification:'primary'
 }));
 
+const masukoPrimaryResults = [
+  ['asakawa-22','2018-06-24',5,'かがみいしスポーツクラブ','第22回花火の里浅川ロードレース','2km','7:08',9,'16部・小学5・6年生男子','https://www.town.asakawa.fukushima.jp/information/uploads/2019/11/20180704rood01.pdf#page=31'],
+  ['fukushima-relay-carnival-28','2018-09-16',5,'鏡石第一小学校','第28回福島県小学生リレーカーニバル大会','1000m','3:17.89',6,'決勝4組2着・総合6位','https://gold.jaic.org/fukushima/kekka/2018/20180916-r.pdf'],
+  ['kagamiishi-road-13','2018-11-04',5,'鏡石第一小学校','第13回鏡石駅伝・ロードレース大会','2km','7:12',2,'第12部・小学5年男子2位（91人）・総合3位（156人）','https://runnet.jp/record/userRaceTopShowAction.do?raceId=200653'],
+  ['fukushima-distance-1','2019-04-07',6,'鏡石第一小学校','第1回福島県中長距離記録会','1000m','3:23.20',4,'小学男子・タイムレース2組','https://gold.jaic.org/fukushima/kekka/2019/20190407-No1-LD-R.pdf'],
+  ['asakawa-23','2019-06-23',6,'','第23回花火の里浅川ロードレース','2km','7:05',5,'16部・小学5・6年生男子5位（58人）・総合5位（124人）','https://runnet.jp/record/userResultRaceResultShowAction.do?numberCard=16044&raceId=218474'],
+  ['nishinosato-cross-3','2019-08-31',6,'','第3回西の郷クロスカントリー大会','1km','4:28',2,'小学6年生男子2位（17人）・総合5位（96人）','https://runnet.jp/record/userResultRaceResultShowAction.do?numberCard=12004&raceId=232133'],
+  ['iwase-primary','2019-10-03',6,'鏡石第一小学校','いわせ地区小学生陸上競技交流大会','1000m','—',2,'小学男子','https://ameblo.jp/mametime125/entry-12532772890.html','cited']
+].map(([id,date,gradeAtRace,unit,meet,event,time,rank,stage,source,verification='primary'])=>({
+  id:'masuko-primary-'+id,name:'増子 陽太',year:Number(date.slice(0,4)),date,
+  status:'primarySchool',gradeAtRace,unit,meet,event,time,rank,stage,source,verification
+}));
+
 export const EARLIER_ATHLETE_RESULTS = [
+  ...masukoPrimaryResults,
   ...niizuma2025Results,
   ...osakoResults,
   {
