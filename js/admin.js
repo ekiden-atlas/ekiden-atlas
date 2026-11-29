@@ -174,7 +174,7 @@ area.querySelector('#admin-restore')?.addEventListener('click',()=>setDeleted(fa
 }
 async function saveContent(event,base){
  event.preventDefault();
- const {t}=context;
+ const {t,toast}=context;
  if(!state.managedReady||!adminDb)return;
  const form=event.currentTarget;
  const fields=new FormData(form);
@@ -216,12 +216,14 @@ async function saveContent(event,base){
  try{
    const {error}=await adminDb.from('wsd_public_content').upsert({kind,record_key,payload,source_url,is_deleted:false},{onConflict:'kind,record_key'});
    if(error)throw error;
+   const message=t(kind==='result'?'adminResultPublished':'adminSaved');
+   if(form.isConnected){status(message);toast(message);}
    await loadData();
    if(!form.isConnected)return;
    current={kind,record_key};
    prefill=null;
    managedPane();
-   status(t(kind==='result'?'adminResultPublished':'adminSaved'));
+   status(message);
  }catch{if(form.isConnected)status(t('adminFailed'));}
  finally{button.disabled=false;}
 }
