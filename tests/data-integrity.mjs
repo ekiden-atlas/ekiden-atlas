@@ -155,7 +155,7 @@ assert.ok(!personalResults().some(row=>row.id===legacy.id));
 state.managed=[];
 state.rankings=[{athlete_name:'山口 竣平',event_name:'5000m',ranking_date:'2025-10-02',source_url:source},
  {athlete_name:'山口 竣平',event_name:'5000m',ranking_date:'2026-11-18',source_url:source}];
-assert.equal(worldRankings('山口竣平').filter(row=>row.event_name==='5000m').length,3);
+assert.equal(worldRankings('山口竣平').filter(row=>row.event_name==='5000m').length,1);
 assert.equal(worldRankings('山口竣平')[0].ranking_date,'2026-11-24');
 console.log('PASS: legacy archive coverage, dated ranks, and precedence of personal-result overrides.');
 

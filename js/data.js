@@ -163,9 +163,17 @@ export function worldRankings(name){
    return old?{...x,record_key:worldRankKey(old)}:x;
  });
  const rows=applyManaged('world_rank',prior,worldRankKey,overrides);
- return rows.filter(x=>x.ranking_date&&x.source_url&&(!name||nameSearch(x.athlete_name)===nameSearch(name)))
-   .sort((a,b)=>String(b.ranking_date??'').localeCompare(String(a.ranking_date??''))||
+ const ranked=rows.filter(x=>x.ranking_date&&x.source_url&&(!name||nameSearch(x.athlete_name)===nameSearch(name)))
+   .sort((a,b)=>String(b.ranking_date).localeCompare(String(a.ranking_date))||
+     Number(Boolean(b._managed))-Number(Boolean(a._managed))||
+     Number(b.rank_basis==='official')-Number(a.rank_basis==='official')||
      (a.world_rank??Infinity)-(b.world_rank??Infinity));
+ const latest=new Map();
+ for(const row of ranked){
+   const key=JSON.stringify([nameSearch(row.athlete_name),recordLabel(row.event_name).replace(/\s/g,'').toLowerCase()]);
+   if(!latest.has(key))latest.set(key,row);
+ }
+ return [...latest.values()];
 }
 function legacyPatch(kind,list,keyFn){
  const edits=state.legacyEdits.filter(x=>x.entity_type===kind);
