@@ -1,10 +1,10 @@
 // Factual records verified against the linked public sources.
 const niizuma2024 = [
-  ["ina", "03-24", 1, "第47回春の高校伊那駅伝", "4区", "26:49", 4, "9.1km・チーム総合21位", "https://www.ina-ekiden.jp/wpnew/wp-content/uploads/2025/03/2024danshi.pdf"],
+  ["ina", "03-24", 1, "第47回春の高校伊那駅伝", "4区", "26:49", 4, "9.1km・区間順位・チーム総合21位", "https://www.ina-ekiden.jp/wpnew/wp-content/uploads/2025/03/2024danshi.pdf"],
   ["toban-spring", "04-06", 2, "兵庫県高等学校地区別陸上競技記録会 東播地区", "1500m", "3:54.71", 1, "", "https://www.haaa.jp/~koukou/touban/2024/tikubetsu/top8"],
   ["toban-ih", "05-12", 2, "第64回東播高等学校陸上競技対校選手権大会", "5000m", "14:49.46", 1, "タイムレース総合", "https://www.haaa.jp/~koukou/touban/2024/IH/html/rel161.html"],
-  ["hyogo-ih", "06-02", 2, "第77回兵庫県高等学校陸上競技対校選手権大会", "5000m", "14:33.40", 1, "タイムレース総合", "https://www.haaa.jp/~koukou/2024/ih/html/rel258.html"],
-  ["hyogo-champs", "07-06", 2, "第92回兵庫陸上競技選手権大会", "1500m", "3:48.06", 1, "タイムレース総合", "https://gold.jaic.org/hyogo/i/24/24hyo/rel159.html"],
+  ["hyogo-ih", "06-02", 2, "第77回兵庫県高等学校陸上競技対校選手権大会", "5000m", "14:33.40", 1, "タイムレース2組1着・総合1位", "https://www.haaa.jp/~koukou/2024/ih/html/rel258.html"],
+  ["hyogo-champs", "07-06", 2, "第92回兵庫陸上競技選手権大会", "1500m", "3:48.06", 1, "タイムレース4組1着・総合1位", "https://gold.jaic.org/hyogo/i/24/24hyo/rel159.html"],
   ["national-ih-heat", "07-30", 2, "第77回全国高等学校陸上競技対校選手権大会", "5000m", "13:55.20", 1, "予選2組・決勝進出", "https://gold.jaic.org/jaic/member/okayama/2024/77IH/77m-results.pdf"],
   ["national-ih-final", "07-31", 2, "第77回全国高等学校陸上競技対校選手権大会", "5000m", "13:52.24", 6, "決勝", "https://gold.jaic.org/jaic/member/okayama/2024/77IH/77m-results.pdf"],
   ["hyogo-youth", "08-22", 2, "第76回兵庫県高等学校ユース陸上競技対校選手権大会", "5000m", "14:16.03", 1, "2年男子・決勝・大会新", "https://koukou-rikujou.info/data/2024/2024_shinjin_hyougo_result.pdf"],
