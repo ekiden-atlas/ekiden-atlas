@@ -115,9 +115,12 @@ export const SCHOOL_RESULTS = [
   masukoSchool('2024-fukushima-cities','2024-11-17',2,'highSchool','鏡石町','第36回市町村対抗福島県縦断駅伝競走大会','駅伝2区','24:02',1,'8.2km・区間賞','https://newsdig.tbs.co.jp/articles/-/1556631?page=2','cited'),
   masukoSchool('2025-cross','2025-02-22',2,'highSchool','学法石川','第40回U20日本陸上競技選手権大会クロスカントリー競走','8km','23:24',2,'U20男子・クロスカントリー','https://www.jaaf.or.jp/competition/detail/1916/'),
   masukoSchool('2025-ina','2025-03-23',2,'highSchool','学法石川','第48回春の高校伊那駅伝','駅伝4区','30:53',75,'9.1km・区間順位','https://nrk-dir.jp/pdf/2025/25170541m.pdf'),
+  masukoSchool('2025-fukushima-kennan','2025-05-10',3,'highSchool','学法石川','第71回福島県高等学校体育大会陸上競技大会 県南地区予選','5000m','14:33.69',1,'決勝','https://www.f-kennan.com/app/download/7793195551/R7+%E8%A8%98%E5%85%A5%E3%83%97%E3%83%AD.pdf?t=1773040704','primary'),
+  masukoSchool('2025-tohoku-ih','2025-06-14',3,'highSchool','学法石川','第80回東北高等学校陸上競技大会','5000m','14:16.62',7,'決勝','https://info-ch.net/250522246-rikujou-results/','cited'),
+  masukoSchool('2025-nittai-323','2025-10-05',3,'highSchool','学法石川','第323回日本体育大学長距離競技会 兼 第17回日体大チャレンジゲームズ','5000m','13:34.84',3,'NCG男子5000m・日本人1着','https://worldathletics.org/competition/calendar-results/results/7232038','primary'),
   masukoSchool('2025-mdc','2025-09-23',3,'highSchool','学法石川','ミドルディスタンスサーキット アドバンス東北','2000m','5:10.47',1,'決勝・当時の高校最高記録','https://www.rikujyokyogi.co.jp/archives/185007','cited'),
   masukoSchool('2025-fukushima-high','2025-10-23',3,'highSchool','学法石川','第70回福島県高等学校駅伝競走大会','駅伝1区','28:20',1,'10km・区間新記録','https://gold.jaic.org/fukushima/kekka/2025/1023/rel00101.html'),
-  masukoSchool('2025-nittai','2025-11-16',3,'highSchool','学法石川','第324回日本体育大学長距離競技会 兼 第18回日体大チャレンジゲームズ','5000m','13:27.26',4,'チャレンジゲームズ','https://tasukikeifu.com/ja/players/person-e5a297e5ad9020e999bde5a4','cited'),
+  masukoSchool('2025-nittai','2025-11-16',3,'highSchool','学法石川','第324回日本体育大学長距離競技会 兼 第18回日体大チャレンジゲームズ','5000m','13:27.26',4,'チャレンジゲームズ','https://worldathletics.org/records/toplists/middlelong/5000-metres/all/men/u20/2025?page=3'),
   ...[
     ['2019-fukushima','2019-10-24',1,'第64回福島県高等学校駅伝競走大会',2,'8:24',1,'区間賞','https://gold.jaic.org/fukushima/kekka/2019/1024/20191024-r.pdf'],
     ['2019-national','2019-12-22',1,'第70回全国高等学校駅伝競走大会',2,'8:15',8,'','https://gold.jaic.org/jaic/member/okayama/2019/1222/2019M70-ekiden.pdf'],
