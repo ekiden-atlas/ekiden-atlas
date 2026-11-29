@@ -831,7 +831,7 @@ async function render(){detachAdmin();canManageProfileResults=false;const path=d
  return;
 }if(current==='submissions'){
  app.innerHTML=pageIntro('submissionTitle','submissionIntro')+`<section class="wrap section" id="submission-root"><p role="status">${E(t('loading'))}</p></section>`;
- await renderSubmissions(document.querySelector('#submission-root'),{t,E,sourceLink});
+ await renderSubmissions(document.querySelector('#submission-root'),{t,E,sourceLink,toast});
  return;
 }if(current==='home')app.innerHTML=renderHome();if(current==='athletes')app.innerHTML=renderAthletes();if(current==='schedule')app.innerHTML=renderSchedule();if(current==='results'){app.innerHTML=renderResults();restoreResultView();updateResults();}applyArchiveRoute(tab);if(current==='archive')app.innerHTML=renderArchive(tab);if(current==='guide'){
  app.innerHTML=renderGuide();

@@ -26,7 +26,7 @@ function athletePicker(t,E){
  <option value="" disabled selected>${E(t('submissionChooseAthlete'))}</option>${options}</select></label>`;
 }
 
-export async function renderSubmissions(root,{t,E,sourceLink,messageKey}){
+export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
  const params=new URLSearchParams(location.hash.split('?')[1]);
  const resultId=params.get('result');
  const history=params.has('history');
@@ -53,7 +53,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,messageKey}){
    if(!root.isConnected)return;
    const admin=adminRole?.data===true;
    const canReview=admin||reviewRole?.data===true;
-   const bindLogout=()=>bindSiteLogout(root,db,t,()=>renderSubmissions(root,{t,E,sourceLink}));
+   const bindLogout=()=>bindSiteLogout(root,db,t,()=>renderSubmissions(root,{t,E,sourceLink,toast}));
    if(!user||(!review&&!canSubmit)){
      root.innerHTML=`${user?`<p>${E(t('submissionGoogleRequired'))}</p>`:''}
      <p>${E(t('submissionLoginNotice'))} <a href="#privacy">${E(t('privacyTitle'))}</a></p>
@@ -219,7 +219,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,messageKey}){
      form.reset();
      status.textContent=t('submissionSent');
      root.querySelector('[data-submission-return]').innerHTML=returnLink;
-     await renderSubmissions(root,{t,E,sourceLink,messageKey:'submissionSent'});
+     await renderSubmissions(root,{t,E,sourceLink,toast,messageKey:'submissionSent'});
      button.disabled=false;
    };
    root.querySelectorAll('[data-review-form]').forEach(form=>{form.onsubmit=async event=>{
@@ -240,8 +240,13 @@ export async function renderSubmissions(root,{t,E,sourceLink,messageKey}){
        if(selfEdit)update.eq('revision',row.revision);
        const {data,error}=await update.select('id').maybeSingle();
        if(error||!data)throw error||{code:'40001'};
+       const messageKey=decision==='published'?'adminResultPublished':'adminSaved';
+       if(form.isConnected){
+         status.textContent=t(messageKey);
+         if(review)toast(t(messageKey));
+       }
        await loadData();
-       await renderSubmissions(root,{t,E,sourceLink});
+       if(form.isConnected)await renderSubmissions(root,{t,E,sourceLink,toast,messageKey});
      }catch(error){status.textContent=t(submissionErrorKey(error,'submissionReviewFailed'));}
      finally{buttons.forEach(item=>{item.disabled=false;});}
    };});
