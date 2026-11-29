@@ -80,7 +80,46 @@ const masukoPrimaryResults = [
   status:'primarySchool',gradeAtRace,unit,meet,event,time,rank,stage,source,verification
 }));
 
+const niizumaEarlyResults = [
+  ["2021-04-25", "hyogo-relay-carnival", "3000m", "8:59.79", 1, "第69回兵庫リレーカーニバル", "中学男子・決勝", "https://www.haaa.jp/2021/rc/2021%E5%85%B5%E5%BA%AB%E3%83%AA%E3%83%AC%E3%82%AB%E8%A8%98%E5%85%A5%E3%83%97%E3%83%AD.pdf"],
+  ["2021-08-19", "national-ih-heat", "1500m", "4:10.83", 6, "第48回全日本中学校陸上競技選手権大会", "予選4組", "https://www.jaaf.or.jp/files/competition/document/1564-7.pdf"],
+  ["2021-09-25", "hyogo-youth-3000", "3000m", "8:49.57", 1, "第24回兵庫県中学校陸上競技新人大会", "2年男子・決勝・大会新", "https://www.haaa.jp/~tyuu/28hyogo/taikai/jouhou/R3nendo_2021/11%20shinjin_senshuken/2021_ken_shinjin/result/kinyuu_pro/all_result/kinyuu_proguramu.pdf"],
+  ["2021-09-26", "hyogo-youth-1500", "1500m", "4:07.48", 1, "第24回兵庫県中学校陸上競技新人大会", "2年男子・決勝・大会新", "https://www.haaa.jp/~tyuu/28hyogo/taikai/jouhou/R3nendo_2021/11%20shinjin_senshuken/2021_ken_shinjin/result/kinyuu_pro/all_result/kinyuu_proguramu.pdf"],
+  ["2021-10-22", "u16-heat", "1000m", "2:33.10", 2, "第52回U16陸上競技大会", "予選1組・決勝進出", "https://www.jaaf.or.jp/files/upload/202110/22_203158.pdf"],
+  ["2021-10-22", "u16-final", "1000m", "2:32.83", 5, "第52回U16陸上競技大会", "決勝", "https://www.jaaf.or.jp/files/upload/202110/22_203158.pdf"],
+  ["2021-11-20", "hyogo-ekiden", "駅伝4区", "9:18", 1, "第70回兵庫県中学校男子駅伝競走大会", "区間新", "https://www.haaa.jp/~tyuu/28hyogo/taikai/jouhou/R3nendo_2021/6%20soutai/ken_ekiden/result/2021_ken_ekiden_kinyuu_pro.pdf"],
+  ["2021-11-23", "hyogo-selection", "3000m", "8:40.24", 1, "全国都道府県駅伝大会 兵庫県中学生代表選手選考会", "決勝", "https://www.haaa.jp/~tyuu/28hyogo/taikai/jouhou/R3nendo_2021/13%20ekiden_senkoukai/2021_todoufuken_ekiden_senkoukai_kinyu_pro.pdf"],
+  ["2021-11-27", "kakogawa-road", "3km", "8:56", 1, "第72回加古川市民ロードレース大会", "男子中学2年・大会新", "https://www.wildgrass28.jp/KAKOGAWA-RIKKYO/KIROKU-ROOM/ROADRACE/KIROKU-B/KKRRBI.pdf"],
+  ["2022-05-03", "hyogo-cities-track", "3000m", "8:37.67", 1, "第75回兵庫県郡市区対抗陸上競技大会", "中学男子・大会新", "https://www.haaa.jp/2022/gsk/2022%E9%83%A1%E5%B8%82%E5%8C%BA-top8.pdf"],
+  ["2022-07-26", "hyogo-ih-1500", "1500m", "3:57.33", 2, "第66回兵庫県中学校総合体育大会 陸上競技", "決勝", "https://www.haaa.jp/~tyuu/28hyogo/taikai/jouhou/R4nendo_2022/6%20soutai/ken_soutai/result/2022_ken_soutai_result_pro.pdf"],
+  ["2022-08-08", "kinki-ih", "1500m", "3:55.32", 1, "第71回近畿中学校総合体育大会 陸上競技", "決勝・当時の兵庫中学新記録", "https://narariku29.sakura.ne.jp/kinkiweb/2022-kinki/2022kinki-Top8.pdf"],
+  ["2022-10-09", "kokutai-heat", "3000m", "8:20.11", 4, "第77回国民体育大会", "少年男子B・予選1組・決勝進出", "https://www.pref.tochigi.lg.jp/tochigikokutai2022/kokutai/prefecture_28_010.html"],
+  ["2022-10-10", "kokutai-final", "3000m", "8:16.78", 4, "第77回国民体育大会", "少年男子B・決勝", "https://www.pref.tochigi.lg.jp/tochigikokutai2022/kokutai/detail_20221010_01032250030.html"],
+  ["2022-11-19", "hyogo-ekiden", "駅伝6区", "9:12", 1, "第71回兵庫県中学校男子駅伝競走大会", "3.2km・区間新・チーム総合優勝", "https://www.kobe-np.co.jp/news/sports/202211/0015822667.shtml", "cited"],
+  ["2022-11-23", "hyogo-selection", "3000m", "8:29.88", 1, "全国都道府県対抗駅伝大会 兵庫県中学生代表選手選考会", "大会新", "https://www.haaa.jp/~tyuu/28hyogo/taikai/jouhou/R4nendo_2022/13%20ekiden_senkoukai/kinyupuro.pdf"],
+  ["2022-12-04", "kinki-ekiden", "駅伝1区", "9:00", 1, "第71回近畿中学校総合体育大会 駅伝競走", "区間賞・チーム総合優勝", "https://blog.neet-shikakugets.com/kinki-chugaku-ekiden-2022", "cited"],
+  ["2022-12-18", "national-ekiden", "駅伝1区", "9:05", 1, "第30回全国中学校駅伝大会", "3km・区間賞・チーム総合5位", "https://www.rikujyokyogi.co.jp/archives/89102", "cited"],
+  ["2023-02-05", "hyogo-cities", "駅伝3区", "8:57", 1, "男子第77回兵庫県郡市区対抗駅伝競走大会", "3km・1部区間賞", "https://www.wsresult.com/Results/2023/20230205_01/EDXCResult02.pdf"],
+  ["2023-05-26", "hyogo-ih-heat", "1500m", "3:59.07", 3, "第76回兵庫県高等学校陸上競技対校選手権大会", "予選2組・決勝進出", "https://koukou-rikujou.info/data/2023/2023_soutai_hyougo_result.pdf"],
+  ["2023-05-26", "hyogo-ih-final", "1500m", "3:57.84", 5, "第76回兵庫県高等学校陸上競技対校選手権大会", "決勝・近畿大会進出", "https://koukou-rikujou.info/data/2023/2023_soutai_hyougo_result.pdf"],
+  ["2023-07-23", "toban-youth", "5000m", "14:36.10", 1, "第75回兵庫県高等学校ユース陸上競技対校選手権大会 東播地区予選会", "1年男子", "https://www.haaa.jp/~koukou/touban/2023/yu-su/yu-su_top8.pdf"],
+  ["2023-07-29", "kakogawa-night", "3000m", "8:15.79", 1, "加古川ナイター陸上競技記録会", "総合順位", "https://games.athleteranking.com/dataopen/202307292036022_url_file1.pdf"],
+  ["2023-08-24", "hyogo-youth", "5000m", "14:41.54", 1, "第75回兵庫県高等学校ユース陸上競技対校選手権大会", "1年男子・決勝", "https://haaa.jp/~koukou/2023/youth/html/rel086.html"],
+  ["2023-09-17", "kinki-youth", "5000m", "14:17.93", 1, "第56回近畿高等学校ユース陸上競技対校選手権大会", "1年男子・決勝・大会新", "https://blog.neet-shikakugets.com/kinki-koukou-youth-2023", "cited"],
+  ["2023-10-16", "kokutai-heat", "3000m", "8:18.02", 1, "特別国民体育大会（鹿児島大会）", "少年男子B・予選2組・決勝進出", "https://gold.jaic.org/jaic/member/kagosima/2023/result/kokutai/rel057.html"],
+  ["2023-10-17", "kokutai-final", "3000m", "8:07.47", 2, "特別国民体育大会（鹿児島大会）", "少年男子B・決勝", "https://gold.jaic.org/jaic/member/kagosima/2023/result/kokutai/rel188.html"],
+  ["2023-11-05", "hyogo-ekiden", "駅伝1区", "30:56", 5, "第78回兵庫県高等学校駅伝競走大会", "10km・チーム総合3位", "https://www.haaa.jp/~koukou/2023/eki/html/rel00101.html"],
+  ["2023-11-26", "kinki-ekiden", "駅伝1区", "29:41", 4, "第74回近畿高等学校駅伝競走大会", "10km・チーム総合6位", "https://runnersjournaljp.livedoor.blog/archives/35431211.html", "cited"],
+].map(([date,id,event,time,rank,meet,stage,source,verification='primary'])=>{
+  const year=Number(date.slice(0,4));
+  const highSchool=date>='2023-04-01';
+  return {id:'earlier-niizuma-'+year+'-'+id,name:'新妻 遼己',year,date,event,time,rank,meet,stage,source,verification,
+    status:highSchool?'highSchool':'middleSchool',gradeAtRace:highSchool?1:year===2021?2:3,
+    unit:id.startsWith('hyogo-cities')?'加古川市（平岡中）':highSchool?'西脇工業高校':'平岡中'};
+});
+
 export const EARLIER_ATHLETE_RESULTS = [
+  ...niizumaEarlyResults,
   ...masukoPrimaryResults,
   ...niizuma2025Results,
   ...osakoResults,
