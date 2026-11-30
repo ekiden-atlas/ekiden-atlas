@@ -4,7 +4,7 @@ import {KINDS,KIND_LABELS} from './admin-content-types.js';
 import {bindFeedbackInbox} from './feedback.js';
 import {raceFields,bindRelayLegs,racePayload} from './admin-result-forms.js';
 import {meetLabel,recordLabel} from './record-names.js';
-import {getDb,checkAdmin,state,loadData,athletes,ekiden,schoolRecords,alltimeRankings,personalResults,specialtyPbs,sectionRecords,worldRankings,worldRankKey,comparisonRankings,ekidenKey,alltimeKey,schoolKey} from './data.js';
+import {getDb,checkAdmin,state,loadData,managedContentFields,rememberManagedContent,athletes,ekiden,schoolRecords,alltimeRankings,personalResults,specialtyPbs,sectionRecords,worldRankings,worldRankKey,comparisonRankings,ekidenKey,alltimeKey,schoolKey} from './data.js';
 let adminRoot=null,context=null,adminDb=null;
 let tab='managed',current=null,prefill=null,submission=null,draftKind='result';
 const longDistanceSources=new Set(OFFICIAL_LONG_DISTANCE_ROSTER.map(member=>member.source_url));
@@ -65,6 +65,8 @@ export async function renderAdminPage(root,ctx){adminRoot=root;context=ctx;
      prefill=null;
    }
    adminDb=db;
+   root.dataset.resultReturn=returnToProfile;
+   root.dataset.returnRecord=params.get('result')||'';
    root.innerHTML=`<h1>${E(t('adminTitle'))}</h1><p>${E(t('adminDesc'))}</p>
    <div class="admin-actions">
    ${returnToProfile?`<a class="btn" href="${E(returnToProfile)}">${E(t('profileResultBack'))}</a>`: ''}
@@ -177,6 +179,7 @@ async function saveContent(event,base){
  const {t,toast}=context;
  if(!state.managedReady||!adminDb)return;
  const form=event.currentTarget;
+ const {resultReturn,returnRecord}=adminRoot.dataset;
  const fields=new FormData(form);
  const kind=current?.kind||String(fields.get('kind'));
  const source_url=String(fields.get('source_url')).trim();
@@ -214,12 +217,18 @@ async function saveContent(event,base){
  if(button.disabled)return;
  button.disabled=true;
  try{
-   const {error}=await adminDb.from('wsd_public_content').upsert({kind,record_key,payload,source_url,is_deleted:false},{onConflict:'kind,record_key'});
+   const {data,error}=await adminDb.from('wsd_public_content')
+     .upsert({kind,record_key,payload,source_url,is_deleted:false},{onConflict:'kind,record_key'})
+     .select(managedContentFields).single();
    if(error)throw error;
+   rememberManagedContent(data);
    const message=t(kind==='result'?'adminResultPublished':'adminSaved');
-   if(form.isConnected){status(message);toast(message);}
-   await loadData();
    if(!form.isConnected)return;
+   toast(message);
+   if(kind==='result'&&resultReturn&&record_key===returnRecord){
+     location.replace(resultReturn);
+     return;
+   }
    current={kind,record_key};
    prefill=null;
    managedPane();

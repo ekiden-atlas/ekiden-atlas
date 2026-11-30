@@ -4,7 +4,7 @@ import {submissionErrorKey} from './submission-errors.js';
 import {submissionBadgeMarkup,watchSubmissionBadge} from './submission-badge.js';
 import {readOtherSubmissions,renderOtherSubmissions} from './other-submissions.js';
 import {OFFICIAL_LONG_DISTANCE_ROSTER} from '../data/official-club-roster.js';
-import {getDb,personalResults,state,loadData,athletes,nameSearch,officialAthleteName} from './data.js';
+import {getDb,personalResults,state,managedContentFields,rememberManagedContent,athletes,nameSearch,officialAthleteName} from './data.js';
 import {meetLabel,recordLabel} from './record-names.js';
 
 const table='wsd_atlas_result_submissions';
@@ -169,7 +169,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
        groups.get(key).rows.push(row);
      }
      listing=[...groups.values()].map(({name,rows:entries})=>`<section class="submission-list">
-     <h3 class="submission-group-title">${E(name)} <span class="tag">${E(t(history?'submissionAthleteReviewed':'submissionAthletePending',{count:entries.length}))}</span></h3>
+     <h3 class="submission-group-title">${E(name)} <span class="tag" data-result-group-count>${E(t(history?'submissionAthleteReviewed':'submissionAthletePending',{count:entries.length}))}</span></h3>
      ${entries.map(renderRow).join('')}</section>`).join('');
    }else listing=rows.map(renderRow).join('');
    root.innerHTML=`
@@ -195,7 +195,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
    </form>`:''}
    <p role="status" data-submission-status>${messageKey?E(t(messageKey)):''}</p>
    <div data-submission-return>${successLink}</div>
-   <div class="submission-list">${listing||`<p>${E(t('empty'))}</p>`}</div>
+   <div class="submission-list" data-result-submissions>${listing||`<p>${E(t('empty'))}</p>`}</div>
    ${upgraded&&!target?'<section data-other-submissions></section>':''}`;
    watchSubmissionBadge(root,db,t);
    bindLogout();
@@ -231,7 +231,9 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
      const row=rows.find(item=>item.id===form.dataset.id);
      const version=state.managed.find(item=>item.kind==='result'&&item.record_key===row.target_key)?.updated_at||null;
      const buttons=form.querySelectorAll('button:not(:disabled)');
+     if(!buttons.length)return;
      buttons.forEach(item=>{item.disabled=true;});
+     status.textContent=t('submissionSending');
      try{
        const changes=(upgraded&&decision==='published')||decision==='pending'
          ?formValues(form):{};
@@ -241,13 +243,28 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
        const {data,error}=await update.select('id').maybeSingle();
        if(error||!data)throw error||{code:'40001'};
        const messageKey=decision==='published'?'adminResultPublished':'adminSaved';
+       if(!review){
+         if(form.isConnected)await renderSubmissions(root,{t,E,sourceLink,toast,messageKey});
+         return;
+       }
        if(form.isConnected){
          status.textContent=t(messageKey);
-         if(review)toast(t(messageKey));
+         toast(t(messageKey));
+         const group=form.closest('section');
+         form.closest('article').remove();
+         const remaining=group.querySelectorAll('[data-review-form]').length;
+         if(remaining)group.querySelector('[data-result-group-count]').textContent=t('submissionAthletePending',{count:remaining});
+         else group.remove();
+         const listing=root.querySelector('[data-result-submissions]');
+         if(!listing.children.length)listing.innerHTML=`<p>${E(t('empty'))}</p>`;
        }
-       await loadData();
-       if(form.isConnected)await renderSubmissions(root,{t,E,sourceLink,toast,messageKey});
-     }catch(error){status.textContent=t(submissionErrorKey(error,'submissionReviewFailed'));}
+       if(decision==='published'){
+         const key=row.target_key||'submission-'+row.id;
+         const {data:published}=await db.from('wsd_public_content').select(managedContentFields)
+           .eq('kind','result').eq('record_key',key).maybeSingle();
+         if(published)rememberManagedContent(published);
+       }
+     }catch(error){if(form.isConnected)status.textContent=t(submissionErrorKey(error,'submissionReviewFailed'));}
      finally{buttons.forEach(item=>{item.disabled=false;});}
    };});
    const other=root.querySelector('[data-other-submissions]');
