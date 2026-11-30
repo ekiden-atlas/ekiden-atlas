@@ -15,6 +15,17 @@ const races=[
  ['2024-06-30',2,'第40回U20日本陸上競技選手権大会','3000m','8:03.60',3,'決勝','https://www.jaaf.or.jp/gallery/article/20421/'],
  ['2024-07-28',2,interHighMeet,'1500m','3:49.60',2,'予選4組',interHigh],
  ['2024-07-29',2,interHighMeet,'1500m','3:46.98',4,'決勝',interHigh],
+ ["2025-04-19",3,"第1回鳥取県東部土曜陸上記録会","800m","1:54.75",1,"決勝7組","https://jaaf-tottori.com/cms/wp-content/uploads/2025/04/20250419%E6%9D%B1%E9%83%A8%E5%9C%9F%E6%9B%9C%E8%A8%98%E9%8C%B2%E4%BC%9A%E2%91%A0.pdf"],
+ ["2025-04-19",3,"第1回鳥取県東部土曜陸上記録会","1500m","3:56.94",1,"決勝4組","https://jaaf-tottori.com/cms/wp-content/uploads/2025/04/20250419%E6%9D%B1%E9%83%A8%E5%9C%9F%E6%9B%9C%E8%A8%98%E9%8C%B2%E4%BC%9A%E2%91%A0.pdf"],
+ ["2025-04-29",3,"第59回織田幹雄記念国際陸上競技大会","5000m","13:51.20",1,"決勝1組","https://chuo-ldt.net/2025/05/02/250429result/","cited"],
+ ["2025-05-03",3,"第79回鳥取県陸上競技選手権大会","1500m","4:12.09",1,"予選3組・決勝進出","https://jaaf-tottori.com/cms/wp-content/uploads/2025/05/20250504tottorikensen_result.pdf","primary","heat"],
+ ["2025-05-03",3,"第79回鳥取県陸上競技選手権大会","1500m","3:48.64",1,"決勝・大会新","https://jaaf-tottori.com/cms/wp-content/uploads/2025/05/20250504tottorikensen_result.pdf"],
+ ["2025-05-24",3,"第2回京都産業大学競技会","3000m","8:16.36",1,"タイムレース決勝3組","https://trackfield.kkse.jp/app/uploads/2025/04/38154225782e58550444e80e8d498f61.pdf"],
+ ["2025-06-08",3,"第68回鳥取市陸上選手権大会","1500m","3:50.92",1,"タイムレース5組・総合1位・大会新","https://jaaf-tottori.com/cms/wp-content/uploads/2025/06/20250607results_tottori.pdf"],
+ ["2025-06-28",3,"第65回全国男鹿駅伝競走大会 高校男子","1区（9.5km）","28:16",null,"オープン参加・区間参考1位","https://oganavi.com/ekiden/sheet/2025/result_hs_m.pdf"],
+ ["2025-09-06",3,"第4回雲南市陸協記録会","3000m","8:05.07",1,"決勝6組","https://info-ch.net/rikujou-250813-058/","cited"],
+ ["2025-10-05",3,"第45回日本海駅伝競走大会","1区（10km）","29:20",1,"区間賞・鳥取城北高Ａ","https://info-ch.net/rikujou-250906-126/","cited"],
+ ["2026-03-08",3,"第77回金栗杯玉名ハーフマラソン大会","10km","29:15",1,"男子10km","https://www.city.tamana.lg.jp/dl?q=177368_filelib_b8f3db7f90f2e95c148d25a89c952500.pdf"],
  ['2025-07-13',3,'第239回東海大学長距離競技会','1500m','3:43.23',1,'13組','https://www.go-tokai-ekiden.com/file/239_result.pdf'],
  ['2025-09-20',3,'第2回中国実業団長距離記録会','5000m','13:43.59',4,'タイムレース','https://blog.neet-shikakugets.com/chugoku-jitsugyodan-ld-2025-0920','cited'],
  ['2025-09-27',3,u20Meet,'5000m','13:44.44',1,'決勝',u20Results],
@@ -24,8 +35,8 @@ const races=[
  ['2026-02-01',3,'第80回南九州駅伝競走大会','1区（12.1km）','34:44',1,'区間賞・区間新','https://www.miyariku.org/keitai/result/2026/02_minami/s01.html'],
 ];
 
-export const HONDA_SCHOOL_RESULTS=races.map(([date,gradeAtRace,meet,event,time,rank,stage,source,verification='primary'])=>({
- id:`honda-school-${date}-${event}`,name:'本田 桜二郎',year:Number(date.slice(0,4)),date,gradeAtRace,
+export const HONDA_SCHOOL_RESULTS=races.map(([date,gradeAtRace,meet,event,time,rank,stage,source,verification='primary',idSuffix=''])=>({
+ id:`honda-school-${date}-${event}${idSuffix ? `-${idSuffix}` : ''}`,name:'本田 桜二郎',year:Number(date.slice(0,4)),date,gradeAtRace,
  status:'highSchool',unit:gradeAtRace===3?'鳥取城北高等学校':'大牟田高等学校',
  meet,event,time,rank,stage,source,verification
 }));
