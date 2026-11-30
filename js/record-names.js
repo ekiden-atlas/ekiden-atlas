@@ -1,6 +1,19 @@
 // Display translations only. The imported labels, source links and record keys stay searchable.
 // Standard athletics categories such as U20 and measurement units retain their event notation.
 const meetLabels = new Map([
+  ["Hong Kong Association of Athletics Affiliates Hong Kong Athletics Series 2023 - Series ２", "香港陸上競技シリーズ2023 第2戦"],
+  ["TOKOROZAWAゲームズSpring 2023(1日目)", "所沢ゲームズ春季大会2023（1日目）"],
+  ["TOKOROZAWAゲームズSpring 2023(2日目)", "所沢ゲームズ春季大会2023（2日目）"],
+  ["2023日本学生陸上競技個人選手権大会兼FISUワールドユニバーシティーゲームズ(成都)日本代表選手選考競技会", "2023日本学生陸上競技個人選手権大会 兼 ワールドユニバーシティーゲームズ（成都）日本代表選考競技会"],
+  ["FISUワールドユニバーシティゲームズ", "ワールドユニバーシティゲームズ"],
+  ["Meeting International d’Athletisme de la Province de Liege", "リエージュ国際陸上競技大会"],
+  ["KBC NACHT Heusden-Zolder(De Veen)", "ヒュースデン＝ゾルダー国際陸上競技大会"],
+  ["第11回wttk・田園クラブ中距離記録挑戦会", "第11回ダブリューティーティーケー・田園クラブ中距離記録挑戦会"],
+  ["日本グランプリシリーズ グレード1 yogiboアスレチックチャレンジカップ2023", "日本グランプリシリーズ グレード1 ヨギボーアスレチックチャレンジカップ2023"],
+  ["Birell 10K Race 2023", "ビレル10kmロードレース2023"],
+  ["Copenhagen Half Marathon 2023", "コペンハーゲンハーフマラソン2023"],
+  ["日本グランプリシリーズ グレード3 リポビタンSports MIDDLE DISTANCE CIRCUIT in TOKYO2023", "日本グランプリシリーズ グレード3 リポビタンスポーツ ミドルディスタンスサーキット東京2023"],
+  ["第12回 wttk・田園クラブ中距離記録挑戦会", "第12回ダブリューティーティーケー・田園クラブ中距離記録挑戦会"],
   ["东京马拉松", "東京マラソン"],
   ["Tokyo Road Race", "東京ロードレース"],
   ["关东IC", "関東学生陸上競技対校選手権大会"],
