@@ -375,6 +375,18 @@ function renderAthleteHonors(rows){
  </tr></thead><tbody>${rows.map(row=>`<tr><td>${E(row.year)}</td><td><a href="${raceArchiveLink(row.race,row.year)}">${E(raceName(row.race))}</a></td>
  <td>${E(row.leg)}</td><td class="mono">${E(row.time)}</td><td>${honorBadges(row.honors)}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
+function ekidenMeetIdentity(meet){
+ const label=meet.normalize('NFKC').replace(/驿传|驛傳/g,'駅伝').replace(/\s/g,'');
+ const type=/予選|预选|預選/.test(label)?'':/箱根駅伝|東京箱根間往復大学駅伝/.test(label)?'hak'
+   :/出雲(?:全日本大学選抜)?駅伝/.test(label)?'izu'
+   :/全日本大学駅伝/.test(label)?'zen':'';
+ const edition=label.match(/第(\d+)回/)?.[1];
+ const title=label.replace(/^(?:天皇盃|秩父宮賜[盃杯])/,'').replace(/第\d+回/,'')
+   .replace(/高等学校/g,'高校').replace(/中学校/g,'中学')
+   .replace(/(?:競走大会|競走|大会)$/,'').replace(/[・･]/g,'');
+ return {type,edition,title};
+}
+
 function athleteRaceEntries(name,records){
  const key=nameSearch(name);
  const entries=ekiden().flatMap(race=>race.legs.filter(leg=>leg.name&&nameSearch(leg.name)===key).map(leg=>({race,leg,source:race.source})));
@@ -384,10 +396,29 @@ function athleteRaceEntries(name,records){
  }
  for(const row of records){
    const meet=meetLabel(row.meet);
-   if(!/(高校|高中|高等学校|中学|初中|都道府県|都道府县)/.test(meet)||!/駅伝|驿传/.test(meet)||/選考|選抜選考|予選会/.test(meet))continue;
-   const segment=`${row.event||''} ${row.stage||''}`.match(/([0-9]+)\s*[区區]/);
-   if(!segment||!row.time)continue;
-   entries.push({race:{year:row.year,meet},leg:{leg:Number(segment[1]),rank:row.rank,time:row.time},source:row.source});
+   const details=`${row.event||''} ${row.stage||''}`.normalize('NFKC');
+   const segment=details.match(/(\d+)\s*[区區](?![間间])/);
+   if(!/駅伝|驿传|驛傳/.test(meet)||/選考|选考|選拔賽|选拔赛/.test(meet)||!segment||!/^\d+(?::[0-5]\d){1,2}(?:\.\d+)?$/.test(String(row.time).trim()))continue;
+   const leg=Number(segment[1]);
+   if(!leg)continue;
+   const identity=ekidenMeetIdentity(meet);
+   const match=entries.find(entry=>{
+     if(Number(entry.race.year)!==Number(row.year)||Number(entry.leg.leg)!==leg)return false;
+     const other=ekidenMeetIdentity(entry.race.meet||'');
+     if(identity.edition&&other.edition&&identity.edition!==other.edition)return false;
+     if(identity.type&&(entry.race.race===identity.type||other.type===identity.type))return true;
+     if(!identity.title||identity.title!==other.title)return false;
+     return !/^\d{4}-\d{2}-\d{2}$/.test(row.date||'')||
+       !/^\d{4}-\d{2}-\d{2}$/.test(entry.race.date||'')||row.date===entry.race.date;
+   });
+   if(match){
+     if(!match.leg.time){
+       match.leg={...match.leg,time:row.time,rank:match.leg.rank??row.rank};
+       match.source=row.source||match.source;
+     }
+     continue;
+   }
+   entries.push({race:{year:row.year,date:row.date,meet},leg:{leg,rank:row.rank,time:row.time},source:row.source});
  }
  return entries.sort((a,b)=>b.race.year-a.race.year||['zen','izu','hak'].indexOf(a.race.race)-['zen','izu','hak'].indexOf(b.race.race));
 }
