@@ -22,6 +22,12 @@ export function getDb(){
   return supabasePromise;
 }
 export const state={profiles:[],rankings:[],legacyEdits:[],managed:[],managedReady:false,submissionsReady:false,dbOnline:false,official:null,officialOnline:false};
+export const managedContentFields='id,kind,record_key,payload,source_url,is_deleted,created_at,updated_at';
+export function rememberManagedContent(row){
+ const index=state.managed.findIndex(item=>item.kind===row.kind&&item.record_key===row.record_key);
+ if(index<0)state.managed.push(row);
+ else if(state.managed[index].updated_at<=row.updated_at)state.managed[index]=row;
+}
 async function safeSelect(db,table,columns,order){
  const rows=[];
  try {
@@ -51,7 +57,7 @@ export async function loadData(){
       safeSelect(db,'wsd_athlete_basic_profiles','athlete_name,birthday,birthplace,hometown,high_school,height_cm,source_url,updated_at','athlete_name'),
       safeSelect(db,'wsd_athlete_world_rankings','id,athlete_name,event_name,world_rank,asia_rank,ranking_points,ranking_date,source_url,rank_basis','id'),
       safeSelect(db,'wsd_open_archive_edits','id,entity_type,record_key,payload,is_deleted,updated_at','id'),
-      safeSelect(db,'wsd_public_content','id,kind,record_key,payload,source_url,is_deleted,created_at,updated_at','id')
+      safeSelect(db,'wsd_public_content',managedContentFields,'id')
     ]);
     Object.assign(state,{profiles:a.rows,rankings:b.rows,legacyEdits:c.rows,managed:d.rows,managedReady:d.ok,submissionsReady:d.ok&&(await db.rpc('wsd_atlas_submissions_ready')).data===true,dbOnline:a.ok||b.ok||c.ok});
   }catch{Object.assign(state,{dbOnline:false,profiles:[],rankings:[],legacyEdits:[],managed:[],managedReady:false,submissionsReady:false});}
