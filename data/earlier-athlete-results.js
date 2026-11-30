@@ -68,6 +68,10 @@ const niizuma2025Results = [
 }));
 
 const masukoPrimaryResults = [
+  ['tsuburaya-34','2016-10-16',3,'かがみいしスポーツクラブ','第34回円谷幸吉メモリアルマラソン大会','1.4km','6:34',9,'親子の部（母と子）','https://tsuburaya-marathon.com/cms/wp-content/themes/tsuburaya/images/34th_tsuburaya_marathon_result.pdf'],
+  ['kagamiishi-road-11','2016-11-06',3,'','第11回鏡石駅伝・ロードレース大会','1.5km','6:21',4,'第8部・小学3年男子4位（92人）・総合9位（172人）','https://runnet.jp/record/userRaceTopShowAction.do?raceId=126038'],
+  ['tsuburaya-35','2017-10-15',4,'かがみいしスポーツクラブ','第35回円谷幸吉メモリアルマラソン大会','2km','7:36',3,'小学4年男子','https://tsuburaya-marathon.com/cms/wp-content/themes/tsuburaya/images/35th_tsuburaya_marathon_result.pdf'],
+  ['kagamiishi-road-12','2017-11-05',4,'','第12回鏡石駅伝・ロードレース大会','1.5km','6:07',6,'第9部・小学4年男子6位（101人）・総合6位（189人）','https://runnet.jp/record/userRaceTopShowAction.do?raceId=167193'],
   ['asakawa-22','2018-06-24',5,'かがみいしスポーツクラブ','第22回花火の里浅川ロードレース','2km','7:08',9,'16部・小学5・6年生男子','https://www.town.asakawa.fukushima.jp/information/uploads/2019/11/20180704rood01.pdf#page=31'],
   ['fukushima-relay-carnival-28','2018-09-16',5,'鏡石第一小学校','第28回福島県小学生リレーカーニバル大会','1000m','3:17.89',6,'決勝4組2着・総合6位','https://gold.jaic.org/fukushima/kekka/2018/20180916-r.pdf'],
   ['kagamiishi-road-13','2018-11-04',5,'鏡石第一小学校','第13回鏡石駅伝・ロードレース大会','2km','7:12',2,'第12部・小学5年男子2位（91人）・総合3位（156人）','https://runnet.jp/record/userRaceTopShowAction.do?raceId=200653'],
@@ -140,6 +144,7 @@ export const EARLIER_ATHLETE_RESULTS = [
   {"id":"earlier-niizuma-2026-world-cross-country-u20","name":"新妻 遼己","year":2026,"date":"2026-01-10","gradeAtRace":3,"status":"highSchool","unit":"西脇工業高校","meet":"第46回世界クロスカントリー選手権大会","event":"8km","time":"24:31","rank":15,"stage":"U20男子・日本代表","source":"https://worldathletics.org/competitions/world-athletics-cross-country-championships/46th-world-athletics-cross-country-championsh-7206650/results/men/u20-race/final/result","verification":"primary"},
   ...niizumaEarlyResults,
   ...masukoPrimaryResults,
+  {"id":"earlier-masuko-2020-fukushima-newcomers","name":"増子 陽太","year":2020,"date":"2020-10-11","status":"middleSchool","gradeAtRace":1,"unit":"鏡石中","meet":"福島県中学校新人陸上競技大会","event":"3000m","time":"9:23.85","rank":5,"stage":"決勝","source":"https://gold.jaic.org/fukushima/kekka/2020/20201010-r.pdf","verification":"primary"},
   ...niizuma2025Results,
   ...osakoResults,
   {
