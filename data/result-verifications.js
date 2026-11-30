@@ -59,6 +59,8 @@ const kudo = (id,date,gradeAtRace,meet,event,time,rank,stage,source,extra={})=>(
   status:'student',verification:'primary',meet,event,time,rank,stage,source,...extra
 });
 export const KUDO_UNIVERSITY_RESULTS = [
+  kudo('2023-tokyo-six','2023-04-02',1,'第56回東京六大学対校陸上競技大会','5000m','13:56.60',6,'男子対校・決勝','https://www.waseda-ac.org/result/sfs2_diary/sfs2_diary/202304.html#202304022515',{pb:true}),
+  kudo('2023-hokuren-shibetsu','2023-07-01',1,'ホクレン・ディスタンスチャレンジ2023 第1戦 士別大会','5000m','14:11.31',18,'B組','https://www.jaaf.or.jp/files/distance/document/231-5.pdf'),
   kudo('2023-nittaidai-10000','2023-04-22',1,'第304回日本体育大学長距離競技会 兼 第1回日体大チャレンジゲームズ','10000m','28:31.87',12,'9組','https://www.waseda-ac.org/result/sfs2_diary/sfs2_diary/202304.html',{pb:true}),
   kudo('2023-kanto-10000','2023-05-11',1,'第102回関東学生陸上競技対校選手権大会','10000m','28:35.76',6,'男子1部・決勝','https://www.waseda-ac.org/result/sfs2_diary/sfs2_diary/202305.html'),
   kudo('2023-izumo','2023-10-09',1,'第35回出雲全日本大学選抜駅伝競走','駅伝4区','18:04',9,'6.2km','https://www.izumo-ekiden.jp/35/record/record.html'),
