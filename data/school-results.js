@@ -89,7 +89,7 @@ export const SCHOOL_RESULTS = [
   uesugiHighSchool('2025-interhigh','2025-07-27',3,'第78回全国高等学校陸上競技対校選手権大会','5000m','14:18.72',14,'タイムレース決勝3組','https://gold.jaic.org/jaic/member/okayama/2025/78IH/78m-results.pdf'),
   uesugiHighSchool('2025-chiba-ekiden','2025-10-25',3,'第80回千葉県高等学校駅伝競走大会','駅伝1区','29:23',1,'10km・区間賞','https://www5c.biglobe.ne.jp/~iwa-m/results/2025/ekiden/M-1K.pdf'),
   uesugiHighSchool('2025-kanto-ekiden','2025-11-22',3,'第78回関東高等学校男子駅伝競走大会','駅伝1区','29:26',1,'10km・区間賞','https://blog.neet-shikakugets.com/kanto-koukou-ekiden-2025','cited'),
-  masukoSchool('2020-fukushima-cities','2020-11-15',1,'middleSchool','鏡石町','第32回市町村対抗福島県縦断駅伝競走大会','駅伝2区','9:40',5,'3km・町の部区間賞','https://ekiden.fukushima.jp/wp-content/uploads/2026/11/494fadfa416fbf52324fd902803a2342.pdf','cited'),
+  masukoSchool('2020-fukushima-cities','2020-11-15',1,'middleSchool','鏡石町','第32回市町村対抗福島県縦断駅伝競走大会','駅伝2区','9:40',5,'3km・町の部区間賞','https://gold.jaic.org/fukushima/kekka/2020/1115/rel00102.html'),
   masukoSchool('2021-fukushima-1-1500','2021-04-04',2,'middleSchool','鏡石中','第1回福島県中長距離記録会','1500m','4:26.46',5,'タイムレース6組','https://gold.jaic.org/fukushima/kekka/2021/20210404-r.pdf'),
   masukoSchool('2021-fukushima-1-3000','2021-04-04',2,'middleSchool','鏡石中','第1回福島県中長距離記録会','3000m','9:25.64',8,'タイムレース2組・総合8位','https://gold.jaic.org/fukushima/kekka/2021/20210404-r.pdf'),
   masukoSchool('2021-fukushima-2-3000','2021-06-06',2,'middleSchool','鏡石中','第2回福島県中長距離記録会','3000m','9:18.07',5,'タイムレース2組','https://gold.jaic.org/fukushima/kekka/2021/20210606-r.pdf'),
