@@ -74,3 +74,29 @@ SASAKI_SCHOOL_RESULTS.push(
    status:'middleSchool',unit:'愛工大名電中学校',meet:'第48回全日本中学校陸上競技選手権大会',
    event:'3000m',time:'8:37.34',stage:'決勝',rank:2,source:junior,verification:'primary'}
 );
+
+const juniorResults = [
+  ["nagoya-class-1500", "2019-04-06", 1, "TSM", "1500m", "4:54.98", 15, "2019年度名古屋地区クラス別競技会", "タイムレース14組", "https://www.aichi-rk.jp/photo/2019nagoyaclassbetsurikujou_keka.pdf"],
+  ["nagoya-class-800", "2019-04-07", 1, "TSM", "800m", "2:27.24", 6, "2019年度名古屋地区クラス別競技会", "タイムレース23組", "https://www.aichi-rk.jp/photo/2019nagoyaclassbetsurikujou_keka.pdf"],
+  ["nagoya-autumn-3000", "2020-10-03", 2, "愛工大名電中学校", "3000m", "8:56.89", 3, "第1回名古屋地区秋季競技会", "タイムレース2組", "https://aichi-rk.jp/2020nagoyasyuki/RS3_0_7_2_0_0.html"],
+  ["nagoya-championship-800", "2020-10-17", 2, "TSM", "800m", "2:04.53", 4, "2020年度名古屋地区選手権兼記録会", "記録会・2組1着・総合4位", "https://www.aichi-rk.jp/photo/2020_48nagoyarikukyo_keka.pdf"],
+  ["preseason-1500", "2021-03-21", 2, "TSM", "1500m", "4:09.23", 8, "2021プレシーズンゲーム", "タイムレース総合（2組）", "https://aichi-rk.jp/2021preseason/TT2.html"],
+  ["nagoya-class-3000", "2021-04-11", 3, "TSM", "3000m", "8:43.68", 1, "2021年度第2回名古屋地区クラス別競技会", "中学男子・タイムレース1組", "https://aichi-rk.jp/2021_No2class/RS4_0_7_1_0_0.html"],
+  ["aichi-kokutai-3000", "2021-04-17", 3, "TSM", "3000m", "8:46.66", 1, "2021年度国民体育大会愛知県選手選考競技会", "少年B男子・決勝", "https://aichi-rk.jp/photo/2021/aichi/2021_0417_kokumintaikutaikaisensyusenkou_result.pdf"],
+  ["nagoya-summer-800", "2021-06-12", 3, "TSM", "800m", "1:59.15", 1, "2021年度名古屋地区夏季陸上競技大会", "タイムレース3組", "https://aichi-rk.jp/photo/2021/nagoya/2021_0612_nagoyachikukakirikujokyogitaikai_result.pdf"],
+  ["nagoya-summer-1500", "2021-06-13", 3, "TSM", "1500m", "3:55.36", 6, "2021年度名古屋地区夏季陸上競技大会", "タイムレース1組6着・総合6位", "https://aichi-rk.jp/photo/2021/nagoya/2021_0612_nagoyachikukakirikujokyogitaikai_result.pdf"],
+  ["aichi-junior-3000", "2021-07-24", 3, "愛工大名電中学校", "3000m", "8:52.61", 1, "第75回愛知県中学校総合体育大会 陸上競技大会", "決勝・大会新", "https://aitairen.jp/wp-content/uploads/2021/08/d5f1a5c50ce4323fbdaaf035d1e03925.pdf"],
+  ["tokai-junior-3000", "2021-08-07", 3, "愛工大名電中学校", "3000m", "8:56.92", 1, "第43回東海中学校総合体育大会 陸上競技", "共通男子・決勝", "https://www.scyuuta.com/images/705.pdf"],
+  ["zenchu-3000-heat", "2021-08-18", 3, "愛工大名電中学校", "3000m", "8:44.75", 1, "第48回全日本中学校陸上競技選手権大会", "予選3組・決勝進出", "https://www.jaaf.or.jp/files/competition/document/1564-7.pdf"],
+  ["aichi-u16-1000-heat", "2021-09-04", 3, "TSM", "1000m", "2:43.30", 1, "第42回愛知県ジュニアオリンピック陸上競技大会", "U16男子・予選3組・決勝進出", "https://www.aichi-rk.jp/photo/2021/aichi/2021_0904_aichijrorinpic_result.pdf"],
+  ["aichi-u16-1000-final", "2021-09-04", 3, "TSM", "1000m", "2:37.30", 1, "第42回愛知県ジュニアオリンピック陸上競技大会", "U16男子・決勝", "https://www.aichi-rk.jp/photo/2021/aichi/2021_0904_aichijrorinpic_result.pdf"],
+  ["toyokawa-3000", "2021-09-20", 3, "TSM", "3000m", "8:38.02", 1, "2021年度東海強化豊川長距離競技会", "中学・高校男子・12組1着・総合1位", "https://tsriku.stars.ne.jp/pdfR3/210920.pdf"],
+  ["u16-1000-heat", "2021-10-22", 3, "TSM", "1000m", "2:33.24", 6, "第52回U16陸上競技大会", "予選2組・タイムで決勝進出", "https://www.jaaf.or.jp/files/upload/202110/22_203158.pdf"],
+  ["u16-1000-final", "2021-10-22", 3, "TSM", "1000m", "2:35.27", 9, "第52回U16陸上競技大会", "決勝", "https://www.jaaf.or.jp/files/upload/202110/22_203158.pdf"],
+  ["nara-400", "2021-11-03", 3, "TSM", "400m", "54.13", null, "第4回奈良市記録会", "愛知陸協年度ランキング掲載記録", "https://www.aichi-rk.jp/info_kiroku/ranking/220225_rank_jh_m.htm"],
+].map(([id,date,gradeAtRace,unit,event,time,rank,meet,stage,source])=>({
+  id:'sasaki-middle-'+date.slice(0,4)+'-'+id,name:'佐々木 哲',year:Number(date.slice(0,4)),date,
+  status:'middleSchool',gradeAtRace,unit,event,time,rank,meet,stage,source,verification:'primary'
+}));
+
+SASAKI_SCHOOL_RESULTS.push(...juniorResults);
