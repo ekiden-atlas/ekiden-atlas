@@ -377,7 +377,7 @@ function renderAthleteHonors(rows){
 }
 function ekidenMeetIdentity(meet){
  const label=meet.normalize('NFKC').replace(/驿传|驛傳/g,'駅伝').replace(/\s/g,'');
- const type=/箱根駅伝|東京箱根間往復大学駅伝/.test(label)?'hak'
+ const type=/予選|预选|預選/.test(label)?'':/箱根駅伝|東京箱根間往復大学駅伝/.test(label)?'hak'
    :/出雲(?:全日本大学選抜)?駅伝/.test(label)?'izu'
    :/全日本大学駅伝/.test(label)?'zen':'';
  const edition=label.match(/第(\d+)回/)?.[1];
