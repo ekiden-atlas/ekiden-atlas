@@ -80,7 +80,7 @@ const juniorResults = [
   ["nagoya-class-800", "2019-04-07", 1, "TSM", "800m", "2:27.24", 6, "2019年度名古屋地区クラス別競技会", "タイムレース23組", "https://www.aichi-rk.jp/photo/2019nagoyaclassbetsurikujou_keka.pdf"],
   ["nagoya-autumn-3000", "2020-10-03", 2, "愛工大名電中学校", "3000m", "8:56.89", 3, "第1回名古屋地区秋季競技会", "タイムレース2組", "https://aichi-rk.jp/2020nagoyasyuki/RS3_0_7_2_0_0.html"],
   ["nagoya-championship-800", "2020-10-17", 2, "TSM", "800m", "2:04.53", 4, "2020年度名古屋地区選手権兼記録会", "記録会・2組1着・総合4位", "https://www.aichi-rk.jp/photo/2020_48nagoyarikukyo_keka.pdf"],
-  ["preseason-1500", "2021-03-21", 2, "TSM", "1500m", "4:09.23", 8, "2021プレシーズンゲーム", "タイムレース2組", "https://aichi-rk.jp/2021preseason/TT2.html"],
+  ["preseason-1500", "2021-03-21", 2, "TSM", "1500m", "4:09.23", 8, "2021プレシーズンゲーム", "タイムレース総合（2組）", "https://aichi-rk.jp/2021preseason/TT2.html"],
   ["nagoya-class-3000", "2021-04-11", 3, "TSM", "3000m", "8:43.68", 1, "2021年度第2回名古屋地区クラス別競技会", "中学男子・タイムレース1組", "https://aichi-rk.jp/2021_No2class/RS4_0_7_1_0_0.html"],
   ["aichi-kokutai-3000", "2021-04-17", 3, "TSM", "3000m", "8:46.66", 1, "2021年度国民体育大会愛知県選手選考競技会", "少年B男子・決勝", "https://aichi-rk.jp/photo/2021/aichi/2021_0417_kokumintaikutaikaisensyusenkou_result.pdf"],
   ["nagoya-summer-800", "2021-06-12", 3, "TSM", "800m", "1:59.15", 1, "2021年度名古屋地区夏季陸上競技大会", "タイムレース3組", "https://aichi-rk.jp/photo/2021/nagoya/2021_0612_nagoyachikukakirikujokyogitaikai_result.pdf"],
