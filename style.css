@@ -366,3 +366,6 @@
  .home-ob-ticker-track span{white-space:normal;padding:0}
  .home-ob-ticker-track [aria-hidden],.home-ob-ticker button{display:none}
 }
+
+/* Keep the footer below the first viewport while the initial loading screen is visible. */
+#main:has(> #app > .loading){min-height:100svh}
