@@ -207,22 +207,35 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
      if(button.disabled)return;
      button.disabled=true;
      status.textContent=t('submissionSending');
+     let saved;
      try{
        const values=formValues(form);
-       const {error}=await db.from(table).insert({...values,target_key:target?.id||null});
+       const {data,error}=await db.from(table).insert({...values,target_key:target?.id||null})
+         .select(selectedFields).single();
        if(error)throw error;
+       saved=data;
      }catch(error){
        status.textContent=t(submissionErrorKey(error));
        button.disabled=false;
        return;
      }
+     if(!form.isConnected)return;
+     const listing=root.querySelector('[data-result-submissions]');
+     if(!rows.length)listing.replaceChildren();
+     rows.unshift(saved);
+     listing.insertAdjacentHTML('afterbegin',renderRow(saved));
+     const edit=listing.firstElementChild.querySelector('[data-review-form]');
+     if(edit)bindReviewForm(edit);
+     if(rows.length>100){
+       rows.pop();
+       listing.lastElementChild.remove();
+     }
      form.reset();
      status.textContent=t('submissionSent');
      root.querySelector('[data-submission-return]').innerHTML=returnLink;
-     await renderSubmissions(root,{t,E,sourceLink,toast,messageKey:'submissionSent'});
      button.disabled=false;
    };
-   root.querySelectorAll('[data-review-form]').forEach(form=>{form.onsubmit=async event=>{
+   function bindReviewForm(form){form.onsubmit=async event=>{
      event.preventDefault();
      const decision=event.submitter?.value;
      if(review&&decision==='published'&&!admin&&rows.find(row=>row.id===form.dataset.id)?.target_key)return;
@@ -266,7 +279,8 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
        }
      }catch(error){if(form.isConnected)status.textContent=t(submissionErrorKey(error,'submissionReviewFailed'));}
      finally{buttons.forEach(item=>{item.disabled=false;});}
-   };});
+   };}
+   root.querySelectorAll('[data-review-form]').forEach(bindReviewForm);
    const other=root.querySelector('[data-other-submissions]');
    if(other)await renderOtherSubmissions(other,{db,user,review,history,admin,selfEdit,t,E,returnLink,initialRead}).catch(()=>{
      other.textContent=t('submissionUnavailable');
