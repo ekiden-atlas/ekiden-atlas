@@ -216,6 +216,7 @@ async function saveContent(event,base){
  const button=form.querySelector('[type=submit]');
  if(button.disabled)return;
  button.disabled=true;
+ status(t('submissionSending'));
  try{
    const {data,error}=await adminDb.from('wsd_public_content')
      .upsert({kind,record_key,payload,source_url,is_deleted:false},{onConflict:'kind,record_key'})
@@ -256,9 +257,9 @@ async function setDeleted(value){
        kind:'result',record_key:original.key,payload:original.payload,source_url:original.source,is_deleted:true
      });
    }
-   const {data,error}=await write.select('record_key').maybeSingle();
+   const {data,error}=await write.select(managedContentFields).maybeSingle();
    if(error||!data)throw error||new Error('Result changed');
-   await loadData();
+   rememberManagedContent(data);
    if(adminRoot!==root)return;
    if(original){current={kind:'result',record_key:original.key};prefill=null;}
    managedPane();
