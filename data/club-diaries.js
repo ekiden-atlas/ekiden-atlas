@@ -1,5 +1,7 @@
 // Official publication date, athlete name, and waseda-ac.jp diary ID.
 export const CLUB_DIARIES=[
+  ["2026-11-29","安食 光翔",1705],
+  ["2026-11-28","浅川 京平",1704],
   ["2026-11-27","小平 敦之",1703],
   ["2026-11-26","大和田 春",1701],
   ["2026-11-25","宮本 優希",1700],
