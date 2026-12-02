@@ -14,7 +14,7 @@ import {ATHLETE_SOCIAL_LINKS} from '../data/athlete-social-links.js';
 import {OFFICIAL_LINK_GROUPS} from '../data/official-links.js';
 import {t,language,setLanguage,translateStatic} from './i18n.js';
 import {getDb,loadData,state,athletes,athlete,worldRankings,ekiden,schoolRecords,alltimeRankings,parseTime,formatPace,personalResults,resultGrade,specialtyPbs,sectionRecords,legHonors,athleteEkidenHonors,nameSearch,officialAthleteName,comparisonRankings} from './data.js';
-import {meetLabel,recordLabel} from './record-names.js';
+import {meetLabel,meetEnglishLabel,recordLabel} from './record-names.js';
 import {DATA_SNAPSHOT} from '../data/roster.js';
 import {renderAdminPage,detachAdmin} from './admin.js';
 const app=document.querySelector('#app');
@@ -102,6 +102,10 @@ function renderEkidenIntro(){
  <details class="ekiden-help"><summary>${E(t('ekidenGlossary'))}</summary>${ekidenTerms()}</details>
  <div class="actions"><button class="btn" id="home-next-meet" type="button">${E(t('homeNextMeet'))} ↓</button></div></section>`;
 }
+function meetEnglishLine(name, english){
+ const label=meetEnglishLabel(name,english);
+ return label?`<span class="subline" lang="en">${E(label)}</span>`:'';
+}
 function competitionHref(meet){
  return `#schedule?meet=${encodeURIComponent(meet.id)}`;
 }
@@ -112,7 +116,7 @@ function competitionCards(events){
  return events.map(meet=>`<article class="result-card">
  <div class="card-top"><time datetime="${E(meet.start)}">${E(competitionDate(meet))}</time>
  <span class="tag">${E(t(meet.phase))}</span></div>
- <h3><a href="${competitionHref(meet)}">${E(meet.title)} →</a></h3>
+ <h3><a href="${competitionHref(meet)}">${E(meet.title)} →</a>${meetEnglishLine(meet.title,meet.titleEn)}</h3>
  ${meet.venue?`<p>${E(meet.venue)}</p>`:''}
  ${language()==='zh'&&meet.intro?`<p>${E(t(meet.intro))}</p>`:''}</article>`).join('');
 }
@@ -164,7 +168,7 @@ function renderCompetitionDetail(meet){
  })):meet.marks;
  const headings=['profile','event','resultMark','rank','source'];
  return `<header class="page-intro"><div class="wrap">
- <a href="#schedule">← ${E(t('navSchedule'))}</a><h1>${E(meet.title)}</h1>
+ <a href="#schedule">← ${E(t('navSchedule'))}</a><h1>${E(meet.title)}</h1>${meetEnglishLine(meet.title,meet.titleEn)}
  <p>${E(competitionDate(meet))}${meet.venue?` · ${E(meet.venue)}`:''}</p>
  ${language()==='zh'&&meet.intro?`<p>${E(t(meet.intro))}</p>`:''}
  ${sourceLink(meet.source,t('scheduleOfficial'))}${meet.spoLive?` · ${sourceLink(meet.spoLive,'SpoLive')}`:''}${meet.timetable?` · ${sourceLink(meet.timetable,t('scheduleFullTimetable'))}`:''}</div></header>
@@ -320,7 +324,7 @@ function renderAthleteHighlights(name,records){
      if(!row?.time||!validUrl(row.source))return '';
      const rank=row.rank?t(row.japaneseRank?'highlightOverallRank':'rankPosition',{rank:row.rank}):'';
      const japaneseRank=row.japaneseRank?t('japaneseResultRank',{rank:row.japaneseRank}):'';
-     return `<li><strong>${E(meetLabel(row.meet))}</strong><span class="row-meta">
+     return `<li><strong>${E(meetLabel(row.meet))}</strong>${meetEnglishLine(row.meet,row.meetEn)}<span class="row-meta">
      ${E([row.date||row.year,recordLabel(row.event),recordLabel(row.stage),rank,japaneseRank].filter(Boolean).join(' · '))}</span>
      <b class="mono">${E(row.time)}</b>${row.pb?' · PB':''} ${sourceLink(row.source)}</li>`;
    }
@@ -691,7 +695,7 @@ function updateResults(reset=false){
  const group=document.querySelector('#result-group').value;
  const groups=new Map();
  const matching=records.filter(r=>(!event||recordLabel(r.event)===event)&&(!meet||meetLabel(r.meet)===meet)&&(!year||String(r.year)===year)&&(!status||r.status===status)&&(!grade||resultGrade(r)===grade)&&
-   (!q||matchesAthleteSearch(r.name,q)||[r.meet,r.meetAlias,r.event,r.unit,meetLabel(r.meet),recordLabel(r.event),r.location,recordLabel(r.location)].some(value=>nameSearch(value).includes(q))));
+   (!q||matchesAthleteSearch(r.name,q)||[r.meet,r.meetAlias,meetEnglishLabel(r.meet,r.meetEn),r.event,r.unit,meetLabel(r.meet),recordLabel(r.event),r.location,recordLabel(r.location)].some(value=>nameSearch(value).includes(q))));
  for(const row of matching){
    const key=(group==='meet'?meetLabel(row.meet):String(row.year||''))||t('notRecorded');
    if(!groups.has(key))groups.set(key,[]);
@@ -712,7 +716,7 @@ function updateResults(reset=false){
  currentGroup=key;
  return heading+`<tr data-result-row="${E(r.id)}">
  ${isProfile?'':`<td><a href="#athletes?name=${encodeURIComponent(r.name)}">${E(officialAthleteName(r.name))}</a></td>`}
- <td>${E(r.date||r.year||'—')}</td><td>${E(meetLabel(r.meet))}<span class="subline">${E([r.location,r.unit].filter(Boolean).map(recordLabel).join(' · '))}</span></td>
+ <td>${E(r.date||r.year||'—')}</td><td>${E(meetLabel(r.meet))}${meetEnglishLine(r.meet,r.meetEn)}<span class="subline">${E([r.location,r.unit].filter(Boolean).map(recordLabel).join(' · '))}</span></td>
  <td>${E(r.event?recordLabel(r.event):'—')}<span class="subline">${E(recordLabel(r.stage))}</span></td><td class="mono">${E(r.time||'—')}${r.pb?' · PB':''}</td>
  <td>${E(({冠军:'1',亚军:'2',季军:'3'})[r.rank]??r.rank??'—')}${r.japaneseRank?`<span class="subline">${E(t('japaneseResultRank',{rank:r.japaneseRank}))}</span>`:''}</td>
  <td>${E(resultDivision(r))}</td>

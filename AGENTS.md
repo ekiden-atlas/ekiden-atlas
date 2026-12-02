@@ -9,6 +9,7 @@ This repository is the **independent, public, unofficial** Chinese/Japanese univ
 - Never put `service_role`, `sb_secret_*`, database passwords, service credentials, or private repository URLs into client code, build logs, documentation, or repository history. A Supabase **publishable** key is intentionally public.
 - Protect privacy: do not add the original personal GitHub username, raw repository URL, personal email, or owner details to published web pages/source/asset URLs. **Git commit metadata is also publicly visible**; recommend a GitHub noreply identity before committing and never rewrite history/force-push without approval.
 - Do not display unlicensed athlete photos, official logos, copied news/article bodies, full official diaries, or third-party charts. Prefer factual times, dates, placements, original copy, CSS data displays and clear source links. Preserve Japanese spellings.
+- For new meets with katakana names, check the English subtitle in the results and schedule. Reuse or extend the shared rules in `js/record-names.js`. For a unique name, supply `meetEn` on a result or `titleEn` on a schedule entry. Prefer the organizer’s English name, or use a faithful English translation.
 - Never invent rankings or blur the distinction between PB, university seasonal lists, Japanese student all-time lists, school records, section awards, and World Athletics point rankings. Mark each ranking's source, date, and scope; omit anything unverified.
 
 ## Architecture

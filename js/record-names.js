@@ -157,3 +157,111 @@ export function recordLabel(value) {
     .replace(/^(\d+k?m)W$/, '$1競歩')
     .replace(/^(4×\d+m)R$/, '$1リレー');
 }
+
+const englishMeetNames = new Map([
+  ['スプリングトライアル・イン・早稲田', 'Spring Trial in Waseda'],
+  ['トウキョウ・スピード・レース', 'Tokyo : Speed : Race'],
+  ['ヒュースデン=ゾルダー国際陸上競技大会', 'KBC Nacht'],
+  ['リエージュ国際陸上競技大会', 'Meeting International de Liège'],
+  ['フェスティバル・オブ・ランニング', 'Festival of Running'],
+  ['エスジーエイチチャレンジ', 'SGH Challenge'],
+  ['グレート・ノース・ラン', 'Great North Run'],
+  ['ナイト・オブ・アスレチックス', 'Night of Athletics'],
+  ['アデレード・インビテーショナル', 'Adelaide Invitational'],
+  ['モーリー・プラント・ミート', 'Maurie Plant Meet'],
+  ['モーリー・プラント・ミート(メルボルン)', 'Maurie Plant Meet Melbourne'],
+  ['銀座マイル', 'GINZA MILE'],
+  ['福岡大濠ロードランニング', 'Fukuoka Ohori Road Running'],
+  ['オレゴン2026 U20世界陸上競技選手権大会', 'World Athletics U20 Championships Oregon 2026'],
+  ['U20世界陸上競技選手権大会(リマ)', 'World Athletics U20 Championships Lima 2024'],
+  ['ミドルディスタンス・サーキット ファイナル(オン協賛)', 'MDC Final supported by On'],
+  ['ミドルディスタンスサーキット アドバンス東北', 'Middle Distance Circuit Advance Tohoku'],
+  ['ツーラップス・ミドルディスタンスサーキット福島', 'Two Laps Middle Distance Circuit Fukushima'],
+  ['トラックゲームズ・イン・所沢', 'Track Games in Tokorozawa'],
+  ['所沢トラックゲームズ', 'Track Games in Tokorozawa'],
+  ['ところざわアスレチックフェスティバル', 'Tokorozawa Athletics Festival'],
+  ['兵庫フィールド記録会・長距離記録会', 'Hyogo Field and Distance Meet'],
+  ['マラソングランドチャンピオンシップ', 'Marathon Grand Championship'],
+  ['ワールドユニバーシティゲームズ', 'FISU World University Games'],
+  ['フィス ワールドユニバーシティゲームズ', 'FISU World University Games'],
+  ['ビレル10kmロードレース', 'Birell 10K Race'],
+  ['リオデジャネイロオリンピック', 'Rio 2016 Olympic Games'],
+  ['仁川アジア競技大会', 'Incheon 2014 Asian Games'],
+  ['青梅マラソン', 'Ome Marathon'],
+  ['世界クロスカントリー選手権大会', 'World Athletics Cross Country Championships'],
+  ['日本陸上競技選手権大会クロスカントリー競走', 'Japan Cross Country Championships'],
+  ['日本学生ハーフマラソン選手権大会', 'Japan Intercollegiate Half Marathon Championships'],
+  ['兵庫リレーカーニバル', 'Hyogo Relay Carnival'],
+  ['上尾シティハーフマラソン', 'Ageo City Half Marathon'],
+  ['香川丸亀国際ハーフマラソン', 'Kagawa Marugame International Half Marathon'],
+  ['東京レガシーハーフマラソン', 'Tokyo Legacy Half Marathon'],
+  ['東京ニューイヤーハーフマラソン', 'Tokyo New Year Half Marathon'],
+  ['立川シティハーフマラソン', 'Tachikawa City Half Marathon'],
+  ['サフォークランド士別ハーフマラソン大会', 'Suffolk Land Shibetsu Half Marathon'],
+  ['金栗杯玉名ハーフマラソン大会', 'Kanakuri Cup Tamana Half Marathon'],
+  ['ふかやシティハーフマラソン', 'Fukaya City Half Marathon'],
+  ['東京マラソン', 'Tokyo Marathon'],
+  ['大阪マラソン', 'Osaka Marathon'],
+  ['シカゴマラソン', 'Chicago Marathon'],
+  ['コペンハーゲンハーフマラソン', 'Copenhagen Half Marathon'],
+  ['ボストンマラソン', 'Boston Marathon'],
+  ['バレンシアマラソン', 'Valencia Marathon'],
+  ['大町アルプスマラソン', 'Omachi Alps Marathon'],
+  ['神奈川マラソン', 'Kanagawa Marathon'],
+  ['福岡国際マラソン選手権大会', 'Fukuoka International Marathon'],
+  ['熊本城マラソン', 'Kumamoto Castle Marathon'],
+  ['延岡西日本マラソン', 'Nobeoka Nishi-Nippon Marathon'],
+  ['札幌マラソン', 'Sapporo Marathon'],
+  ['函館マラソン', 'Hakodate Marathon'],
+  ['円谷幸吉メモリアルマラソン大会', 'Kokichi Tsuburaya Memorial Marathon'],
+]);
+
+// Edition and year affixes are shared across recurring meets.
+export function meetEnglishLabel(value, suppliedEnglish = '') {
+  const label = meetLabel(value).normalize('NFKC');
+  if (!/\p{Script=Katakana}/u.test(label)) return '';
+  if (suppliedEnglish?.trim()) return suppliedEnglish.trim();
+  const direct = englishMeetNames.get(label);
+  if (direct) return direct;
+
+  const nittaidai = label.match(/(?:(\d+)回日本体育大学長距離競技会.*?)?第\s*(\d+)回\s*日体大チャレンジゲームズ/);
+  if (nittaidai) {
+    const [, meet, games] = nittaidai;
+    return [meet && `Nittaidai Distance Meet #${meet}`, `NITTAIDAI Challenge Games #${games}`].filter(Boolean).join(' / ');
+  }
+  if (label.includes('ザ・ロード・オブ・早稲田')) return 'The Road of WASEDA';
+  if (/ゴールデンゲームズ\s*(?:・イン・|in)\s*のべおか/i.test(label)) return 'Golden Games in Nobeoka';
+  if (/トワイライト・?ゲームス/.test(label)) return 'Twilight Games';
+
+  const hokuren = label.match(/^ホクレン・ディスタンスチャレンジ\s*(\d{4})?\s*(?:第\d+戦)?\s*(士別|深川|北見|網走|千歳)?(?:大会)?$/);
+  if (hokuren) {
+    const [, year, venue] = hokuren;
+    const cities = {士別:'Shibetsu', 深川:'Fukagawa', 北見:'Kitami', 網走:'Abashiri', 千歳:'Chitose'};
+    return ['Hokuren Distance Challenge', year, cities[venue]].filter(Boolean).join(' ');
+  }
+
+  if (/^東京2020オリンピック$/.test(label)) return 'Tokyo 2020 Olympic Games';
+  if (/ワイドー・ズミ/.test(label)) return 'Miyakojima University Ekiden: Waido Zumi';
+  if (/エーシーエヌ・エキスポ駅伝/.test(label)) return 'ACN Expo Ekiden';
+  if (/ミドルディスタンス・?サーキット/.test(label)) return 'Middle Distance Circuit';
+  if (/アスレチックチャレンジカップ/.test(label)) return 'Athletics Challenge Cup';
+  if (/ダブリューティーティーケー/.test(label)) return 'WTTK Middle Distance Time Trials';
+  if (/全国高等学校リモート陸上競技大会/.test(label)) return 'Japan National High School Remote Athletics Meet';
+  if (/^所沢ゲームズ/.test(label)) return label.includes('春季') ? 'Tokorozawa Games Spring' : 'Tokorozawa Games';
+  if (/^ザ・トラックゲームズ/.test(label)) return 'The Track Games';
+  if (/^\d{4}プレシーズンゲーム$/.test(label)) return `Preseason Games ${label.slice(0,4)}`;
+
+  const edition = label.match(/^第\s*(\d+)回\s*/)?.[1];
+  const bareName = label.replace(/^第\s*\d+回\s*(?:記念\s*)?/, '').replace(/^\d{4}\s*/, '').replace(/\s*\d{4}$/, '').replace(/・クロスカントリー/g, 'クロスカントリー');
+  const english = englishMeetNames.get(bareName);
+  const year = label.match(/(?:^|[^0-9])((?:19|20)\d{2})(?!\d)/)?.[1];
+  if (english) return [english, edition && `#${edition}`, year].filter(Boolean).join(' ');
+  if (/U20日本陸上競技選手権大会クロスカントリー競走/.test(bareName)) {
+    return ['Japan U20 Cross Country Championships', edition && `#${edition}`].filter(Boolean).join(' ');
+  }
+  if (bareName === 'アジア陸上競技選手権大会') return 'Asian Athletics Championships';
+  if (/^U\d+アジア陸上競技選手権大会$/.test(bareName)) {
+    return `Asian ${bareName.match(/^U\d+/)[0]} Athletics Championships`;
+  }
+  return '';
+}
