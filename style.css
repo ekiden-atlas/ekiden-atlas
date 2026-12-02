@@ -375,3 +375,11 @@
   .top-actions { gap: 5px; }
   .lang-switch button { padding-inline: 4px; }
 }
+
+@media (max-width: 400px) {
+  .topbar .brand { flex: 1 1 auto; min-width: 0; gap: 6px; }
+  .topbar .brand-emblem { flex-shrink: 0; }
+  .topbar .brand-type { min-width: 0; }
+  .topbar .brand-type small { overflow-wrap: anywhere; }
+  .topbar .top-actions { flex-shrink: 0; }
+}
