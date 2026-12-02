@@ -369,3 +369,9 @@
 
 /* Keep the footer below the first viewport while the initial loading screen is visible. */
 #main:has(> #app > .loading){min-height:100svh}
+
+@media (max-width: 360px) {
+  .topbar-inner { padding-inline: 10px; gap: 6px; }
+  .top-actions { gap: 5px; }
+  .lang-switch button { padding-inline: 4px; }
+}

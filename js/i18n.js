@@ -1,3 +1,5 @@
+import zhHant from './i18n-zh-hant.js';
+
 const zh={
 athleteRosterBasis:"现役选手以早稻田大学竞走部官网的长距离名单为准。",
 clubIntroTitle:"早稻田大学竞走部・长距离组",
@@ -746,10 +748,18 @@ profileResultEdit:'結果を編集',profileResultDelete:'結果を削除',profil
 adminConfirmDelete:'このデータを論理削除しますか？ 復元できます。',adminSaved:'変更を保存しました。',adminInvalidJson:'有効な JSON を入力してください。',adminInvalidResultUrl:'出典には HTTP または HTTPS の URL を入力してください。',adminInvalidUrl:'出典は HTTPS URL が必要です。',adminFailed:'処理に失敗しました。RLS と認証設定を確認してください。',
 footerData:'2026-11-18 時点の資料 · 独立長距離データ研究',copyright:'事実データを整理し、構成と解説は独自に制作しています。',
 };
-const DICTS={ja,zh};
-let locale=localStorage.getItem('ekidenAtlasLang')==='zh'?'zh':'ja';
+const DICTS={ja,zh,'zh-Hant':zhHant};
+const languageTags={ja:'ja',zh:'zh-CN','zh-Hant':'zh-Hant'};
+const storedLocale=localStorage.getItem('ekidenAtlasLang');
+let locale=Object.hasOwn(DICTS,storedLocale)?storedLocale:'ja';
 export function language(){return locale;}
-export function setLanguage(v){if(!DICTS[v])return;locale=v;localStorage.setItem('ekidenAtlasLang',v);document.documentElement.lang=v==='ja'?'ja':'zh-CN';}
+export function languageTag(){return languageTags[locale];}
+export function setLanguage(value){
+  if(!Object.hasOwn(DICTS,value))return;
+  locale=value;
+  localStorage.setItem('ekidenAtlasLang',value);
+  document.documentElement.lang=languageTag();
+}
 export function t(key, params={}){const path=key.split('.');let value=path.reduce((o,k)=>o?.[k],DICTS[locale]); if(value===undefined)value=path.reduce((o,k)=>o?.[k],DICTS.zh);if(typeof value==='string')return value.replace(/\{(\w+)\}/g,(_,k)=>String(params[k]??''));return value??key;}
 export function translateStatic(root=document){root.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});root.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder)});root.querySelectorAll('[data-i18n-aria-label]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAriaLabel))});}
 export const LOCALES=Object.keys(DICTS);

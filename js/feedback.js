@@ -1,5 +1,5 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './config.js';
-import {t,language} from './i18n.js';
+import {t,languageTag} from './i18n.js';
 
 const feedbackTable='wsd_atlas_feedback';
 
@@ -50,7 +50,7 @@ export function bindFeedbackInbox(details,db,escape){
        .range(offset,offset+pageSize);
      if(error)throw error;
      const rows=data.slice(0,pageSize);
-     const formatter=new Intl.DateTimeFormat(language()==='zh'?'zh-CN':'ja-JP',{dateStyle:'medium',timeStyle:'short'});
+     const formatter=new Intl.DateTimeFormat(languageTag(),{dateStyle:'medium',timeStyle:'short'});
      area.insertAdjacentHTML('beforeend',rows.map(row=>`<article class="audit-item">
        <time datetime="${escape(row.created_at)}">${escape(formatter.format(new Date(row.created_at)))}</time>
        <p class="feedback-message">${escape(row.message)}</p>
