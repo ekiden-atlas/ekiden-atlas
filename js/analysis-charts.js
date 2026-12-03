@@ -82,23 +82,10 @@ export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,reque
  const preferred=events.has(requestedEvent)?requestedEvent:primary;
  const available=[...events.keys()].sort((a,b)=>Number(b===preferred)-Number(a===preferred)||
    recentCount(b)-recentCount(a)||events.get(b).size-events.get(a).size||a.localeCompare(b,'ja',{numeric:true}));
- const currentYear=new Intl.DateTimeFormat('en',{timeZone:'Asia/Tokyo',year:'numeric'}).format(new Date());
- const summaries=available.map((event,index)=>{
-   const best=[...events.get(event).values()].filter(row=>row.date.startsWith(currentYear))
-     .sort((a,b)=>parseTime(a.time)-parseTime(b.time)||a.date.localeCompare(b.date))[0];
-   return `<div data-growth-pane="${index}" ${index?'hidden':''}>
-   <p>${E(t('growthCurrentBest',{year:currentYear}))}</p>
-   ${best?`<div class="growth-current-mark"><strong class="mono">${E(best.time)}</strong>
-   <svg class="growth-current-plot" viewBox="0 0 240 28" aria-hidden="true">
-   <line class="analysis-grid" x1="20" x2="220" y1="10" y2="10"/><circle class="analysis-point" cx="120" cy="10" r="4"/>
-   <text x="120" y="26" text-anchor="middle">${E(currentYear)}</text></svg>
-   <span>${E([best.date,meetLabel(best.meet)].join(' · '))} ${sourceLink(best.source)}</span></div>`
-   :`<p>${E(t('growthCurrentEmpty'))}</p>`}</div>`;
- }).join('');
- const panes=available.map((event,index)=>{
-   const rows=[...events.get(event).values()].sort((a,b)=>a.date.localeCompare(b.date));
+ const renderPane=(event,index,rows,annual=false)=>{
    const times=rows.map(row=>parseTime(row.time));
-   const start=Date.parse(rows[0].date),end=Date.parse(rows.at(-1).date);
+   const datePosition=row=>Date.parse(annual?`${row.date.slice(0,4)}-01-01`:row.date);
+   const start=datePosition(rows[0]),end=datePosition(rows.at(-1));
    const fastest=Math.min(...times),slowest=Math.max(...times);
    const step=[1,2,5,10,15,30,60,120,300,600].find(value=>value*4>=slowest-fastest)||Math.ceil((slowest-fastest)/4);
    const min=Math.floor(fastest/step)*step,max=Math.max(min+step,Math.ceil(slowest/step)*step);
@@ -115,7 +102,7 @@ export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,reque
      xLabels.push({x:x(Math.max(start,Date.UTC(year,0,1))),text:year});
    }
    const points=rows.map((row,i)=>({
-     x:x(Date.parse(row.date)),y:y(times[i]),index:i,tip:`${row.date} · ${meetLabel(row.meet)} · ${row.time}`
+     x:x(datePosition(row)),y:y(times[i]),index:i,tip:`${row.date} · ${meetLabel(row.meet)} · ${row.time}`
    }));
    const best=rows[times.indexOf(fastest)];
    const last=rows.length-1;
@@ -126,29 +113,43 @@ export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,reque
      byYear.get(year).push(`<option value="${point.index}" ${point.index===last?'selected':''}>${E(point.tip)}</option>`);
    }
    return `<div data-growth-pane="${index}" ${index?'hidden':''}>
-   <p class="analysis-best">${E(t('growthChartBest'))} <strong class="mono">${E(best.time)}</strong> <span>${E(best.date)}</span></p>
+   ${annual?`<p>${E(t('growthAnnualBestDesc'))}</p>`
+     :`<p class="analysis-best">${E(t('growthChartBest'))} <strong class="mono">${E(best.time)}</strong> <span>${E(best.date)}</span></p>`}
    <div class="athlete-growth-plot">
    ${chart({points,ticks,xLabels,yLabel:t('resultMark'),label:`${name} · ${recordLabel(event)}`,line:points},E)}
    ${points.map(point=>`<button type="button" class="growth-point-control" data-growth-point="${point.index}"
    style="left:${point.x/width*100}%;top:${point.y/height*100}%" aria-label="${E(point.tip)}" aria-pressed="${point.index===last}"></button>`).join('')}
    </div>
-   <label class="field growth-result-select">${E(t('growthAllResults'))}<select data-growth-result>
-   ${[...byYear].map(([year,options])=>`<optgroup label="${E(year)}">${options.join('')}</optgroup>`).join('')}</select></label>
+   <label class="field growth-result-select">${E(t(annual?'growthAnnualBest':'growthAllResults'))}<select data-growth-result>
+   ${[...byYear].map(([year,options])=>annual?options.join(''):`<optgroup label="${E(year)}">${options.join('')}</optgroup>`).join('')}</select></label>
    <div class="growth-result-detail" aria-live="polite">
    ${rows.map((row,i)=>`<p data-growth-detail="${i}" ${i===last?'':'hidden'}><strong>${E(meetLabel(row.meet))}</strong>
    <span>${E([row.date,row.time,recordLabel(row.stage),row.rank==null?'':`${t('rank')} ${row.rank}`].filter(Boolean).join(' · '))} ${sourceLink(row.source)}</span></p>`).join('')}
    </div></div>`;
- }).join('');
+ };
+ const summaries=[];
+ const panes=[];
+ available.forEach((event,index)=>{
+   const rows=[...events.get(event).values()].sort((a,b)=>a.date.localeCompare(b.date));
+   const annualBest=new Map();
+   for(const row of rows){
+     const year=row.date.slice(0,4);
+     const previous=annualBest.get(year);
+     if(!previous||parseTime(row.time)<parseTime(previous.time))annualBest.set(year,row);
+   }
+   summaries.push(renderPane(event,index,[...annualBest.values()],true));
+   panes.push(renderPane(event,index,rows));
+ });
  const eventSelector=`<label class="field">${E(t('event'))}<select data-growth-event>
  ${available.map((event,index)=>`<option value="${index}">${E(recordLabel(event))}</option>`).join('')}</select></label>`;
  return `<section class="card analysis-card athlete-growth" aria-labelledby="athlete-growth-title">
  <div class="athlete-growth-head"><h2 id="athlete-growth-title">${E(t('athleteGrowthTitle'))}</h2>${eventSelector}</div>
- ${summaries}
+ ${summaries.join('')}
  <button type="button" class="btn btn-sm" data-growth-open>${E(t('growthOpenChart'))}</button>
  <dialog class="growth-dialog" aria-labelledby="growth-dialog-title">
  <div class="athlete-growth-head"><h2 id="growth-dialog-title">${E(t('athleteGrowthTitle'))}</h2>
  <form method="dialog"><button class="btn btn-sm" autofocus>${E(t('growthCloseChart'))}</button></form></div>
- ${eventSelector}${panes}</dialog></section>`;
+ ${eventSelector}${panes.join('')}</dialog></section>`;
 }
 
 export function selectAthleteGrowthResult(pane,index){

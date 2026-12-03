@@ -475,11 +475,7 @@
   .athlete-overview .athlete-highlights .row-meta { display: block; margin: 2px 0; }
 }
 
-.growth-current-mark { display: grid; gap: 4px; margin-block: 8px 14px; }
-.growth-current-mark strong { font-size: 1.5rem; }
-.growth-current-plot { display: block; width: min(100%, 240px); }
-.growth-current-plot text { fill: var(--muted); font-size: 11px; }
-.growth-current-mark span { font-size: 12px; overflow-wrap: anywhere; }
+.athlete-growth > [data-growth-pane] .analysis-plot text { font-size: 17px; }
 .growth-dialog { width: min(760px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: clamp(14px, 4vw, 28px); border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--paper); }
 .growth-dialog::backdrop { background: #26171db3; }
 .growth-dialog > .field { width: fit-content; margin-block: 12px; }
