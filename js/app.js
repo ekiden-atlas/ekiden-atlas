@@ -1174,7 +1174,11 @@ document.addEventListener('click',e=>{
    window.scrollBy({top:start.getBoundingClientRect().top-header.getBoundingClientRect().bottom-12,behavior:'instant'});
  }
  if(id==='ekiden-start')document.querySelector('#ekiden-intro-title').focus();
- if(id==='home-next-meet')document.querySelector('#schedule-heading').focus();
+ if(id==='home-next-meet'){
+   const heading=document.querySelector('#schedule-heading');
+   heading.focus({preventScroll:true});
+   heading.scrollIntoView({block:'start',behavior:'instant'});
+ }
 });
 
 bindFeedback(document.querySelector('#feedback-form'));
