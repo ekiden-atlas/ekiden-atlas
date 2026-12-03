@@ -220,7 +220,6 @@
 .analysis-sources { padding-inline-start: 1.4em; }
 .analysis-sources li { margin-block: 6px; }
 
-.analysis-point-muted { fill: #a48a95; }
 .analysis-best strong { margin-inline: 4px; color: var(--wine); font-size: 1.35rem; }
 .analysis-best span { color: var(--muted); }
 
@@ -511,3 +510,12 @@
   .ekiden-season { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(87%, 390px); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
   .ekiden-season > li { scroll-snap-align: start; }
 }
+
+.comparison-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; }
+.comparison-series-0 { --series-color: #85244d; }
+.comparison-series-1 { --series-color: #14677d; }
+.comparison-series-2 { --series-color: #845415; }
+.comparison-legend li::before { content: ""; display: inline-block; width: 12px; height: 4px; margin-inline-end: 6px; vertical-align: middle; background: var(--series-color); }
+.watch-comparison-chart .analysis-line { stroke: var(--series-color); }
+.watch-comparison-chart .analysis-point { fill: var(--series-color); }
+.watch-comparison-chart details details { margin-block: 8px; }

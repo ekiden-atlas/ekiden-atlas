@@ -1,67 +1,82 @@
-import {nameSearch,officialAthleteName,parseTime} from './data.js';
+import {officialAthleteName,parseTime} from './data.js';
 import {meetLabel,recordLabel} from './record-names.js';
 
-const growthAthletes=new Set(['鈴木琉胤','増子陽太']);
 const dayPattern=/^\d{4}-\d{2}-\d{2}$/;
 const width=480,height=240,left=52,right=456,top=23,bottom=200;
 
-function chart({points,ticks,xLabels,yLabel,label,line,plotWidth=width,plotRight=right},E){
+function chart({points,ticks,xLabels,yLabel,label,line,series,plotWidth=width,plotRight=right},E){
  const coords=rows=>rows.map(({x,y})=>`${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
  return `<svg class="analysis-plot" viewBox="0 0 ${plotWidth} ${height}" role="img" aria-label="${E(label)}">
  <text x="${left}" y="13">${E(yLabel)}</text>
  ${ticks.map(({y,text})=>`<line class="analysis-grid" x1="${left}" x2="${plotRight}" y1="${y}" y2="${y}"/><text x="${left-7}" y="${y}" text-anchor="end" dominant-baseline="middle">${E(text)}</text>`).join('')}
  ${xLabels.map(({x,text})=>`<text x="${x}" y="${bottom+25}" text-anchor="middle">${E(text)}</text>`).join('')}
- <polyline class="analysis-line" points="${coords(line)}"/>
- ${points.map(({x,y,tip,value,muted})=>`<circle class="analysis-point${muted?' analysis-point-muted':''}" cx="${x}" cy="${y}" r="4"><title>${E(tip)}</title></circle>
+ ${(series||[line]).map((items,i)=>`<polyline class="analysis-line${series?` comparison-series-${i}`:''}" points="${coords(items)}"/>`).join('')}
+ ${points.map(({x,y,tip,value,seriesIndex})=>`<circle class="analysis-point${seriesIndex===undefined?'':` comparison-series-${seriesIndex}`}" cx="${x}" cy="${y}" r="4"><title>${E(tip)}</title></circle>
  ${value==null?'':`<text class="analysis-value" x="${x}" y="${y+17}" text-anchor="middle">${E(value)}</text>`}`).join('')}
  </svg>`;
 }
 
-export function renderGrowthChart(name,records,{t,E,sourceLink,showAll=false}){
- if(!showAll&&!growthAthletes.has(nameSearch(name)))return '';
- const meets=new Map();
- for(const row of records){
-   if(recordLabel(row.event)!=='5000m'||!dayPattern.test(row.date)||!row.source||
-     !['primary','cited'].includes(row.verification)||!Number.isFinite(parseTime(row.time))||parseTime(row.time)<=0)continue;
-   const key=[row.date,row.time].join(':');
-   if(!meets.has(key)||row.verification==='primary')meets.set(key,row);
- }
- const rows=[...meets.values()].sort((a,b)=>a.date.localeCompare(b.date)||parseTime(a.time)-parseTime(b.time));
- if(rows.length<(showAll?1:2))return '';
- const firstYear=Number(rows[0].date.slice(0,4));
- const lastYear=Number(rows.at(-1).date.slice(0,4));
- const start=Date.UTC(firstYear,0,1),end=Date.UTC(lastYear+1,0,1);
- const x=date=>left+(right-left)*(Date.parse(date)-start)/(end-start);
- const times=rows.map(row=>parseTime(row.time));
- const min=Math.floor(Math.min(...times)/30)*30,max=Math.ceil(Math.max(...times)/30)*30;
- const y=time=>top+(bottom-top)*(time-min)/Math.max(max-min,30);
- const ticks=Array.from({length:(max-min)/30+1},(_,index)=>{
-   const seconds=min+index*30;
-   return {y:y(seconds),text:`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`};
+export function renderAthleteComparison(athletes,event,{t,E,sourceLink}){
+ const heading=t('watchComparison');
+ const groups=athletes.map(({name,marks})=>{
+   const races=new Map();
+   for(const mark of marks){
+     const seconds=parseTime(mark.time);
+     if(!dayPattern.test(mark.date)||!Number.isFinite(Date.parse(mark.date))||!Number.isFinite(seconds)||seconds<=0)continue;
+     const key=[mark.date,meetLabel(mark.meet),seconds].join('|');
+     if(!races.has(key)||mark.verification==='primary')races.set(key,{...mark,seconds});
+   }
+   return {name,rows:[...races.values()].sort((a,b)=>a.date.localeCompare(b.date))};
  });
- const xLabels=Array.from({length:lastYear-firstYear+1},(_,index)=>{
-   const year=firstYear+index;
-   return {x:x(`${year}-01-01`),text:String(year)};
+ const all=groups.flatMap(group=>group.rows);
+ if(!all.length)return `<section class="card analysis-card" aria-labelledby="watch-comparison-title">
+ <h2 id="watch-comparison-title">${E(heading)}</h2><p>${E(t('watchChartEmpty'))}</p></section>`;
+
+ const annual=groups.map(group=>{
+   const best=new Map();
+   for(const row of group.rows){
+     const year=row.date.slice(0,4);
+     if(!best.has(year)||row.seconds<best.get(year).seconds)best.set(year,row);
+   }
+   return [...best.values()];
  });
- const points=rows.map((row,index)=>({x:x(row.date),y:y(times[index]),tip:`${row.date} · ${meetLabel(row.meet)} · ${row.time}`}));
- const line=[];
- for(const point of points){
-   point.muted=line.length>0&&point.y>=line.at(-1).y;
-   if(!point.muted)line.push(point);
- }
- const best=rows[points.indexOf(line.at(-1))];
- const title=t('growthChartTitle');
- return `<section class="card analysis-card" aria-label="${E(title)}">
- <h2>${E(title)}</h2>
- <p class="analysis-best">${E(t('growthChartBest'))} <strong class="mono">${E(best.time)}</strong> <span>${E(best.date)}</span></p>
- <p>${E(t(showAll?'growthScatterNote':'growthChartNote'))}</p>
- ${chart({points,ticks,xLabels,yLabel:t('resultMark'),label:`${officialAthleteName(name)} · ${title}`,line:showAll?[]:line},E)}
- <details><summary>${E(t('chartSources'))}</summary><ul class="analysis-sources">
- ${rows.map(row=>`<li>${E(row.date)} · ${E(meetLabel(row.meet))} · <strong>${E(row.time)}</strong> ${sourceLink(row.source)}</li>`).join('')}
- </ul></details></section>`;
+ const years=all.map(row=>Number(row.date.slice(0,4)));
+ const first=Math.min(...years),last=Math.max(...years);
+ const labelStep=Math.max(1,Math.ceil((last-first)/5));
+ const renderPlot=(records,full=false)=>{
+   const times=records.flat().map(row=>row.seconds);
+   const fastest=Math.min(...times),slowest=Math.max(...times);
+   const step=[1,2,5,10,15,30,60,120,300,600].find(n=>n*4>=slowest-fastest)||Math.ceil((slowest-fastest)/4);
+   const min=Math.floor(fastest/step)*step,max=Math.max(min+step,Math.ceil(slowest/step)*step);
+   const ticks=Array.from({length:(max-min)/step+1},(_,i)=>{
+     const seconds=min+i*step;
+     return {y:top+(bottom-top)*(seconds-min)/(max-min),text:`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`};
+   });
+   const end=full?last+1:last;
+   const x=year=>first===end?(left+right)/2:left+(right-left)*(year-first)/(end-first);
+   const xLabels=[];
+   for(let year=first;year<=last;year+=labelStep)xLabels.push({x:x(year),text:year});
+   const series=records.map((rows,seriesIndex)=>rows.map(row=>{
+     const year=Number(row.date.slice(0,4));
+     const fraction=full?(Date.parse(row.date)-Date.UTC(year,0,1))/(Date.UTC(year+1,0,1)-Date.UTC(year,0,1)):0;
+     return {x:x(year+fraction),y:top+(bottom-top)*(row.seconds-min)/(max-min),seriesIndex,
+       tip:`${officialAthleteName(groups[seriesIndex].name)} · ${row.date} · ${meetLabel(row.meet)} · ${row.time}`};
+   }));
+   return chart({points:series.flat(),ticks,xLabels,yLabel:t('resultMark'),label:`${heading} · ${event}`,series:full?[]:series},E);
+ };
+ return `<section class="card analysis-card watch-comparison-chart" aria-labelledby="watch-comparison-title">
+ <h2 id="watch-comparison-title">${E(heading)}</h2>
+ <ul class="comparison-legend">${groups.map(({name,rows},i)=>`<li class="comparison-series-${i}">${E(officialAthleteName(name))}${rows.length?'':` · ${E(t('notRecorded'))}`}</li>`).join('')}</ul>
+ <p>${E(t('growthAnnualBestDesc'))}</p>${renderPlot(annual)}
+ <details><summary>${E(t('growthAllResults'))}</summary>
+ ${renderPlot(groups.map(group=>group.rows),true)}
+ ${groups.filter(group=>group.rows.length).map(({name,rows})=>`<details>
+ <summary>${E(officialAthleteName(name))}</summary>
+ <ul class="analysis-sources">${[...rows].reverse().map(row=>`<li>${E(row.date)} · ${E(meetLabel(row.meet))} · <strong>${E(row.time)}</strong> ${sourceLink(row.source)}</li>`).join('')}</ul>
+ </details>`).join('')}</details></section>`;
 }
 
-const profileGrowthEvents=['5000m','1500m','3000m','10000m','800m','3000mSC','5km','10km','ハーフマラソン','マラソン','5000mW','10000mW','10kmW','20kmW','ハーフマラソン競歩'].map(recordLabel);
+export const profileGrowthEvents=['5000m','1500m','3000m','10000m','800m','3000mSC','5km','10km','ハーフマラソン','マラソン','5000mW','10000mW','10kmW','20kmW','ハーフマラソン競歩'].map(recordLabel);
 
 export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,requestedEvent}){
  const primary=recordLabel(mainEvent);

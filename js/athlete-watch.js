@@ -1,4 +1,4 @@
-import {renderGrowthChart} from './analysis-charts.js';
+import {profileGrowthEvents,renderAthleteComparison} from './analysis-charts.js';
 import {athletes,ekiden,nameSearch,officialAthleteName,parseTime,personalResults,specialtyPbs} from './data.js';
 import {meetLabel,recordLabel} from './record-names.js';
 
@@ -26,7 +26,7 @@ export function setCompared(name,checked){
  else if(saved.has(key)&&comparison.size<3)comparison.add(key);
 }
 
-const events=[['1500m','pb1500'],['5000m','pb5000'],['10000m','pb10000'],['ハーフマラソン','pbHalf'],['マラソン',null]];
+const pbFields=new Map([['1500m','pb1500'],['5000m','pb5000'],['10000m','pb10000'],['ハーフマラソン','pbHalf']]);
 const eventMatch=(row,value)=>recordLabel(row.event).replace(/\s/g,'')===value;
 const dated=row=>String(row.date||row.year||'');
 const byDate=(a,b)=>dated(b).localeCompare(dated(a));
@@ -34,7 +34,7 @@ const usable=row=>row.time&&Number.isFinite(parseTime(row.time));
 const athleteHref=name=>'#athletes?name='+encodeURIComponent(name);
 
 export function setWatchEvent(value){
- if(events.some(([key])=>key===value))event=value;
+ if(profileGrowthEvents.includes(value))event=value;
 }
 
 export function watchStar(name,t,E){
@@ -88,7 +88,7 @@ export function renderWatchPage({t,E,sourceLink,raceName}){
  <span class="subline">${E(relay?(row.edition?t('watchEdition',{year:row.year,edition:row.edition}):row.year):meetLabel(row.meet))}</span>
  <span class="subline">${E(dated(row)||t('watchUnknownDate'))} · ${sourceLink(row.source)||E(t('watchUnknownSource'))}</span>`:'—';
  const rows=selected.length>=2?personalResults():[];
- const [,pbField]=events.find(([key])=>key===event);
+ const pbField=pbFields.get(event);
  const columns=selected.map(athlete=>{
    const key=nameSearch(athlete.name);
    const marks=rows.filter(row=>nameSearch(row.name)===key&&eventMatch(row,event)&&usable(row)).sort(byDate);
@@ -99,18 +99,13 @@ export function renderWatchPage({t,E,sourceLink,raceName}){
    const pb=time?{...specialized,...pbMatch,time,source:pbMatch?.source||(pbField?athlete._pbSources?.[pbField]:specialized?.source)}:null;
    const best=marks.filter(row=>Number(dated(row).slice(0,4))===year).sort((a,b)=>parseTime(a.time)-parseTime(b.time))[0];
    const recent=[...new Map(marks.filter(row=>dated(row)).map(row=>[[dated(row),meetLabel(row.meet),row.time].join('|'),row])).values()].slice(0,3);
-   return {pb,best,recent,preview:pbField==='pbHalf'?athlete._halfPreview:null};
+   return {name:athlete.name,marks,pb,best,recent,preview:pbField==='pbHalf'?athlete._halfPreview:null};
  });
  const table=(caption,body)=>`<div class="table-wrap watch-table"><table class="data-table"><caption>${E(caption)}</caption>
  <thead><tr><th scope="col">${E(t('event'))}</th>${selected.map(row=>`<th scope="col"><a href="${athleteHref(row.name)}">${E(officialAthleteName(row.name))}</a></th>`).join('')}</tr></thead>
  <tbody>${body}</tbody></table></div>`;
  const row=(label,cells)=>`<tr><th scope="row">${E(label)}</th>${cells.map(cell=>`<td>${cell}</td>`).join('')}</tr>`;
  const relays=selected.length>=2?relayRows(selected,raceName):[];
- const growthCharts=event==='5000m'&&selected.length>=2?selected.map(({name})=>{
-   const marks=rows.filter(row=>nameSearch(row.name)===nameSearch(name));
-   const chart=renderGrowthChart(name,marks,{t,E,sourceLink});
-   return chart?`<article><h2><a href="${athleteHref(name)}">${E(officialAthleteName(name))}</a></h2>${chart}</article>`:'';
- }).join(''):'';
 
  return `<a class="btn btn-sm" href="#athletes">← ${E(t('navAthletes'))}</a>
  <h1>${E(t('watchTitle'))}</h1><p>${E(t('watchIntro'))}</p>
@@ -119,10 +114,10 @@ export function renderWatchPage({t,E,sourceLink,raceName}){
    return `<li><a href="${athleteHref(athlete.name)}">${E(officialAthleteName(athlete.name))}</a>
    ${watchStar(athlete.name,t,E)} <label><input type="checkbox" data-compare-name="${E(athlete.name)}" aria-label="${E(t('watchCompare')+' '+officialAthleteName(athlete.name))}" ${checked?'checked':selected.length>=3?'disabled':''}> ${E(t('watchCompare'))}</label></li>`;
  }).join('')}</ul>`:`<p>${E(t('watchEmpty'))}</p>`}
- ${selected.length>=2?`<label class="field watch-event">${E(t('event'))}<select id="watch-event">${events.map(([key])=>`<option value="${E(key)}" ${event===key?'selected':''}>${E(key)}</option>`).join('')}</select></label>
- ${table(t('watchComparison'),row(t('pb'),columns.map(c=>value(c.pb)+(c.preview?`<span class="subline">${E(t('halfPreview',{time:c.preview.time}))} ${sourceLink(c.preview.source)}</span>`:'')))+row(t('watchSeason',{year}),columns.map(c=>value(c.best)))+
+ ${selected.length>=2?`<label class="field watch-event">${E(t('event'))}<select id="watch-event">${profileGrowthEvents.map(key=>`<option value="${E(key)}" ${event===key?'selected':''}>${E(key)}</option>`).join('')}</select></label>
+ ${renderAthleteComparison(columns,event,{t,E,sourceLink})}
+ ${table(t('watchComparisonTable'),row(t('pb'),columns.map(c=>value(c.pb)+(c.preview?`<span class="subline">${E(t('halfPreview',{time:c.preview.time}))} ${sourceLink(c.preview.source)}</span>`:'')))+row(t('watchSeason',{year}),columns.map(c=>value(c.best)))+
  row(t('watchRecent'),columns.map(c=>c.recent.length?`<ul>${c.recent.map(r=>`<li>${value(r)}</li>`).join('')}</ul>`:'—')))}
- ${growthCharts?`<div class="analysis-chart-grid">${growthCharts}</div>`: ''}
  <h2>${E(t('watchRelay'))}</h2><p>${E(t('watchRelayNote'))}</p>
  ${relays.length?table(t('watchRelay'),relays.map(group=>row(group.title,selected.map(athlete=>{
    const marks=group.rows.get(nameSearch(athlete.name))||[];
