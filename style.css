@@ -266,12 +266,6 @@
   font-weight: 400;
   font-display: swap;
 }
-.footer-credit [data-i18n="footerCreditSuffix"] {
-  margin-inline-start: .35em;
-  font-family: "Noto Serif JP Credit", "Yu Mincho", Georgia, serif;
-  font-size: .75em;
-  font-weight: 400;
-}
 
 @font-face {
   font-family: "Noto Serif JP Readings";
