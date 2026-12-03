@@ -32,6 +32,7 @@ const races=[
  ['2025-09-28',3,u20Meet,'3000m','8:04.13',1,'決勝',u20Results],
  ['2025-11-01',3,'第60回鳥取県高等学校総合体育大会駅伝競走大会','3区（8.1075km）','23:28',1,'区間賞・区間新','https://rikujyo.matsusakaaaano.com/wp-content/uploads/2025/11/%E5%B8%B8%E7%9B%A4.pdf'],
  ['2025-11-16',3,'第67回中国高等学校駅伝競走大会','1区（10km）','28:57',1,'区間賞・区間新','https://gold.jaic.org/jaic/member/okayama/2025/1116/2025results.pdf'],
+ ['2026-01-10',3,'第46回世界クロスカントリー選手権大会','8km','25:52',31,'U20男子・日本代表','https://worldathletics.org/competitions/world-athletics-cross-country-championships/46th-world-athletics-cross-country-championsh-7206650/results/men/u20-race/final/result'],
  ['2026-02-01',3,'第80回南九州駅伝競走大会','1区（12.1km）','34:44',1,'区間賞・区間新','https://www.miyariku.org/keitai/result/2026/02_minami/s01.html'],
 ];
 
