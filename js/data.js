@@ -5,6 +5,7 @@ import {ATHLETE_PRINT_PROFILES} from '../data/athlete-print-profiles.js';
 import {VERIFIED_ALLTIME_TIES} from '../data/alltime-ranking-ties.js';
 import {RACE_DATE_CORRECTIONS_2026,ADDITIONAL_RESULTS_2026} from '../data/race-date-audit-2026.js';
 import {HISTORICAL_EKIDEN,HAKONE_SECTION_RECORDS} from '../data/ekiden-official-history.js';
+import {AOHARU_SCHOOL_RESULTS} from '../data/aoharu-school-results.js';
 import {EARLIER_ATHLETE_RESULTS,EARLIER_ATHLETE_CORRECTIONS,EARLIER_ATHLETE_PBS,EARLIER_SPECIALTY_PBS} from '../data/earlier-athlete-results.js';
 import {OFFICIAL_CLUB_ROSTER} from '../data/official-club-roster.js';
 import {ROSTER_AUDITED_RESULTS,ROSTER_RESULT_CORRECTIONS} from '../data/roster-race-audit.js';
@@ -258,7 +259,7 @@ export function resultGrade(row){
  return Number(value)<=maxGrade?value:'';
 }
 export function personalResults(){
- const rows=new Map([...SCHOOL_RESULTS,...HONDA_SCHOOL_RESULTS,...SASAKI_SCHOOL_RESULTS,...KUDO_UNIVERSITY_RESULTS,...ROSTER_AUDITED_RESULTS,...EARLIER_ATHLETE_RESULTS,...ADDITIONAL_RESULTS_2026].map(row=>[row.id,row]));
+ const rows=new Map([...SCHOOL_RESULTS,...HONDA_SCHOOL_RESULTS,...SASAKI_SCHOOL_RESULTS,...KUDO_UNIVERSITY_RESULTS,...ROSTER_AUDITED_RESULTS,...EARLIER_ATHLETE_RESULTS,...ADDITIONAL_RESULTS_2026,...AOHARU_SCHOOL_RESULTS].map(row=>[row.id,row]));
  const legacy=new Map();
  for(const row of state.official?.results||[]){
    rows.set(row.id,{...row,...RESULT_CORRECTIONS[row.id],...ROSTER_RESULT_CORRECTIONS[row.id],...EARLIER_ATHLETE_CORRECTIONS[row.id]});
