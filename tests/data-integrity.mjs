@@ -1,3 +1,4 @@
+import {AOHARU_SCHOOL_RESULTS} from '../data/aoharu-school-results.js';
 import {HONDA_SCHOOL_RESULTS} from '../data/honda-school-results.js';
 import {SASAKI_SCHOOL_RESULTS} from '../data/sasaki-school-results.js';
 import {VERIFIED_ALLTIME_TIES} from '../data/alltime-ranking-ties.js';
@@ -27,7 +28,7 @@ state.managed=[
  {kind:'athlete',record_key:'山口 竣平',payload:{grade:4},source_url:source,is_deleted:false},
  {kind:'pb',record_key:'山口 竣平:5000m',payload:{name:'山口 竣平',field:'pb5000',time:'13:11.11'},source_url:source,is_deleted:false},
  {kind:'ekiden',record_key:'race:izu:2026',payload:{rank:2},source_url:source,is_deleted:false},
- {kind:'world_rank',record_key:'山口 竣平:5000m',payload:{athlete_name:'山口 竣平',event_name:'5000m',world_rank:150,ranking_date:'2026-11-24'},source_url:source,is_deleted:false}
+ {kind:'world_rank',record_key:'山口 竣平:5000m',payload:{athlete_name:'山口 竣平',event_name:'5000m',world_rank:150,ranking_date:'2026-12-01'},source_url:source,is_deleted:false}
 ];
 assert.equal(athlete('山口 竣平').grade,4);
 assert.equal(athlete('山口 竣平').pb5000,'13:11.11');
@@ -77,11 +78,11 @@ assert.equal(new Set(athletes().map(row=>nameSearch(row.name))).size,athletes().
 assert.deepEqual(athletes().filter(row=>row.clubSource).map(row=>row.clubSource).sort(),OFFICIAL_CLUB_ROSTER.map(row=>row.source_url).sort());
 assert.equal(athlete('佐々木 哲').high_school,'佐久長聖高等学校');
 const rows=personalResults();
-assert.equal(rows.length,1675+HONDA_SCHOOL_RESULTS.length+SASAKI_SCHOOL_RESULTS.length+EARLIER_ATHLETE_RESULTS.length+ADDITIONAL_RESULTS_2026.length);
+assert.equal(rows.length,1741+HONDA_SCHOOL_RESULTS.length+SASAKI_SCHOOL_RESULTS.length+EARLIER_ATHLETE_RESULTS.length+ADDITIONAL_RESULTS_2026.length+AOHARU_SCHOOL_RESULTS.length);
 assert.equal(new Set(EARLIER_ATHLETE_RESULTS.map(row=>nameSearch(row.name))).size,35);
 assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
-for(const [year,count] of [[2023,581],[2024,370],[2025,297],[2026,245+ADDITIONAL_RESULTS_2026.length]]){
- assert.equal(rows.filter(row=>row.year===year).length,count+HONDA_SCHOOL_RESULTS.filter(row=>row.year===year).length+SASAKI_SCHOOL_RESULTS.filter(row=>row.year===year).length+EARLIER_ATHLETE_RESULTS.filter(row=>row.year===year).length);
+for(const [year,count] of [[2023,597],[2024,385],[2025,299],[2026,245+ADDITIONAL_RESULTS_2026.length]]){
+ assert.equal(rows.filter(row=>row.year===year).length,count+HONDA_SCHOOL_RESULTS.filter(row=>row.year===year).length+SASAKI_SCHOOL_RESULTS.filter(row=>row.year===year).length+EARLIER_ATHLETE_RESULTS.filter(row=>row.year===year).length+AOHARU_SCHOOL_RESULTS.filter(row=>row.year===year).length);
 }
 assert.deepEqual(rows.filter(row=>nameSearch(row.name)==='佐々木哲'&&row.date==='2026-05-24').map(row=>row.id),['special-0']);
 assert.equal(rows.filter(row=>nameSearch(row.name)==='佐々木哲'&&row.date==='2024-05-24').length,2);
@@ -156,7 +157,7 @@ state.managed=[];
 state.rankings=[{athlete_name:'山口 竣平',event_name:'5000m',ranking_date:'2025-10-02',source_url:source},
  {athlete_name:'山口 竣平',event_name:'5000m',ranking_date:'2026-11-18',source_url:source}];
 assert.equal(worldRankings('山口竣平').filter(row=>row.event_name==='5000m').length,1);
-assert.equal(worldRankings('山口竣平')[0].ranking_date,'2026-11-24');
+assert.equal(worldRankings('山口竣平')[0].ranking_date,'2026-12-01');
 console.log('PASS: legacy archive coverage, dated ranks, and precedence of personal-result overrides.');
 
 assert.equal(rows.filter(row=>row.date==='2026-11-15'&&row.time==='44:12').length,1);
@@ -180,7 +181,7 @@ for(const row of rows){
 }
 console.log('PASS: Japanese labels across the personal results snapshot, with event scopes preserved.');
 
-state.rankings=[{athlete_name:'本田 桜二郎',event_name:'1500m',ranking_date:'2026-11-24',world_rank:163,source_url:source}];
+state.rankings=[{athlete_name:'本田 桜二郎',event_name:'1500m',ranking_date:'2026-12-01',world_rank:163,source_url:source}];
 const official=worldRankings('本田桜二郎').find(row=>row.event_name==='1500m');
 assert.equal(official.world_rank,164);
 assert.equal(official.asia_rank,7);
@@ -188,7 +189,7 @@ assert.equal(official.ranking_points,1135);
 assert.match(official.asia_source_url,/region=asia/);
 state.rankings=[];
 assert.equal(worldRankings().length,15);
-assert.ok(worldRankings().every(row=>row.asia_rank>0&&row.ranking_points>0&&row.ranking_date==='2026-11-24'));
+assert.ok(worldRankings().every(row=>row.asia_rank>0&&row.ranking_points>0&&row.ranking_date==='2026-12-01'));
 console.log('PASS: dated World Athletics Asia rankings, points and offline fallback.');
 
 const copenhagen=rows.filter(row=>row.id.startsWith("primary-wa-7204187-"));
@@ -209,7 +210,7 @@ assert.equal(honorsAt('山口 竣平','zen',7),undefined);
 console.log('PASS: section winners, tied winners, course records and Japanese bests.');
 
 const schoolRows=rows.filter(row=>['middleSchool','highSchool'].includes(row.status));
-assert.equal(schoolRows.length,399+HONDA_SCHOOL_RESULTS.length+SASAKI_SCHOOL_RESULTS.length+EARLIER_ATHLETE_RESULTS.filter(row=>['middleSchool','highSchool'].includes(row.status)).length);
+assert.equal(schoolRows.length,465+HONDA_SCHOOL_RESULTS.length+SASAKI_SCHOOL_RESULTS.length+EARLIER_ATHLETE_RESULTS.filter(row=>['middleSchool','highSchool'].includes(row.status)).length+AOHARU_SCHOOL_RESULTS.length);
 assert.equal(schoolRows.filter(row=>row.status==='middleSchool').length,81+SASAKI_SCHOOL_RESULTS.filter(row=>row.status==='middleSchool').length+EARLIER_ATHLETE_RESULTS.filter(row=>row.status==='middleSchool').length);
 assert.ok(schoolRows.every(row=>row.unit&&(row.verification==='userProvided'||/^https?:\/\//.test(row.source||row.gradeSource))));
 assert.equal(schoolRows.find(row=>row.id==='school-kudo-2019-3000').rank,10);
