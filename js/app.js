@@ -92,23 +92,25 @@ function ekidenTerms(){
 function renderEkidenIntro(){
  return `<section class="section ekiden-intro" aria-labelledby="ekiden-intro-title">
  <div class="section-head"><div><h2 id="ekiden-intro-title" tabindex="-1">${E(t('introLabel'))}</h2><p>${E(t('intro'))}</p></div></div>
- <nav class="ekiden-stage-jump" aria-label="${E(t('introLabel'))}" hidden>
- ${ekidenSeason.map(({race})=>`<button class="btn btn-sm" type="button" data-ekiden-jump="${race}">${E(raceName(race))}</button>`).join('')}
- </nav>
- <ol class="ekiden-season">${ekidenSeason.map(({race,key,source},index)=>`<li data-ekiden-stage="${race}">
+ <ol class="ekiden-season">${ekidenSeason.map(({race,key,source})=>`<li data-ekiden-stage="${race}">
  <span class="season-month">${E(t('intro'+key+'Month'))}</span>
- <h3 tabindex="-1">${E(raceName(race))}</h3>
+ <h3>${E(raceName(race))}</h3>
  <p>${E(t('intro'+key+'Desc'))}</p>
  <ul class="season-sections">${t('intro'+key+'Sections').map(([title,description])=>`<li><strong>${E(title)}</strong> ${E(description)}</li>`).join('')}</ul>
  <p><strong>${E(t('introDatabase'))}</strong> ${E(t('intro'+key+'Archive'))}</p>
  <p><strong>${E(t('introWatch'))}</strong> ${E(t('intro'+key+'Watch'))}</p>
  <a class="btn btn-sm" href="${raceArchiveLink(race)}">${E(t('raceResultsLink',{race:raceName(race)}))} →</a>
  <div class="season-source">${sourceLink(source,t('officialWebsite'))}</div>
- <nav class="ekiden-stage-step" aria-label="${E(raceName(race))}" hidden>
- ${index?`<button class="btn btn-sm" type="button" data-ekiden-jump="${ekidenSeason[index-1].race}">← ${E(raceName(ekidenSeason[index-1].race))}</button>`:''}
- ${index+1<ekidenSeason.length?`<button class="btn btn-sm" type="button" data-ekiden-jump="${ekidenSeason[index+1].race}">${E(raceName(ekidenSeason[index+1].race))} →</button>`:''}
- </nav>
+ <button class="btn btn-sm ekiden-enlarge" type="button" aria-haspopup="dialog" aria-label="${E(t('introOpenRace',{race:raceName(race)}))}" data-ekiden-open hidden>${E(t('introOpen'))} ↗</button>
  </li>`).join('')}</ol>
+ <dialog class="ekiden-race-dialog" aria-labelledby="ekiden-race-dialog-title">
+ <form method="dialog" class="ekiden-dialog-close"><button class="btn btn-sm">${E(t('growthCloseChart'))}</button></form>
+ <div class="ekiden-dialog-content"></div>
+ <nav class="ekiden-dialog-nav" aria-label="${E(t('introLabel'))}">
+ <button class="btn" type="button" data-ekiden-step="-1">${E(t('introPrevious'))}</button>
+ <button class="btn btn-primary" type="button" data-ekiden-step="1">${E(t('introNext'))}</button>
+ </nav>
+ </dialog>
  <details class="ekiden-help"><summary>${E(t('ekidenGlossary'))}</summary>${ekidenTerms()}</details>
  <div class="actions"><button class="btn" id="home-next-meet" type="button">${E(t('homeNextMeet'))} ↓</button></div></section>`;
 }

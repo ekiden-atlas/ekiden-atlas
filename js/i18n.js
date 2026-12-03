@@ -357,6 +357,7 @@ homeMeetAthletes:'认识早稻田选手',
 introLabel:'三大Ekiden赛事介绍',
 intro:'出云、全日本和箱根各有用人重点。先看每场最值得关注的区间，再从早稻田历届战绩查到选手的出战履历。',
 introDatabase:'本站可查',introWatch:'观赛重点',
+introOpen:'放大查看',introOpenRace:'放大查看{race}',introPrevious:'上一场',introNext:'下一场',
 introIzu:'出云驿传',introIzuMonth:'10月体育日 · 6区 / 45.1 km',
 introIzuDesc:'三大驿传赛季的首场全国性大学驿传，总距离也是三场里最短的。短区间让教练有机会观察新人能否适应全国接力的快节奏。',
 introIzuSections:[
