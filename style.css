@@ -494,3 +494,25 @@
 @media (max-width: 1160px) {
   .growth-scroll-hint { display: block; color: var(--muted); font-size: 12px; }
 }
+
+/* Side rails and inter-card gaps keep the scroll relay away from interactive content. */
+.ekiden-intro { position: relative; }
+.ekiden-intro { --ekiden-rail: 36px; }
+.ekiden-intro > :is(.section-head, .ekiden-stage-jump, .ekiden-season) { padding-inline: var(--ekiden-rail); }
+.ekiden-intro .ekiden-season { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.ekiden-season > li[data-ekiden-active] { border-color: var(--wine2); background: #fcf3f7; }
+.ekiden-stage-jump:not([hidden]), .ekiden-stage-step:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; }
+.ekiden-stage-jump { margin-bottom: 18px; }
+.ekiden-stage-step { margin-top: 14px; align-self: stretch; justify-content: space-between; }
+.ekiden-stage-step button:last-child:only-child[data-ekiden-jump="zen"] { margin-inline-start: auto; }
+.ekiden-stage-jump [aria-current="step"] { background: var(--wine); color: white; }
+.ekiden-intro-baton { position: absolute; inset: 0 auto auto 0; width: 46px; visibility: hidden; pointer-events: none; }
+.ekiden-intro-baton svg { display: block; width: 100%; }
+@media (max-width: 620px) {
+  .ekiden-intro { --ekiden-rail: 17px; }
+  .ekiden-intro .ekiden-season { gap: 26px; }
+  .ekiden-intro-baton { width: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ekiden-intro-baton { display: none; }
+}
