@@ -5,11 +5,11 @@ const growthAthletes=new Set(['鈴木琉胤','増子陽太']);
 const dayPattern=/^\d{4}-\d{2}-\d{2}$/;
 const width=480,height=240,left=52,right=456,top=23,bottom=200;
 
-function chart({points,ticks,xLabels,yLabel,label,line},E){
+function chart({points,ticks,xLabels,yLabel,label,line,plotWidth=width,plotRight=right},E){
  const coords=rows=>rows.map(({x,y})=>`${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
- return `<svg class="analysis-plot" viewBox="0 0 ${width} ${height}" role="img" aria-label="${E(label)}">
+ return `<svg class="analysis-plot" viewBox="0 0 ${plotWidth} ${height}" role="img" aria-label="${E(label)}">
  <text x="${left}" y="13">${E(yLabel)}</text>
- ${ticks.map(({y,text})=>`<line class="analysis-grid" x1="${left}" x2="${right}" y1="${y}" y2="${y}"/><text x="${left-7}" y="${y}" text-anchor="end" dominant-baseline="middle">${E(text)}</text>`).join('')}
+ ${ticks.map(({y,text})=>`<line class="analysis-grid" x1="${left}" x2="${plotRight}" y1="${y}" y2="${y}"/><text x="${left-7}" y="${y}" text-anchor="end" dominant-baseline="middle">${E(text)}</text>`).join('')}
  ${xLabels.map(({x,text})=>`<text x="${x}" y="${bottom+25}" text-anchor="middle">${E(text)}</text>`).join('')}
  <polyline class="analysis-line" points="${coords(line)}"/>
  ${points.map(({x,y,tip,value,muted})=>`<circle class="analysis-point${muted?' analysis-point-muted':''}" cx="${x}" cy="${y}" r="4"><title>${E(tip)}</title></circle>
@@ -83,13 +83,15 @@ export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,reque
  const available=[...events.keys()].sort((a,b)=>Number(b===preferred)-Number(a===preferred)||
    recentCount(b)-recentCount(a)||events.get(b).size-events.get(a).size||a.localeCompare(b,'ja',{numeric:true}));
  const renderPane=(event,index,rows,annual=false)=>{
+   const plotWidth=annual?width:1320;
+   const plotRight=plotWidth-(width-right);
    const times=rows.map(row=>parseTime(row.time));
    const datePosition=row=>Date.parse(annual?`${row.date.slice(0,4)}-01-01`:row.date);
    const start=datePosition(rows[0]),end=datePosition(rows.at(-1));
    const fastest=Math.min(...times),slowest=Math.max(...times);
    const step=[1,2,5,10,15,30,60,120,300,600].find(value=>value*4>=slowest-fastest)||Math.ceil((slowest-fastest)/4);
    const min=Math.floor(fastest/step)*step,max=Math.max(min+step,Math.ceil(slowest/step)*step);
-   const x=date=>end===start?(left+right)/2:left+(right-left)*(date-start)/(end-start);
+   const x=date=>end===start?(left+plotRight)/2:left+(plotRight-left)*(date-start)/(end-start);
    const y=time=>top+8+(bottom-top-16)*(time-min)/(max-min);
    const ticks=Array.from({length:(max-min)/step+1},(_,i)=>{
      const seconds=min+i*step;
@@ -115,11 +117,13 @@ export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,reque
    return `<div data-growth-pane="${index}" ${index?'hidden':''}>
    ${annual?`<p>${E(t('growthAnnualBestDesc'))}</p>`
      :`<p class="analysis-best">${E(t('growthChartBest'))} <strong class="mono">${E(best.time)}</strong> <span>${E(best.date)}</span></p>`}
+   ${annual?'':`<p class="growth-scroll-hint">${E(t('growthScrollHint'))}</p>
+   <div class="growth-plot-scroll">`}
    <div class="athlete-growth-plot">
-   ${chart({points,ticks,xLabels,yLabel:t('resultMark'),label:`${name} · ${recordLabel(event)}`,line:points},E)}
+   ${chart({points,ticks,xLabels,yLabel:t('resultMark'),label:`${name} · ${recordLabel(event)}`,line:points,plotWidth,plotRight},E)}
    ${points.map(point=>`<button type="button" class="growth-point-control" data-growth-point="${point.index}"
-   style="left:${point.x/width*100}%;top:${point.y/height*100}%" aria-label="${E(point.tip)}" aria-pressed="${point.index===last}"></button>`).join('')}
-   </div>
+   style="left:${point.x/plotWidth*100}%;top:${point.y/height*100}%" aria-label="${E(point.tip)}" aria-pressed="${point.index===last}"></button>`).join('')}
+   </div>${annual?'':'</div>'}
    <label class="field growth-result-select">${E(t(annual?'growthAnnualBest':'growthAllResults'))}<select data-growth-result>
    ${[...byYear].map(([year,options])=>annual?options.join(''):`<optgroup label="${E(year)}">${options.join('')}</optgroup>`).join('')}</select></label>
    <div class="growth-result-detail" aria-live="polite">

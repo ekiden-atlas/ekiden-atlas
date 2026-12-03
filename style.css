@@ -480,6 +480,14 @@
 .growth-chart-action small { color: var(--muted); font-size: 11px; }
 .growth-chart-action .btn { background: #efd2df; border-color: #d3a3b8; }
 .growth-chart-action .btn:hover { background: #e8bfd2; }
-.growth-dialog { width: min(760px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: clamp(14px, 4vw, 28px); border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--paper); }
+.growth-dialog { width: min(1380px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: clamp(14px, 4vw, 28px); border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--paper); }
 .growth-dialog::backdrop { background: #26171db3; }
 .growth-dialog > .field { width: fit-content; margin-block: 12px; }
+
+.growth-plot-scroll { overflow-x: auto; margin-bottom: 12px; }
+.growth-dialog .athlete-growth-plot { width: 100%; min-width: 1080px; }
+.growth-dialog .analysis-plot { max-width: none; }
+.growth-scroll-hint { display: none; }
+@media (max-width: 1160px) {
+  .growth-scroll-hint { display: block; color: var(--muted); font-size: 12px; }
+}
