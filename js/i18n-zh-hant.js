@@ -311,6 +311,7 @@ export default {
   "profileEkidenManager": "驛傳隊務",
   "handoffRank": "交棒時團隊名次",
   "athleteOverviewTitle": "選手速覽",
+  "athleteOverviewDetails": "基本資料與排名說明",
   "athleteOverviewRecent": "最近賽果",
   "athleteOverviewEkiden": "代表性驛傳成績",
   "athleteGrowthTitle": "成長軌跡",
