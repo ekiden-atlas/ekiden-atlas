@@ -450,8 +450,8 @@ function profileDetail(name,records,raceEntries,requestedEvent){
    .sort((x,y)=>parseTime(x[field])-parseTime(y[field]));
  const pos=valid.findIndex(row=>row.name===name)+1;
  const ranks=worldRankings(name);
+ const comparison=verifiedContext(name);
  const basicRows=[
-   ['event',mainEvent],
    ...basics.map(([label,key,unit])=>[label,a[key]&&[a[key],unit].filter(Boolean).join(' '),a._profileSources?.[key]]),
    ['graduated',a.graduation_year,a.graduation_source],
    ['dataUpdated',a.updated_at?.slice(0,10)||DATA_SNAPSHOT,a.source_url]
@@ -459,6 +459,12 @@ function profileDetail(name,records,raceEntries,requestedEvent){
  return `<header class="athlete-profile-heading"><h1>${E(officialAthleteName(name))}${ekidenRoleBadge(a.name,true)}</h1>
  ${reading?`<p class="athlete-reading"><span lang="ja">${E(reading)}</span></p>`:''}
  <p>${E([rosterDivisionLabel(a),a.gender?t({女:'female',男:'male'}[a.gender]||'notRecorded'):'',blocks[a.block]?t(blocks[a.block]):'',mainEvent].filter(Boolean).join(' · '))} ${sourceLink(a.clubSource)}</p></header>
+ <section class="detail-panel athlete-basics" aria-labelledby="athlete-basics-title">
+ <h2 id="athlete-basics-title">${E(t('athleteBasicsTitle'))}</h2>
+ <dl>${basicRows.filter(([,value])=>value).map(([label,value,source])=>`<div><dt>${E(t(label))}</dt>
+ <dd>${E(value)} ${sourceLink(source)}</dd></div>`).join('')}</dl>
+ ${renderAthleteSocialLinks(name)}
+ </section>
  <section class="detail-panel athlete-overview" aria-labelledby="athlete-overview-title">
  <h2 id="athlete-overview-title">${E(t('athleteOverviewTitle'))}</h2>
  ${marks.length?`<div class="detail-grid">${marks.map(({event,time,source,preview})=>{
@@ -475,13 +481,10 @@ function profileDetail(name,records,raceEntries,requestedEvent){
  <small>${E(t('rankingDate'))} ${E(row.ranking_date)} · ${sourceLink(row.source_url,t('worldRankingSource'))} ${sourceLink(row.asia_source_url,t('asiaRankingSource'))}</small></div>`).join('')}</section>`:''}
  ${recentCard||ekidenCard?`<div class="athlete-overview-results">${recentCard}${ekidenCard}</div>`:''}
  ${renderAthleteHighlights(name,records)}
- <details class="overview-profile-details"><summary>${E(t('athleteOverviewDetails'))}</summary>
- <dl>${basicRows.filter(([,value])=>value).map(([label,value,source])=>`<div><dt>${E(t(label))}</dt>
- <dd>${E(value)} ${sourceLink(source)}</dd></div>`).join('')}</dl>
- ${renderAthleteSocialLinks(name)}
- ${verifiedContext(name)}${pos?`<p>${E(t('athleteMetric'))} · ${E(t('internalTag',{rank:pos,total:valid.length}))}</p><p>${E(t('internalSort'))}</p>`:''}
+ ${comparison||pos||ranks.length?`<details class="overview-profile-details"><summary>${E(t('athleteOverviewDetails'))}</summary>
+ ${comparison}${pos?`<p>${E(t('athleteMetric'))} · ${E(t('internalTag',{rank:pos,total:valid.length}))}</p><p>${E(t('internalSort'))}</p>`:''}
  ${ranks.length?`<p>${E(t('globalNote'))} ${E(t('termWorldDesc'))}</p>`:''}
- </details></section>
+ </details>`:''}</section>
  ${renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent:a.mainEvent,requestedEvent})}`;
 }
 function honorBadges(honors){
