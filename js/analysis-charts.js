@@ -82,11 +82,23 @@ export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,reque
  const preferred=events.has(requestedEvent)?requestedEvent:primary;
  const available=[...events.keys()].sort((a,b)=>Number(b===preferred)-Number(a===preferred)||
    recentCount(b)-recentCount(a)||events.get(b).size-events.get(a).size||a.localeCompare(b,'ja',{numeric:true}));
+ const currentYear=new Intl.DateTimeFormat('en',{timeZone:'Asia/Tokyo',year:'numeric'}).format(new Date());
+ const summaries=available.map((event,index)=>{
+   const best=[...events.get(event).values()].filter(row=>row.date.startsWith(currentYear))
+     .sort((a,b)=>parseTime(a.time)-parseTime(b.time)||a.date.localeCompare(b.date))[0];
+   return `<div data-growth-pane="${index}" ${index?'hidden':''}>
+   <p>${E(t('growthCurrentBest',{year:currentYear}))}</p>
+   ${best?`<div class="growth-current-mark"><strong class="mono">${E(best.time)}</strong>
+   <svg class="growth-current-plot" viewBox="0 0 240 28" aria-hidden="true">
+   <line class="analysis-grid" x1="20" x2="220" y1="10" y2="10"/><circle class="analysis-point" cx="120" cy="10" r="4"/>
+   <text x="120" y="26" text-anchor="middle">${E(currentYear)}</text></svg>
+   <span>${E([best.date,meetLabel(best.meet)].join(' · '))} ${sourceLink(best.source)}</span></div>`
+   :`<p>${E(t('growthCurrentEmpty'))}</p>`}</div>`;
+ }).join('');
  const panes=available.map((event,index)=>{
    const rows=[...events.get(event).values()].sort((a,b)=>a.date.localeCompare(b.date));
-   const dates=rows.map(row=>Date.parse(row.date));
    const times=rows.map(row=>parseTime(row.time));
-   const start=dates[0],end=dates.at(-1);
+   const start=Date.parse(rows[0].date),end=Date.parse(rows.at(-1).date);
    const fastest=Math.min(...times),slowest=Math.max(...times);
    const step=[1,2,5,10,15,30,60,120,300,600].find(value=>value*4>=slowest-fastest)||Math.ceil((slowest-fastest)/4);
    const min=Math.floor(fastest/step)*step,max=Math.max(min+step,Math.ceil(slowest/step)*step);
@@ -96,30 +108,47 @@ export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,reque
      const seconds=min+i*step;
      return {y:y(seconds),text:`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`};
    });
-   const xLabels=start===end?[{x:x(start),text:rows[0].date}]:
-     [{x:left,text:rows[0].date},{x:right,text:rows.at(-1).date}];
-   const points=rows.map((row,i)=>({x:x(dates[i]),y:y(times[i]),tip:`${row.date} · ${meetLabel(row.meet)} · ${row.time}`}));
+   const firstYear=Number(rows[0].date.slice(0,4)),lastYear=Number(rows.at(-1).date.slice(0,4));
+   const labelStep=Math.max(1,Math.ceil((lastYear-firstYear)/5));
+   const xLabels=[];
+   for(let year=firstYear;year<=lastYear;year+=labelStep){
+     xLabels.push({x:x(Math.max(start,Date.UTC(year,0,1))),text:year});
+   }
+   const points=rows.map((row,i)=>({
+     x:x(Date.parse(row.date)),y:y(times[i]),index:i,tip:`${row.date} · ${meetLabel(row.meet)} · ${row.time}`
+   }));
    const best=rows[times.indexOf(fastest)];
    const last=rows.length-1;
+   const byYear=new Map();
+   for(const point of [...points].reverse()){
+     const year=rows[point.index].date.slice(0,4);
+     if(!byYear.has(year))byYear.set(year,[]);
+     byYear.get(year).push(`<option value="${point.index}" ${point.index===last?'selected':''}>${E(point.tip)}</option>`);
+   }
    return `<div data-growth-pane="${index}" ${index?'hidden':''}>
    <p class="analysis-best">${E(t('growthChartBest'))} <strong class="mono">${E(best.time)}</strong> <span>${E(best.date)}</span></p>
    <div class="athlete-growth-plot">
    ${chart({points,ticks,xLabels,yLabel:t('resultMark'),label:`${name} · ${recordLabel(event)}`,line:points},E)}
-   ${points.map((point,i)=>`<button type="button" class="growth-point-control" data-growth-point="${i}"
-   style="left:${point.x/width*100}%;top:${point.y/height*100}%" aria-label="${E(point.tip)}" aria-pressed="${i===last}"></button>`).join('')}
+   ${points.map(point=>`<button type="button" class="growth-point-control" data-growth-point="${point.index}"
+   style="left:${point.x/width*100}%;top:${point.y/height*100}%" aria-label="${E(point.tip)}" aria-pressed="${point.index===last}"></button>`).join('')}
    </div>
-   <label class="field growth-result-select">${E(t('resultMark'))}<select data-growth-result>
-   ${points.map((point,i)=>`<option value="${i}" ${i===last?'selected':''}>${E(point.tip)}</option>`).reverse().join('')}</select></label>
+   <label class="field growth-result-select">${E(t('growthAllResults'))}<select data-growth-result>
+   ${[...byYear].map(([year,options])=>`<optgroup label="${E(year)}">${options.join('')}</optgroup>`).join('')}</select></label>
    <div class="growth-result-detail" aria-live="polite">
    ${rows.map((row,i)=>`<p data-growth-detail="${i}" ${i===last?'':'hidden'}><strong>${E(meetLabel(row.meet))}</strong>
    <span>${E([row.date,row.time,recordLabel(row.stage),row.rank==null?'':`${t('rank')} ${row.rank}`].filter(Boolean).join(' · '))} ${sourceLink(row.source)}</span></p>`).join('')}
    </div></div>`;
  }).join('');
+ const eventSelector=`<label class="field">${E(t('event'))}<select data-growth-event>
+ ${available.map((event,index)=>`<option value="${index}">${E(recordLabel(event))}</option>`).join('')}</select></label>`;
  return `<section class="card analysis-card athlete-growth" aria-labelledby="athlete-growth-title">
- <div class="athlete-growth-head"><h2 id="athlete-growth-title">${E(t('athleteGrowthTitle'))}</h2>
- <label class="field">${E(t('event'))}<select data-growth-event>
- ${available.map((event,index)=>`<option value="${index}">${E(recordLabel(event))}</option>`).join('')}</select></label></div>
- ${panes}</section>`;
+ <div class="athlete-growth-head"><h2 id="athlete-growth-title">${E(t('athleteGrowthTitle'))}</h2>${eventSelector}</div>
+ ${summaries}
+ <button type="button" class="btn btn-sm" data-growth-open>${E(t('growthOpenChart'))}</button>
+ <dialog class="growth-dialog" aria-labelledby="growth-dialog-title">
+ <div class="athlete-growth-head"><h2 id="growth-dialog-title">${E(t('athleteGrowthTitle'))}</h2>
+ <form method="dialog"><button class="btn btn-sm" autofocus>${E(t('growthCloseChart'))}</button></form></div>
+ ${eventSelector}${panes}</dialog></section>`;
 }
 
 export function selectAthleteGrowthResult(pane,index){

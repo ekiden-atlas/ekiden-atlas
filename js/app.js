@@ -1171,7 +1171,9 @@ bindFeedback(document.querySelector('#feedback-form'));
 document.addEventListener('change',event=>{
  const control=event.target;
  if(control.matches('[data-growth-event]')){
-   for(const pane of control.closest('.athlete-growth').querySelectorAll('[data-growth-pane]')){
+   const growth=control.closest('.athlete-growth');
+   for(const selector of growth.querySelectorAll('[data-growth-event]'))selector.value=control.value;
+   for(const pane of growth.querySelectorAll('[data-growth-pane]')){
      pane.hidden=pane.dataset.growthPane!==control.value;
    }
  }
@@ -1180,6 +1182,8 @@ document.addEventListener('change',event=>{
  }
 });
 document.addEventListener('click',event=>{
+ const open=event.target.closest('[data-growth-open]');
+ if(open)open.closest('.athlete-growth').querySelector('dialog').showModal();
  const point=event.target.closest('[data-growth-point]');
  if(point)selectAthleteGrowthResult(point.closest('[data-growth-pane]'),point.dataset.growthPoint);
 });
