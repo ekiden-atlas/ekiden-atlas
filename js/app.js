@@ -459,6 +459,7 @@ function profileDetail(name,records,raceEntries,requestedEvent){
  return `<header class="athlete-profile-heading"><h1>${E(officialAthleteName(name))}${ekidenRoleBadge(a.name,true)}</h1>
  ${reading?`<p class="athlete-reading"><span lang="ja">${E(reading)}</span></p>`:''}
  <p>${E([rosterDivisionLabel(a),a.gender?t({女:'female',男:'male'}[a.gender]||'notRecorded'):'',blocks[a.block]?t(blocks[a.block]):'',mainEvent].filter(Boolean).join(' · '))} ${sourceLink(a.clubSource)}</p></header>
+ <div class="athlete-profile-panels">
  <section class="detail-panel athlete-basics" aria-labelledby="athlete-basics-title">
  <h2 id="athlete-basics-title">${E(t('athleteBasicsTitle'))}</h2>
  <dl>${basicRows.filter(([,value])=>value).map(([label,value,source])=>`<div><dt>${E(t(label))}</dt>
@@ -484,7 +485,7 @@ function profileDetail(name,records,raceEntries,requestedEvent){
  ${comparison||pos||ranks.length?`<details class="overview-profile-details"><summary>${E(t('athleteOverviewDetails'))}</summary>
  ${comparison}${pos?`<p>${E(t('athleteMetric'))} · ${E(t('internalTag',{rank:pos,total:valid.length}))}</p><p>${E(t('internalSort'))}</p>`:''}
  ${ranks.length?`<p>${E(t('globalNote'))} ${E(t('termWorldDesc'))}</p>`:''}
- </details>`:''}</section>
+ </details>`:''}</section></div>
  ${renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent:a.mainEvent,requestedEvent})}`;
 }
 function honorBadges(honors){
