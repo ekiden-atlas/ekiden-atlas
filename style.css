@@ -81,7 +81,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-.ekiden-season li {
+.ekiden-season > li {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -94,6 +94,9 @@
 .season-month { color: var(--wine2); font-size: 13px; font-weight: 700; }
 .ekiden-season h3 { margin: 8px 0 0; font-size: 19px; }
 .ekiden-season p { margin: 8px 0 16px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.ekiden-season strong { color: var(--ink); }
+.season-sections { margin: 0 0 8px; padding-inline-start: 1.25em; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.season-sections li + li { margin-top: 6px; }
 .ekiden-season .btn { margin-top: auto; }
 .season-source { margin-top: 10px; color: var(--wine2); font-size: 12px; }
 .season-source a { text-decoration: underline; }
@@ -113,7 +116,7 @@
 @media (max-width: 620px) {
   .ekiden-intro { padding-block: 30px; }
   .ekiden-season, .ekiden-terms { grid-template-columns: 1fr; gap: 10px; }
-  .ekiden-season li { padding: 16px; }
+  .ekiden-season > li { padding: 16px; }
 }
 #section-records:has(+ .race-grid) { margin-bottom: 16px; }
 
