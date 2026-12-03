@@ -2,6 +2,7 @@ const blog='https://tyouseiekidenouen.blog.fc2.com/blog-entry-837.html';
 const nagano='https://nrk-dir.jp/pdf/2022/22172009m.pdf';
 const junior='https://gold.jaic.org/gunma/menu/results/r_21/r210818JHS/records.pdf';
 const lima='https://worldathletics.org/competitions/world-athletics-u20-championships/world-athletics-u20-championships-7180313/results/men/3000-metres-steeplechase/';
+const east2022Results='https://nrk-dir.jp/pdf/2022/22172003m.pdf';
 const east2023Results='https://nrk-dir.jp/pdf/2023/23172003m.pdf';
 const east2024Results='https://nrk-dir.jp/pdf/2024/24172003m.pdf';
 const east='東信高等学校陸上競技大会';
@@ -17,20 +18,20 @@ const world='U20世界陸上競技選手権大会（リマ）';
 
 // The support blog lists meets and marks, but generally omits finishing positions.
 const races=[
- ['2022-05-15','800m','2:01.95',east,'オープン'],
- ['2022-05-13','1500m','4:10.97',east,'予選'],
- ['2022-05-13','1500m','4:06.22',east,'決勝'],
- ['2022-05-27','1500m','4:07.47',naganoHigh,'決勝'],
+ ['2022-05-14','800m','2:01.95',east,'オープン決勝',2,east2022Results+'#page=27','primary','2022-05-15'],
+ ['2022-05-13','1500m','4:10.97',east,'予選1組・決勝進出',3,east2022Results+'#page=11'],
+ ['2022-05-13','1500m','4:06.22',east,'決勝',6,east2022Results+'#page=11'],
+ ['2022-05-27','1500m','4:07.47',naganoHigh,'決勝',10,'https://nrk-dir.jp/pdf/2022/22171001m.pdf#page=11'],
  ['2022-06-04','1500m','4:01.99',heisei],
  ['2022-09-19','1500m','4:05.80',heisei],
- ['2022-04-24','3000m','8:40.96',spring],
+ ['2022-04-23','3000m','8:40.96',spring,'少年男子B・2組・総合2位',2,'https://nrk-dir.jp/pdf/2022/22170003m.pdf#page=10','primary','2022-04-24'],
  ['2022-06-26','3000m','8:29.82',heisei],
- ['2022-07-23','3000m','8:41.16','佐久長距離競技会'],
- ['2022-09-11','5000m','15:26.17','東信高等学校新人陸上競技大会','オープン'],
- ['2022-11-26','5000m','14:36.33',nittai],
+ ['2022-07-23','3000m','8:41.16','佐久長距離競技会','3組・総合14位',14,'https://nrk-dir.jp/prompt_report/2022/22171705_4643.pdf#page=3'],
+ ['2022-09-11','5000m','15:26.17','東信高等学校新人陸上競技大会','オープン決勝',8,nagano+'#page=25'],
+ ['2022-11-26','5000m','14:36.33','第301回'+nittai,'14組',3,'http://ld.nssu-athletic.com/uploads/2022/2022-11-26_result.pdf'],
  ['2022-12-04','5000m','14:30.74','第215回東海大学長距離競技会'],
  ['2022-12-26','5000m','14:34.57','エスジーエイチチャレンジ'],
- ['2022-09-10','3000mSC','9:36.20','東信高等学校新人陸上競技大会','決勝',1,nagano],
+ ['2022-09-10','3000mSC','9:36.20','東信高等学校新人陸上競技大会','決勝',1,nagano+'#page=10'],
  ['2023-05-12','1500m','4:08.24',east,'オープン決勝2組',9,east2023Results],
  ['2023-06-04','3000m','8:25.37',tokai],
  ['2023-04-15','5000m','15:03.93',spring],
@@ -62,9 +63,9 @@ const races=[
  ['2024-08-31','3000mSC','9:16.20',world,'決勝',16,lima+'final/result'],
 ];
 
-export const SASAKI_SCHOOL_RESULTS=races.map(([date,event,time,meet,stage='',rank=null,source=blog,verification=source===blog?'cited':'primary'])=>{
+export const SASAKI_SCHOOL_RESULTS=races.map(([date,event,time,meet,stage='',rank=null,source=blog,verification=source===blog?'cited':'primary',idDate=date])=>{
  const year=Number(date.slice(0,4));
- return {id:`sasaki-school-${date}-${event}-${time.replace(/[:.]/g,'-')}`,name:'佐々木 哲',
+ return {id:`sasaki-school-${idDate}-${event}-${time.replace(/[:.]/g,'-')}`,name:'佐々木 哲',
    year,date,gradeAtRace:year-2021,status:'highSchool',unit:'佐久長聖高等学校',meet,event,time,stage,rank,source,
    verification};
 });
