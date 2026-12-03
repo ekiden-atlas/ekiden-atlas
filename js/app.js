@@ -450,7 +450,7 @@ function profileDetail(name,records,raceEntries,requestedEvent){
    .sort((x,y)=>y.date.localeCompare(x.date))[0];
  const ekidenBest=raceEntries.filter(({leg})=>leg.time&&Number(leg.rank)>0)
    .sort((x,y)=>Number(x.leg.rank)-Number(y.leg.rank)||Number(y.race.year)-Number(x.race.year))[0];
- const recentCard=recent?`<div><h3>${E(t('athleteOverviewRecent'))}</h3>
+ const recentCard=recent?`<div class="athlete-overview-recent"><h3>${E(t('athleteOverviewRecent'))}</h3>
  <strong>${E(meetLabel(recent.meet))}</strong><p>${E([recent.date,recordLabel(recent.event),recent.time,
  recordLabel(recent.stage),recent.rank==null?'':`${t('rank')} ${recent.rank}`].filter(Boolean).join(' · '))} ${sourceLink(recent.source)}</p></div>`:'';
  const ekidenCard=ekidenBest?`<div><h3>${E(t('athleteOverviewEkiden'))}</h3>
