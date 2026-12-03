@@ -145,7 +145,10 @@ export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,reque
  return `<section class="card analysis-card athlete-growth" aria-labelledby="athlete-growth-title">
  <div class="athlete-growth-head"><h2 id="athlete-growth-title">${E(t('athleteGrowthTitle'))}</h2>${eventSelector}</div>
  ${summaries.join('')}
- <button type="button" class="btn btn-sm" data-growth-open>${E(t('growthOpenChart'))}</button>
+ <div class="growth-chart-action">
+ <button type="button" class="btn btn-sm" data-growth-open aria-haspopup="dialog" aria-describedby="growth-chart-hint">${E(t('growthOpenChart'))}</button>
+ <small id="growth-chart-hint">${E(t('growthOpenChartHint'))}</small>
+ </div>
  <dialog class="growth-dialog" aria-labelledby="growth-dialog-title">
  <div class="athlete-growth-head"><h2 id="growth-dialog-title">${E(t('athleteGrowthTitle'))}</h2>
  <form method="dialog"><button class="btn btn-sm" autofocus>${E(t('growthCloseChart'))}</button></form></div>

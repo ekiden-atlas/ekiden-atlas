@@ -321,6 +321,7 @@ export default {
   "growthAnnualBest": "年度最佳",
   "growthAnnualBestDesc": "每年顯示已收錄的最快一場",
   "growthOpenChart": "放大圖表",
+  "growthOpenChartHint": "可查看全紀錄折線圖",
   "growthCloseChart": "關閉",
   "growthAllResults": "全部賽果",
   "growthScatterNote": "每個點代表一條有確切日期和來源的賽事成績。",
