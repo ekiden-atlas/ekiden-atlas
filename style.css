@@ -384,8 +384,20 @@
   .topbar .top-actions { flex-shrink: 0; }
 }
 
-.schedule-view-switch { display: flex; gap: 8px; margin-top: 20px; }
-.schedule-view-switch + .schedule-list, .schedule-month { padding-top: 24px; }
+.schedule-intro { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+.schedule-view-switch { display: flex; flex-shrink: 0; gap: 4px; padding: 4px; border: 1px solid #d8bdc8; border-radius: 14px; background: #f1e3e8; }
+.schedule-view-switch a { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 100px; min-height: 44px; padding: 8px 14px; border-radius: 9px; color: var(--wine); font-size: 14px; font-weight: 750; }
+.schedule-view-switch a:hover { background: white; }
+.schedule-view-switch a[aria-current=page] { color: white; background: var(--wine); }
+.schedule-view-icon { display: inline-block; width: 15px; height: 15px; flex: none; }
+.schedule-list-icon { background: repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 5px); height: 12px; }
+.schedule-calendar-icon { border: 1.5px solid currentColor; border-radius: 3px; position: relative; }
+.schedule-calendar-icon::before { content: ""; position: absolute; inset: 3px 0 auto; border-top: 1.5px solid currentColor; }
+.page-intro + .schedule-list, .schedule-month { padding-top: 24px; }
+@media (max-width: 640px) {
+  .schedule-intro { flex-direction: column; align-items: stretch; gap: 14px; }
+  .schedule-view-switch a { flex: 1; min-width: 0; }
+}
 .schedule-month-header, .schedule-month-controls { display: flex; align-items: center; gap: 8px; }
 .schedule-month-header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
 .schedule-month-header h2 { margin: 0; font-size: clamp(22px, 4vw, 34px); }

@@ -244,9 +244,13 @@ function renderSchedule(){
  const meet=id&&competitionCalendar().find(row=>row.id===id);
  if(meet)return renderCompetitionDetail(meet,month);
  const today=competitionToday();
- return pageIntro('navSchedule','scheduleDescription')+`<nav class="wrap schedule-view-switch" aria-label="${E(t('navSchedule'))}">
- <a class="btn btn-sm${month?'':' btn-primary'}" href="#schedule"${month?'':' aria-current="page"'}>${E(t('scheduleListView'))}</a>
- <a class="btn btn-sm${month?' btn-primary':''}" href="${competitionMonthHref(month||today.slice(0,7))}"${month?' aria-current="page"':''}>${E(t('scheduleMonthView'))}</a></nav>`
+ return `<header class="page-intro"><div class="wrap schedule-intro">
+ <div><span class="eyebrow">EKIDEN ATLAS · DATA</span><h1>${E(t('navSchedule'))}</h1>
+ <p>${E(t('scheduleDescription'))}</p></div>
+ <nav class="schedule-view-switch" aria-label="${E(t('navSchedule'))}">
+ <a href="#schedule"${month?'':' aria-current="page"'}><span class="schedule-view-icon schedule-list-icon" aria-hidden="true"></span>${E(t('scheduleListView'))}</a>
+ <a href="${competitionMonthHref(month||today.slice(0,7))}"${month?' aria-current="page"':''}><span class="schedule-view-icon schedule-calendar-icon" aria-hidden="true"></span>${E(t('scheduleMonthView'))}</a>
+ </nav></div></header>`
  +(id?`<p class="wrap note">${E(t('scheduleMeetMissing'))}</p>`:'')+(month?renderCompetitionMonth(month,today):renderCompetitionList());
 }
 function renderHome(){
