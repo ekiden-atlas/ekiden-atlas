@@ -61,6 +61,72 @@ export function renderGrowthChart(name,records,{t,E,sourceLink,showAll=false}){
  </ul></details></section>`;
 }
 
+const profileGrowthEvents=['5000m','1500m','3000m','10000m','800m','3000mSC','5km','10km','ハーフマラソン','マラソン'];
+
+export function renderAthleteGrowth(name,records,{t,E,sourceLink}){
+ const events=new Map();
+ for(const row of records){
+   const event=recordLabel(row.event);
+   const seconds=parseTime(row.time);
+   if(!profileGrowthEvents.includes(event)||!dayPattern.test(row.date)||!Number.isFinite(Date.parse(row.date))||
+      !Number.isFinite(seconds)||seconds<=0)continue;
+   if(!events.has(event))events.set(event,new Map());
+   const matches=events.get(event);
+   const key=[row.date,meetLabel(row.meet),seconds].join('|');
+   if(!matches.has(key)||row.verification==='primary')matches.set(key,row);
+ }
+ if(!events.size)return '';
+ const available=profileGrowthEvents.filter(event=>events.has(event));
+ const panes=available.map((event,index)=>{
+   const rows=[...events.get(event).values()].sort((a,b)=>a.date.localeCompare(b.date));
+   const dates=rows.map(row=>Date.parse(row.date));
+   const times=rows.map(row=>parseTime(row.time));
+   const start=dates[0],end=dates.at(-1);
+   const fastest=Math.min(...times),slowest=Math.max(...times);
+   const step=[1,2,5,10,15,30,60,120,300,600].find(value=>value*4>=slowest-fastest)||Math.ceil((slowest-fastest)/4);
+   const min=Math.floor(fastest/step)*step,max=Math.max(min+step,Math.ceil(slowest/step)*step);
+   const x=date=>end===start?(left+right)/2:left+(right-left)*(date-start)/(end-start);
+   const y=time=>top+8+(bottom-top-16)*(time-min)/(max-min);
+   const ticks=Array.from({length:(max-min)/step+1},(_,i)=>{
+     const seconds=min+i*step;
+     return {y:y(seconds),text:`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`};
+   });
+   const xLabels=start===end?[{x:x(start),text:rows[0].date}]:
+     [{x:left,text:rows[0].date},{x:right,text:rows.at(-1).date}];
+   const points=rows.map((row,i)=>({x:x(dates[i]),y:y(times[i]),tip:`${row.date} · ${meetLabel(row.meet)} · ${row.time}`}));
+   const best=rows[times.indexOf(fastest)];
+   const last=rows.length-1;
+   return `<div data-growth-pane="${index}" ${index?'hidden':''}>
+   <p class="analysis-best">${E(t('growthChartBest'))} <strong class="mono">${E(best.time)}</strong> <span>${E(best.date)}</span></p>
+   <div class="athlete-growth-plot">
+   ${chart({points,ticks,xLabels,yLabel:t('resultMark'),label:`${name} · ${recordLabel(event)}`,line:points},E)}
+   ${points.map((point,i)=>`<button type="button" class="growth-point-control" data-growth-point="${i}"
+   style="left:${point.x/width*100}%;top:${point.y/height*100}%" aria-label="${E(point.tip)}" aria-pressed="${i===last}"></button>`).join('')}
+   </div>
+   <label class="field growth-result-select">${E(t('resultMark'))}<select data-growth-result>
+   ${points.map((point,i)=>`<option value="${i}" ${i===last?'selected':''}>${E(point.tip)}</option>`).reverse().join('')}</select></label>
+   <div class="growth-result-detail" aria-live="polite">
+   ${rows.map((row,i)=>`<p data-growth-detail="${i}" ${i===last?'':'hidden'}><strong>${E(meetLabel(row.meet))}</strong>
+   <span>${E([row.date,row.time,recordLabel(row.stage),row.rank==null?'':`${t('rank')} ${row.rank}`].filter(Boolean).join(' · '))} ${sourceLink(row.source)}</span></p>`).join('')}
+   </div></div>`;
+ }).join('');
+ return `<section class="card analysis-card athlete-growth" aria-labelledby="athlete-growth-title">
+ <div class="athlete-growth-head"><h2 id="athlete-growth-title">${E(t('athleteGrowthTitle'))}</h2>
+ <label class="field">${E(t('event'))}<select data-growth-event>
+ ${available.map((event,index)=>`<option value="${index}">${E(recordLabel(event))}</option>`).join('')}</select></label></div>
+ ${panes}</section>`;
+}
+
+export function selectAthleteGrowthResult(pane,index){
+ pane.querySelector('[data-growth-result]').value=index;
+ for(const point of pane.querySelectorAll('[data-growth-point]')){
+   point.setAttribute('aria-pressed',String(point.dataset.growthPoint===index));
+ }
+ for(const detail of pane.querySelectorAll('[data-growth-detail]')){
+   detail.hidden=detail.dataset.growthDetail!==index;
+ }
+}
+
 export function renderEkidenRankChart(race,{t,E}){
  if(race.year!==2026||!['izu','zen'].includes(race.race))return '';
  const legs=race.legs||[];
