@@ -1,50 +1,58 @@
-# EKIDEN ATLAS
+# Ekiden Atlas · 驿传资料库
 
-**简体中文** · [日本語](README.ja.md)
+面向驿传爱好者的早稻田长跑档案，收录选手履历、个人赛果和日本大学驿传战绩。
 
-**早稻田长跑档案**
+**[🖼️ 在线预览 · ekiden-atlas.github.io](https://ekiden-atlas.github.io/)** · [日本語 README](README.ja.md)
 
-从箱根驿传认识一支队伍，再沿着选手的成绩看他们是怎么跑到这里的。EKIDEN ATLAS 是一个独立整理的中日双语档案，收录早稻田长距离选手的赛果和日本大学驿传战绩。
+## 📖 项目初衷
 
-**[浏览网站](https://ekiden-atlas.github.io/)**
+中文网络里，日本大学驿传的资料比较零散。想查早稻田一位选手跑过哪些比赛、在哪一届驿传跑过哪一棒，常常得翻日文官网、各地田径协会的成绩单和论坛。
 
-## 为什么做这个网站
+我长期关注出云、全日本和箱根三大驿传，也一直在收集、校对选手数据，所以做了 Ekiden Atlas，把赛事介绍、选手档案和赛果集中整理。档案主要围绕早稻田现役长距离选手。在资料可查的情况下，从小学或最早能找到的比赛收录到大学。它是我自己的查阅资料库，也希望给喜欢驿传的同好一份清楚、方便核对的中文参考。
 
-作为早稻田长跑的爱好者，我常常想知道，一位选手在进入大学之前跑过哪些比赛，又是怎样一步步跑到今天的。可真要顺着时间往回查，资料往往散在竞走部官网、各地田径协会的成绩单和不同赛事的档案里。想拼出一位选手的参赛轨迹，常常得翻好几个网站。
+## ✨ 网站功能
 
-所以我做了 EKIDEN ATLAS。目前，档案主要围绕**本年度早稻田竞走部的现役长距离选手**，把能查到的比赛成绩按时间整理到选手个人页。资料允许的话，会从小学或最早能查到的比赛开始，一路收录到中学、高中和大学，让读者能在同一个地方看到选手的成长轨迹，也能顺着出处查阅原始赛果。
+- **三大驿传介绍**　看出云、全日本和箱根的赛制、重点区间和观赛看点。 [首页](https://ekiden-atlas.github.io/)
+- **选手档案与对比**　查个人最佳、历年赛果、驿传出战履历和成长轨迹。收藏选手后，可按同一项目对比年度最佳，并展开查看逐场成绩。 [选手一览](https://ekiden-atlas.github.io/#athletes) · [我的关注](https://ekiden-atlas.github.io/#athletes?watch=1)
+- **赛程和赛果**　用列表或月历查看赛程，按条件查比赛成绩。 [赛事日程](https://ekiden-atlas.github.io/#schedule) · [比赛成绩](https://ekiden-atlas.github.io/#results)
+- **记录档案**　查历届驿传队伍成绩、区间表现、校纪录和历代榜。 [记录档案](https://ekiden-atlas.github.io/#archive)
 
-早年和地方赛事的资料有时很难找，档案里仍会有遗漏。如果你手上有未收录的成绩单，或者发现某条记录有误，欢迎通过站内投稿补充或纠正。
+网站提供简体中文、繁体中文和日文界面。
 
-## 从哪里开始
+## 📦 技术栈
 
-| 想找什么 | 网站入口 |
-| --- | --- |
-| 刚看完箱根，想弄清三大驿传有什么区别 | [数据怎么看](https://ekiden-atlas.github.io/#guide) |
-| 想看一位选手的 PB、历年成绩和驿传表现 | [选手一览](https://ekiden-atlas.github.io/#athletes) |
-| 想查一场比赛，或看看早稻田接下来跑哪一场 | [比赛成绩](https://ekiden-atlas.github.io/#results) · [赛事日程](https://ekiden-atlas.github.io/#schedule) |
-| 想翻往届驿传、早稻田校纪录或历代榜 | [记录档案](https://ekiden-atlas.github.io/#archive) |
+- **前端**　HTML、CSS 和原生 JavaScript。
+- **数据**　仓库内的静态快照支持基本浏览。Supabase 用于补充数据、登录和投稿审核。
+- **发布**　GitHub Actions 构建与检查，GitHub Pages 托管。
 
-## 成绩从哪里来
+## 📝 数据来源与版权
 
-档案优先采用赛事主办方成绩单、早稻田大学竞走部资料和田径协会公布的数据，并尽可能随赛果附上出处。往年和地方赛事仍在补录，个别成绩可能缺少完整的日期或名次。个人最佳、赛季最佳和赛事名次按各自口径展示。
+优先采用赛事主办方的原始成绩单、早稻田大学竞走部公开资料、田径协会公布的赛果和 World Athletics 榜单。论坛等二手线索可作为查找原始记录的起点，具体赛果以页面所附出处为准。 [来源与版权说明](docs/COPYRIGHT-AND-SOURCES.md)
 
-发现遗漏或有原始赛果可以补充，欢迎使用站内投稿。 [赛果补充与纠错](https://ekiden-atlas.github.io/#submissions) · [来源与版权说明](docs/COPYRIGHT-AND-SOURCES.md)
+本站整理成绩、日期、名次等事实，并自行编写赛事介绍。原始成绩单、新闻、照片和标志的相关权利归各权利人所有。引用链接用于核对出处，转载原始材料请遵守来源方的使用条款。
 
-## 本地运行
+## ⚠️ 免责说明
 
-网站使用 HTML、CSS 和 JavaScript，由 GitHub Pages 发布。成绩快照位于 `data/`，中日文界面文案位于 `js/i18n.js`。部署和投稿模块的细节见下方文档。
+这是个人维护的非商业、非官方项目，与早稻田大学、早稻田大学竞走部及赛事主办方无隶属或合作关系。档案可能有遗漏、录入错误或更新延迟。赛程、参赛名单、成绩和排名以发布机构的最新公告为准。
+
+## 🤝 欢迎贡献
+
+欢迎补充遗漏的赛果和官方成绩单，也欢迎纠正姓名、日期、区间、名次或坏链接。提交时能附上选手姓名、赛事和出处链接就有帮助。网站功能问题可在 GitHub 提报。 [站内投稿](https://ekiden-atlas.github.io/#submissions) · [GitHub Issues](https://github.com/ekiden-atlas/ekiden-atlas.github.io/issues)
+
+## 📄 本地运行
+
+在仓库根目录启动静态服务器，然后打开 [http://localhost:8080/](http://localhost:8080/)。
 
 ```bash
 python3 -m http.server 8080
-npm test
-node tests/data-integrity.mjs
 ```
 
-启动后可在 [localhost:8080](http://localhost:8080/) 浏览。测试命令请在另一个终端执行。
+运行检查和生成静态发布目录需要 Node.js。在另一个终端执行以下命令，构建结果会放在 `dist/`。
 
-[部署说明](docs/DEPLOY.md) · [投稿与审核](docs/SUBMISSION-REVIEW-AND-ATTACHMENTS.md) · [档案迁移记录](docs/ISSUE-2-DATA-AUDIT.md)
+```bash
+npm test
+node tests/data-integrity.mjs
+node scripts/build-site.mjs
+```
 
----
-
-本站独立运营，与早稻田大学、早稻田大学竞走部及赛事主办方无官方隶属关系。
+[部署说明](docs/DEPLOY.md) · [投稿与审核说明](docs/SUBMISSION-REVIEW-AND-ATTACHMENTS.md)
