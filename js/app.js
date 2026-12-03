@@ -401,7 +401,7 @@ function ekidenRoleBadge(name,withSource=false){
  const label=t(role);
  return ` <span class="tag">${withSource?sourceLink(ekidenLeadershipSource,label):E(label)}</span>`;
 }
-function profileDetail(name,records,raceEntries){
+function profileDetail(name,records,raceEntries,requestedEvent){
  const a=athlete(name)||{name};
  const reading=a.reading||athleteGuide(name)?.[1];
  const hometownKey=a.hometown?.trim()?'hometown':'home_prefecture';
@@ -428,7 +428,7 @@ const field=a.pb5000?'pb5000':a.pb10000?'pb10000':'pb1500';const valid=athletes(
  const race=time?records.find(row=>recordLabel(row.event)===title&&parseTime(row.time)===parseTime(time)&&validUrl(row.source)):null;
  return `<div><small>${E(title)} · PB</small><b class="mono">${E(time||'—')}</b><small>${time?E(t('pace')+' '+formatPace(time,km)):E(t('notRecorded'))}</small>${race?`<small>${E([race.date,meetLabel(race.meet),race.rank==null?'':`${t('rank')} ${race.rank}`].filter(Boolean).join(' · '))}</small>`:''}${sourceLink(race?.source||source)}${halfPreview(preview)}</div>`;}).join('')}</div>${specialtyPbs(name).map(r=>`<p>${E(recordLabel(r.event))} · PB <b>${E(r.time)}</b> ${sourceLink(r.source)}</p>`).join('')}
  <div class="athlete-overview-results">${recentCard}${ekidenCard}</div></section>
- ${renderAthleteGrowth(name,records,{t,E,sourceLink})}
+ ${renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent:a.mainEvent,requestedEvent})}
  <div class="split" style="margin-top:22px"><article class="detail-panel">${a.graduation_year?`<p>${E(t('graduated'))} · ${E(a.graduation_year)} ${sourceLink(a.graduation_source)}</p>`:''}${blocks[a.block]?`<p>${E(t(blocks[a.block]))} ${sourceLink(a.clubSource)}</p>`:''}${a.mainEvent?`<p>${E(t('event'))} · ${E(recordLabel(a.mainEvent))}</p>`:''}${basics.map(([label,key,unit])=>`<div class="row-meta">${E(t(label))} · ${E(a[key]??t('notRecorded'))}${a[key]&&unit?' '+unit:''} ${a[key]?sourceLink(a._profileSources?.[key]):''}</div>`).join('')}
  <div class="row-meta">${E(t('dataUpdated'))} · ${E(a.updated_at?.slice(0,10)||DATA_SNAPSHOT)} ${sourceLink(a.source_url)}</div>${renderAthleteHighlights(name,records)}${renderAthleteSocialLinks(name)}<p class="titleline">${E(t('athleteMetric'))}</p><p>${E(t('internalSort'))}</p>${verifiedContext(name)}${pos?`<div class="rank-badge">${E(t('internalTag',{rank:pos,total:valid.length}))}</div><div class="progress-track"><i style="width:${Math.max(4,100*(valid.length-pos+1)/valid.length)}%"></i></div>`:`<p>${E(t('notRanked'))}</p>`}</article><article class="detail-panel"><h3>${E(t('globalTitle'))}</h3><p>${E(t('globalNote'))}</p>${ranks.length?ranks.map(r=>`<div class="card" style="margin-top:11px;padding:16px"><div class="card-top"><strong>${E(recordLabel(r.event_name))}</strong><span class="tag">${E(t('worldRank'))} ${E(r.world_rank??'—')}</span></div><p>${E(t('asiaRank'))} · ${E(r.asia_rank??t('notRecorded'))}<br>
  ${E(t('rankingPoints'))} · ${E(r.ranking_points??t('notRecorded'))}<br>
@@ -519,7 +519,7 @@ function renderAthletes(){
  const honors=athleteEkidenHonors(canonical);
  const raceEntries=athleteRaceEntries(canonical,records);
  return `<section class="wrap section"><a class="btn btn-sm" href="#athletes">← ${E(t('navAthletes'))}</a> ${known?watchStar(canonical,t,E):''} ${watchLink}
- ${known||records.length||honors.length?profileDetail(canonical,records,raceEntries):`<p role="status">${E(t(dataLoaded?'empty':'loading'))}</p>`}
+ ${known||records.length||honors.length?profileDetail(canonical,records,raceEntries,params.has('growth')?'5000m':undefined):`<p role="status">${E(t(dataLoaded?'empty':'loading'))}</p>`}
  ${known||records.length||honors.length?renderAthleteMedia(canonical)+renderAthleteDiaries(officialAthleteName(canonical)):''}
  ${renderAthleteHonors(honors)}
  ${renderAthleteEkiden(raceEntries)}

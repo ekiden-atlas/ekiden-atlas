@@ -61,14 +61,15 @@ export function renderGrowthChart(name,records,{t,E,sourceLink,showAll=false}){
  </ul></details></section>`;
 }
 
-const profileGrowthEvents=['5000m','1500m','3000m','10000m','800m','3000mSC','5km','10km','ハーフマラソン','マラソン'];
+const profileGrowthEvents=['5000m','1500m','3000m','10000m','800m','3000mSC','5km','10km','ハーフマラソン','マラソン','5000mW','10000mW','10kmW','20kmW','ハーフマラソン競歩'].map(recordLabel);
 
-export function renderAthleteGrowth(name,records,{t,E,sourceLink}){
+export function renderAthleteGrowth(name,records,{t,E,sourceLink,mainEvent,requestedEvent}){
+ const primary=recordLabel(mainEvent);
  const events=new Map();
  for(const row of records){
    const event=recordLabel(row.event);
    const seconds=parseTime(row.time);
-   if(!profileGrowthEvents.includes(event)||!dayPattern.test(row.date)||!Number.isFinite(Date.parse(row.date))||
+   if(!(profileGrowthEvents.includes(event)||event&&event===primary)||!dayPattern.test(row.date)||!Number.isFinite(Date.parse(row.date))||
       !Number.isFinite(seconds)||seconds<=0)continue;
    if(!events.has(event))events.set(event,new Map());
    const matches=events.get(event);
@@ -76,7 +77,11 @@ export function renderAthleteGrowth(name,records,{t,E,sourceLink}){
    if(!matches.has(key)||row.verification==='primary')matches.set(key,row);
  }
  if(!events.size)return '';
- const available=profileGrowthEvents.filter(event=>events.has(event));
+ const latestYear=Math.max(...[...events.values()].flatMap(group=>[...group.values()].map(row=>Number(row.date.slice(0,4)))));
+ const recentCount=event=>[...events.get(event).values()].filter(row=>Number(row.date.slice(0,4))>=latestYear-1).length;
+ const preferred=events.has(requestedEvent)?requestedEvent:primary;
+ const available=[...events.keys()].sort((a,b)=>Number(b===preferred)-Number(a===preferred)||
+   recentCount(b)-recentCount(a)||events.get(b).size-events.get(a).size||a.localeCompare(b,'ja',{numeric:true}));
  const panes=available.map((event,index)=>{
    const rows=[...events.get(event).values()].sort((a,b)=>a.date.localeCompare(b.date));
    const dates=rows.map(row=>Date.parse(row.date));
