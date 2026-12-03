@@ -12,7 +12,7 @@ import {COMPETITIONS} from '../data/competition-schedule.js';
 import {ATHLETE_MEDIA} from '../data/athlete-media.js';
 import {ATHLETE_SOCIAL_LINKS} from '../data/athlete-social-links.js';
 import {OFFICIAL_LINK_GROUPS} from '../data/official-links.js';
-import {t,language,setLanguage,translateStatic,LOCALES} from './i18n.js';
+import {t,language,setLanguage,translateStatic,LOCALES,languageTag} from './i18n.js';
 import {getDb,loadData,state,athletes,athlete,worldRankings,ekiden,schoolRecords,alltimeRankings,parseTime,formatPace,personalResults,resultGrade,specialtyPbs,sectionRecords,legHonors,athleteEkidenHonors,nameSearch,officialAthleteName,comparisonRankings} from './data.js';
 import {meetLabel,meetEnglishLabel,recordLabel} from './record-names.js';
 import {DATA_SNAPSHOT} from '../data/roster.js';
@@ -106,8 +106,16 @@ function meetEnglishLine(name, english){
  const label=meetEnglishLabel(name,english);
  return label?`<span class="subline" lang="en">${E(label)}</span>`:'';
 }
-function competitionHref(meet){
- return `#schedule?meet=${encodeURIComponent(meet.id)}`;
+function competitionHref(meet,month){
+ const params=new URLSearchParams({meet:meet.id});
+ if(month)params.set('month',month);
+ return '#schedule?'+params;
+}
+function competitionToday(){
+ return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+function competitionMonthHref(month){
+ return '#schedule?month='+month;
 }
 function competitionDate(meet){
  return meet.end?`${meet.start} – ${meet.end}`:meet.start;
@@ -121,7 +129,7 @@ function competitionCards(events){
  ${language()==='zh'&&meet.intro?`<p>${E(t(meet.intro))}</p>`:''}</article>`).join('');
 }
 function competitionCalendar(){
- const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const today=competitionToday();
  const results=personalResults();
  const relays=ekiden();
  return COMPETITIONS.map(meet=>{
@@ -162,13 +170,13 @@ function renderClubNews(competition){
  <ul class="official-link-list">${rows.map(row=>`<li>${sourceLink(row.url,row.title[index])}
  <span class="subline"><time datetime="${E(row.date)}">${E(row.date)}</time> · ${E(row.publisher)}${competition?'':` · <a href="#schedule?meet=${encodeURIComponent(row.competition)}">${E(t('navSchedule'))}</a>`}</span></li>`).join('')}</ul></section>`;
 }
-function renderCompetitionDetail(meet){
+function renderCompetitionDetail(meet,month){
  const marks=meet.relay?.legs?.length?meet.relay.legs.map(leg=>({
    name:leg.name,event:`${t('section')} ${leg.leg}`,time:leg.time,rank:leg.rank,source:meet.relay.source
  })):meet.marks;
  const headings=['profile','event','resultMark','rank','source'];
  return `<header class="page-intro"><div class="wrap">
- <a href="#schedule">← ${E(t('navSchedule'))}</a><h1>${E(meet.title)}</h1>${meetEnglishLine(meet.title,meet.titleEn)}
+ <a href="${month?competitionMonthHref(month):'#schedule'}">← ${E(t('navSchedule'))}</a><h1>${E(meet.title)}</h1>${meetEnglishLine(meet.title,meet.titleEn)}
  <p>${E(competitionDate(meet))}${meet.venue?` · ${E(meet.venue)}`:''}</p>
  ${language()==='zh'&&meet.intro?`<p>${E(t(meet.intro))}</p>`:''}
  ${sourceLink(meet.source,t('scheduleOfficial'))}${meet.spoLive?` · ${sourceLink(meet.spoLive,'SpoLive')}`:''}${meet.timetable?` · ${sourceLink(meet.timetable,t('scheduleFullTimetable'))}`:''}</div></header>
@@ -198,11 +206,48 @@ function renderCompetitionDetail(meet){
  </tbody></table></div>`:`<p>${E(t('scheduleAwaitingResults'))}</p>`}</section>
  ${renderClubNews(meet.id)}</div>`;
 }
+function renderCompetitionMonth(month,today){
+ const [year,monthNumber]=month.split('-').map(Number);
+ const dateAt=day=>new Date(Date.UTC(year,monthNumber-1,day));
+ const first=dateAt(1);
+ const offset=first.getUTCDay();
+ const total=new Date(Date.UTC(year,monthNumber,0)).getUTCDate();
+ const adjacent=step=>new Date(Date.UTC(year,monthNumber-1+step,1)).toISOString().slice(0,7);
+ const monthTitle=new Intl.DateTimeFormat(languageTag(),{year:'numeric',month:'long',timeZone:'UTC'}).format(first);
+ const weekday=new Intl.DateTimeFormat(languageTag(),{weekday:'short',timeZone:'UTC'});
+ const weekdays=Array.from({length:7},(_,i)=>`<div>${E(weekday.format(dateAt(1-offset+i)))}</div>`).join('');
+ const events=COMPETITIONS.filter(meet=>meet.start<=month+'-31'&&(meet.end||meet.start)>=month+'-01');
+ const cells=Array.from({length:Math.ceil((offset+total)/7)*7},(_,i)=>{
+   const day=i-offset+1;
+   if(day<1||day>total)return '<div class="schedule-day schedule-day-blank" aria-hidden="true"></div>';
+   const date=month+'-'+String(day).padStart(2,'0');
+   const dayEvents=events.filter(meet=>meet.start<=date&&(meet.end||meet.start)>=date);
+   return `<div class="schedule-day"><time datetime="${date}"${date===today?' aria-current="date"':''}>${day}</time>
+   ${dayEvents.map(meet=>`<a class="schedule-day-event" href="${competitionHref(meet,month)}" title="${E(meet.title)}">${E(meet.title)}</a>`).join('')}</div>`;
+ }).join('');
+ return `<section class="wrap section schedule-month" aria-labelledby="schedule-month-title">
+ <div class="schedule-month-header"><h2 id="schedule-month-title">${E(monthTitle)}</h2>
+ <div class="schedule-month-controls">
+ <a class="btn btn-sm" href="${competitionMonthHref(adjacent(-1))}" aria-label="${E(t('schedulePreviousMonth'))}">‹</a>
+ <a class="btn btn-sm" href="${competitionMonthHref(today.slice(0,7))}">${E(t('scheduleToday'))}</a>
+ <a class="btn btn-sm" href="${competitionMonthHref(adjacent(1))}" aria-label="${E(t('scheduleNextMonth'))}">›</a>
+ </div></div>
+ <div class="schedule-month-weekdays">${weekdays}</div>
+ <div class="schedule-month-grid">${cells}</div>
+ ${events.length?'':`<p>${E(t('scheduleEmptyMonth'))}</p>`}</section>`;
+}
 function renderSchedule(){
- const id=new URLSearchParams(location.hash.split('?')[1]).get('meet');
+ const params=new URLSearchParams(location.hash.split('?')[1]);
+ const id=params.get('meet');
+ const requestedMonth=params.get('month');
+ const month=/^[1-9]\d{3}-(?:0[1-9]|1[0-2])$/.test(requestedMonth)?requestedMonth:null;
  const meet=id&&competitionCalendar().find(row=>row.id===id);
- if(meet)return renderCompetitionDetail(meet);
- return pageIntro('navSchedule','scheduleDescription')+(id?`<p class="wrap note">${E(t('scheduleMeetMissing'))}</p>`:'')+renderCompetitionList();
+ if(meet)return renderCompetitionDetail(meet,month);
+ const today=competitionToday();
+ return pageIntro('navSchedule','scheduleDescription')+`<nav class="wrap schedule-view-switch" aria-label="${E(t('navSchedule'))}">
+ <a class="btn btn-sm${month?'':' btn-primary'}" href="#schedule"${month?'':' aria-current="page"'}>${E(t('scheduleListView'))}</a>
+ <a class="btn btn-sm${month?' btn-primary':''}" href="${competitionMonthHref(month||today.slice(0,7))}"${month?' aria-current="page"':''}>${E(t('scheduleMonthView'))}</a></nav>`
+ +(id?`<p class="wrap note">${E(t('scheduleMeetMissing'))}</p>`:'')+(month?renderCompetitionMonth(month,today):renderCompetitionList());
 }
 function renderHome(){
  const beginner=language()==='zh';
