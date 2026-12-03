@@ -454,8 +454,17 @@
 .overview-profile-details summary { cursor: pointer; color: var(--wine); font-size: 13px; font-weight: 700; }
 .athlete-profile-panels { display: grid; gap: 12px; align-items: start; }
 .athlete-profile-panels > section { min-width: 0; }
+.athlete-profile-panels .athlete-growth { margin-top: 10px; }
 @media (min-width: 921px) {
-  .athlete-profile-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
+  .athlete-profile-panels {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "basics overview" "growth overview";
+    gap: 16px;
+  }
+  .athlete-profile-panels .athlete-basics { grid-area: basics; }
+  .athlete-profile-panels .athlete-overview { grid-area: overview; }
+  .athlete-profile-panels .athlete-growth { grid-area: growth; margin: 0; padding: 15px; }
 }
 .athlete-basics dl { margin-block: 8px 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 8px 16px; }
 .athlete-basics dl > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
