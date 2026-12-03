@@ -8,7 +8,6 @@ export default {
   "clubIntroCoachSource": "官方入部指南・監督寄語",
   "footerContact": "聯絡站長",
   "footerCredit": "網站製作與維護",
-  "footerCreditSuffix": "（Le）",
   "sharingNoteTitle": "溫馨提示",
   "sharingNoteBody": "歡迎分享鏈接。引用站內資料時，歡迎標註 EKIDEN ATLAS，並附上對應頁面和原始出處。如需轉載原創解說、圖表或批量使用本站整理的資料，請透過頁腳電子郵件聯絡。",
   "feedbackTitle": "使用回饋",
