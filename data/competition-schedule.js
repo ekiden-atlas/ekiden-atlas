@@ -5,6 +5,11 @@ const wasedaSpoLiveFixtures = 'https://web.spo.live/team/Waseda_Kyoso_LD/fixture
 // Match results by the archive's exact meet label and edition dates.
 export const COMPETITIONS = [
   {
+    id:'waseda-road-2025', title:'2025年度 第5回早稲田大学競技会（ザ・ロード・オブ・早稲田）', start:'2025-09-28',
+    venue:'早稲田大学織田幹雄記念陸上競技場', source:'https://waseda-ac.jp/competition/detail/709',
+    resultMeet:'2025年度 第5回早稲田大学競技会（ザ・ロード・オブ・早稲田）'
+  },
+  {
     id:'waseda-otokomatsuri-2026', title:'第6回早稲田大学競技会・2026年漢祭り', start:'2026-12-27',
     venue:'早稲田大学織田幹雄記念陸上競技場', source:'https://waseda-ac.jp/wasedagames/detail/7',
     spoLive:wasedaSpoLiveFixtures, resultMeet:'第6回早稲田大学競技会・2026年漢祭り'
