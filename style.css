@@ -494,3 +494,22 @@
 @media (max-width: 1160px) {
   .growth-scroll-hint { display: block; color: var(--muted); font-size: 12px; }
 }
+
+/* The baton travels in the guide's padding and card gutters. */
+.ekiden-baton-track { position: relative; }
+.ekiden-baton {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 26px;
+  color: var(--wine2);
+  visibility: hidden;
+  pointer-events: none;
+}
+.ekiden-baton-track:not(.ekiden-intro) .ekiden-baton { width: 22px; }
+.ekiden-baton svg { display: block; width: 100%; height: auto; }
+@media (max-width: 620px) {
+  .ekiden-baton-track .ekiden-baton { width: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ekiden-baton { display: none; }
+}
