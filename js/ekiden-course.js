@@ -66,7 +66,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
   const LEGS=data.legs,col=n=>COLORS[(n-1)%10],byLeg=n=>LEGS.find(l=>l.leg===n),hasDays=!!data.days;
   const dayLegs=()=>hasDays?LEGS.filter(l=>l.day===st.day):LEGS;
   root.innerHTML=`<div class="ec wrap">
-   <nav class="ec-crumb" aria-label="breadcrumb"><a href="#home">${E(tr('ecBack'))}</a> › <a href="#home">${E(tr('ecCrumbIntro'))}</a> › <span aria-current="page">${E(tx(data.name))}</span></nav>
+   <nav class="ec-crumb" aria-label="${E(tr('ecBreadcrumb'))}"><a href="#home">${E(tr('ecBack'))}</a> › <a href="#home">${E(tr('ecCrumbIntro'))}</a> › <span aria-current="page">${E(tx(data.name))}</span></nav>
    <header class="ec-head"><span class="season-month">${E(data.edition)}</span><h1 tabindex="-1">${E(tr('ecTitle',{race:tx(data.name)}))}</h1>
    <p lang="ja" class="ec-ja">${E(data.nameJa)}</p><p>${E(tr('ecLead',{legs:LEGS.length,km:data.totalKm.toFixed(1)}))}</p></header>
    <div class="ec-controls">${hasDays?`<div class="ec-days" role="group"><button type="button" data-day="1" aria-pressed="true">${E(tr('ecDay1'))}<small>${E(tr('ecDay1Date'))}</small></button><button type="button" data-day="2" aria-pressed="false">${E(tr('ecDay2'))}<small>${E(tr('ecDay2Date'))}</small></button></div>`:''}
@@ -77,7 +77,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
     <li><a href="${E(data.official)}" target="_blank" rel="noopener">${E(tr('ecOfficial'))}</a>（${E(data.nameJa)}）</li>
     ${data.caveats.map(c=>`<li>${E(tx(c))}</li>`).join('')}
     <li>© OpenStreetMap contributors · OSRM · 国土地理院</li></ul></section>
-   <p class="ec-credit">© OpenStreetMap contributors, elevation from 国土地理院, distances from the official sites.</p></div>`;
+   <p class="ec-credit">${E(tr('ecCredit'))}</p></div>`;
   const $=s=>root.querySelector(s);
   const svg=$('.ec-svg');
   function msg(s){const m=$('.ec-msg');m.textContent=s;m.hidden=!s}

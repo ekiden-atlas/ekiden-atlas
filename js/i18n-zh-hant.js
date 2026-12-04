@@ -533,6 +533,8 @@ export default {
   "metaAdminDescription": "EKIDEN ATLAS 管理頁面。需要已授權的 Google 帳號。",
   "supabaseUnavailable": "暫時無法連接共享資料庫，投稿、登入和管理功能無法使用。已收錄的紀錄仍可瀏覽。",
   "ecOpenCourse": "查看路線與海拔",
+  "ecBreadcrumb": "導覽路徑",
+  "ecCredit": "© OpenStreetMap contributors · 海拔資料：國土地理院 · 距離：各賽事官方網站",
   "ecCrumbIntro": "三大Ekiden賽事介紹",
   "ecTitle": "{race}：全程路線與海拔",
   "ecLead": "共{legs}個區間、全長{km}km。點擊地圖上的路線或區間按鈕，查看距離與早稻田近年成績；在海拔圖上滑動，地圖上的圓點會同步移動。",
