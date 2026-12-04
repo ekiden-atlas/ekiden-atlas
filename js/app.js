@@ -14,7 +14,9 @@ import {ATHLETE_MEDIA} from '../data/athlete-media.js';
 import {ATHLETE_SOCIAL_LINKS} from '../data/athlete-social-links.js';
 import {OFFICIAL_LINK_GROUPS} from '../data/official-links.js';
 import {t,language,setLanguage,translateStatic,LOCALES,languageTag} from './i18n.js';
-import {getDb,loadData,state,athletes,athlete,worldRankings,ekiden,schoolRecords,alltimeRankings,parseTime,formatPace,personalResults,resultGrade,specialtyPbs,sectionRecords,legHonors,athleteEkidenHonors,nameSearch,officialAthleteName,comparisonRankings} from './data.js';
+import {applyRouteMeta} from './seo.js';
+import {preferPathUrl,routeHead,routeParams,routeToken} from './route.js';
+import {ensureCatalog,getDb,isCatalogReady,loadData,serviceIssueKey,state,athletes,athlete,worldRankings,ekiden,schoolRecords,alltimeRankings,parseTime,formatPace,personalResults,resultGrade,specialtyPbs,sectionRecords,legHonors,athleteEkidenHonors,nameSearch,officialAthleteName,comparisonRankings} from './data.js';
 import {meetLabel,meetEnglishLabel,recordLabel} from './record-names.js';
 import {DATA_SNAPSHOT} from '../data/roster.js';
 import {renderAdminPage,detachAdmin} from './admin.js';
@@ -275,7 +277,7 @@ function renderCompetitionMonth(month,today){
  ${events.length?'':`<p>${E(t('scheduleEmptyMonth'))}</p>`}</section>`;
 }
 function renderSchedule(){
- const params=new URLSearchParams(location.hash.split('?')[1]);
+ const params=routeParams();
  const id=params.get('meet');
  const requestedMonth=params.get('month');
  const month=/^[1-9]\d{3}-(?:0[1-9]|1[0-2])$/.test(requestedMonth)?requestedMonth:null;
@@ -600,7 +602,7 @@ function renderAthleteEkiden(entries){
  ${remaining.length?`<details class="athlete-ekiden-more"><summary>${E(t('athleteEkidenMore',{count:remaining.length}))}</summary>${table(remaining)}</details>`:''}</section>`;
 }
 function renderAthletes(){
- const params=new URLSearchParams(location.hash.split('?')[1]||'');
+ const params=routeParams();
  if(params.has('watch'))return `<section id="athlete-watch" class="wrap section">${renderWatchPage({t,E,sourceLink,raceName})}</section>`;
  const name=params.get('name');
  const watchLink=`<a class="btn btn-sm" href="#athletes?watch=1">${E(t('watchTitle'))} →</a>`;
@@ -749,7 +751,7 @@ function renderTeamSummary(params){
  <p class="team-credit">${E(t('teamGenerated',{date:today}))}</p></section>`;
 }
 function renderResults(){
- const params=new URLSearchParams(location.hash.split('?')[1]||'');
+ const params=routeParams();
  if(params.has('season'))return renderTeamSummary(params);
  return pageIntro('navResults','resultsDesc')+`<section class="wrap section">
  <a class="btn btn-sm team-entry" href="#results?season=current">${E(t('teamSummary'))}</a>
@@ -770,8 +772,8 @@ let canManageProfileResults=false;
 const resultFilterIds=['q','year','meet','event','group','status','grade'];
 
 function submissionOrigin(){
- const [route,query]=location.hash.split('?');
- const params=new URLSearchParams(query);
+ const head=routeHead();
+ const params=routeParams();
  if(document.querySelector('#result-rows')){
    params.set('resultPage',String(resultsPage+1));
    for(const field of resultFilterIds){
@@ -781,11 +783,11 @@ function submissionOrigin(){
  }
  params.delete('resultRow');
  params.set('returnScroll',String(Math.round(window.scrollY)));
- return `${route||'#home'}?${params}`;
+ return `${head==='home'?'#home':'#'+head}?${params}`;
 }
 
 function restoreResultView(){
- const params=new URLSearchParams(location.hash.split('?')[1]);
+ const params=routeParams();
  if(!params.has('resultPage'))return;
  for(const field of resultFilterIds){
    const control=document.getElementById('result-'+field);
@@ -800,11 +802,11 @@ function restoreResultView(){
 }
 
 function scrollToSubmissionOrigin(){
- const hash=location.hash;
- const params=new URLSearchParams(hash.split('?')[1]);
+ const token=routeToken();
+ const params=routeParams();
  if(!params.has('resultRow')&&!params.has('returnScroll'))return;
  requestAnimationFrame(()=>{
-   if(location.hash!==hash)return;
+   if(routeToken()!==token)return;
    const id=params.get('resultRow');
    const row=id&&document.querySelector(`[data-result-row="${CSS.escape(id)}"]`);
    if(row){row.scrollIntoView({block:'center'});return;}
@@ -842,8 +844,8 @@ function updateResults(reset=false){
  const root=document.querySelector('#result-rows');
  if(!root)return;
  if(reset)resultsPage=0;
- const name=new URLSearchParams(location.hash.split('?')[1]||'').get('name');
- const isProfile=location.hash.split('?')[0]==='#athletes'&&Boolean(name);
+ const name=routeParams().get('name');
+ const isProfile=routeHead()==='athletes'&&Boolean(name);
  const records=isProfile?athleteResultRows(name):personalResults();
  const q=nameSearch(document.querySelector('#result-q')?.value);
  const year=document.querySelector('#result-year').value;
@@ -898,9 +900,9 @@ function applyArchiveRoute(tab){
    previousArchiveHash=undefined;
    return;
  }
- if(previousArchiveHash===location.hash)return;
- previousArchiveHash=location.hash;
- const params=new URLSearchParams(location.hash.split('?')[1]);
+ if(previousArchiveHash===routeToken())return;
+ previousArchiveHash=routeToken();
+ const params=routeParams();
  const race=params.get('race');
  const year=params.get('year');
  raceFilters.decade='all';
@@ -1009,13 +1011,39 @@ function historyTable(tab){
  `<tr><td colspan="${headers.length}">${E(t(state.officialOnline?'empty':'historyFailed'))}</td></tr>`}</tbody></table></div>`;
 }
 function renderGuide(){const keys=['PB','Leg','Student','World','Team','Source'];return pageIntro('aboutTitle','guideIntro')+`<section class="wrap section"><div class="guide-grid">${keys.map(k=>`<article class="card"><span class="micro">GLOSSARY / ${E(k.toUpperCase())}</span><h3>${E(t('term'+k))}</h3><p>${E(t('term'+k+'Desc'))}</p></article>`).join('')}</div><article class="intro-panel" style="margin-top:20px"><h3>${E(t('legalTitle'))}</h3><p>${E(t('independent'))}</p><p>${E(t('legalNote'))}</p><p>${sourceLink('https://waseda-ac.jp/record/',t('sourceLabel'))}</p></article>${fanBoardLink(t,E)}${renderClubDiary()}${renderOfficialLinks(true)}</section>`;}
-async function render(){detachAdmin();canManageProfileResults=false;const path=decodeURIComponent((location.hash.slice(1).split('?')[0]||'home'));const tab=archiveTab(path);const current=tab?'archive':['home','athletes','results','schedule','guide','admin','submissions','fans','privacy','terms','security'].includes(path)?path:'home';document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===current));document.querySelector('#mobile-nav').hidden=true;document.querySelector('#menu-btn').setAttribute('aria-expanded','false');translateStatic(document);document.querySelectorAll('[data-submission-link]').forEach(link=>{link.hidden=!state.submissionsReady;});if(!dataLoaded&&['results','archive','schedule','submissions'].includes(current)){app.innerHTML=`<p class="wrap section" role="status">${E(t('historyBusy'))}</p>`;return;}if(['privacy','terms','security'].includes(current)){
+const catalogRoutes=new Set(['home','athletes','results','schedule','archive','submissions','admin']);
+let catalogState='idle';
+let announcedRoute='';
+function startCatalog(){
+ if(catalogState!=='idle')return;
+ catalogState='pending';
+ ensureCatalog().then(()=>{catalogState='ready';render();}).catch(()=>{catalogState='failed';render();});
+}
+function announceRoute(){
+ const slot=document.querySelector('#route-status');
+ const message=document.title;
+ if(!slot||!message||message===announcedRoute)return;
+ announcedRoute=message;
+ slot.textContent=message;
+}
+function appendDbStatus(){
+ if(!app||app.querySelector('[data-db-status]'))return;
+ const key=state.supabaseSdk==='failed'?'supabaseUnavailable':dataLoaded&&!state.dbOnline&&state.official?'databaseUnavailable':'';
+ if(!key)return;
+ app.insertAdjacentHTML('beforeend',`<p class="wrap statusbar" data-db-status role="status">${E(t(key))}</p>`);
+}
+function routeExtras(head,params){
+ if(head!=='schedule')return {};
+ const meet=COMPETITIONS.find(row=>row.id===params.get('meet'));
+ return meet?{meetTitle:meet.title}:{};
+}
+async function render(){try{preferPathUrl();detachAdmin();canManageProfileResults=false;const path=routeHead();const tab=archiveTab(path);const current=tab?'archive':['home','athletes','results','schedule','guide','admin','submissions','fans','privacy','terms','security'].includes(path)?path:'home';const params=routeParams();applyRouteMeta(path,params,routeExtras(path,params));document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===current;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.querySelector('#mobile-nav').hidden=true;document.querySelector('#menu-btn').setAttribute('aria-expanded','false');translateStatic(document);document.querySelectorAll('[data-submission-link]').forEach(link=>{link.hidden=!state.submissionsReady;});if(catalogRoutes.has(current))startCatalog();if(current!=='home'&&catalogRoutes.has(current)&&!isCatalogReady()){app.innerHTML=`<p class="wrap section" role="status">${E(t(catalogState==='failed'?'historyFailed':'historyBusy'))}</p>`;return;}if(!dataLoaded&&['results','archive','schedule','submissions'].includes(current)){app.innerHTML=`<p class="wrap section" role="status">${E(t('historyBusy'))}</p>`;return;}if(['privacy','terms','security'].includes(current)){
  app.innerHTML=pageIntro(current+'Title',current+'Intro')+`<article class="wrap section">
  <div class="card">${t(current+'Body').split('|').map(text=>`<p>${E(text)}</p>`).join('')}
  <p><a class="btn btn-sm" href="#submissions">${E(t('submissionTitle'))}</a> <button class="btn btn-sm" type="button" data-open-feedback>${E(t('footerContact'))}</button></p></div></article>`;
  return;
 }if(current==='fans'){
- const review=new URLSearchParams(location.hash.split('?')[1]).has('review');
+ const review=routeParams().has('review');
  app.innerHTML=pageIntro(review?'fanReview':'fanTitle','fanIntro')+`<section class="wrap section fan-board" id="fan-board">
  ${review?`<label class="field">${E(t('fanReviewStatus'))}<select data-fan-status hidden>
  <option value="pending">${E(t('fanPending'))}</option><option value="published">${E(t('fanPublished'))}</option></select></label>`:'<div data-fan-session></div><div data-fan-composer></div>'}
@@ -1029,11 +1057,10 @@ async function render(){detachAdmin();canManageProfileResults=false;const path=d
  return;
 }if(current==='home')app.innerHTML=renderHome();if(current==='athletes')app.innerHTML=renderAthletes();if(current==='schedule')app.innerHTML=renderSchedule();if(current==='results'){app.innerHTML=renderResults();restoreResultView();updateResults();}applyArchiveRoute(tab);if(current==='archive')app.innerHTML=renderArchive(tab);if(current==='guide'){
  app.innerHTML=renderGuide();
- if(new URLSearchParams(location.hash.split('?')[1]).has('official')){
+ if(routeParams().has('official')){
    document.querySelector('#official-links-title').scrollIntoView();
  }
 }if(current==='admin'){app.innerHTML=`<section class="wrap section" id="admin-root"><p>${E(t('adminLoading'))}</p></section>`;await renderAdminPage(document.querySelector('#admin-root'),{t,E,sourceLink,toast});return;}
-if(!state.dbOnline&&state.official)app.insertAdjacentHTML('beforeend',`<p class="wrap statusbar" role="status">${E(t('databaseUnavailable'))}</p>`);
 if(current==='athletes'){
  const gender=document.querySelector('#filter-gender');
  if(gender){gender.value=filter.gender;renderAthleteTable();}
@@ -1063,7 +1090,7 @@ if(current==='archive'){
    historyTable(tab);
  }
 }
-}
+}finally{appendDbStatus();announceRoute();}}
 const languageButtons=LOCALES.map(locale=>[locale,document.getElementById('lang-'+locale)]);
 for(const [locale,button] of languageButtons){
  button.addEventListener('click',()=>chooseLanguage(locale));
@@ -1082,7 +1109,7 @@ document.addEventListener('change',event=>{
  if(!['team-period','team-season','team-month'].includes(id))return;
  const period=document.querySelector('#team-period').value;
  const season=id==='team-period'?'current':document.querySelector('#team-season').value;
- const params=new URLSearchParams(location.hash.split('?')[1]);
+ const params=routeParams();
  params.set('season',season);
  params.set('period',period);
  params.delete('month');
@@ -1103,12 +1130,14 @@ document.addEventListener('change',e=>{const id=e.target?.id,v=e.target?.value;i
 if(id==='race-year')raceFilters.year=v;
 if(['race-type','race-decade','race-year'].includes(id))renderRaceList();
 if(id==='history-gender'||id==='history-event'){
- const tab=archiveTab(location.hash.slice(1).split('?')[0]);
+ const tab=archiveTab(routeHead());
  rankingFilters[tab][id==='history-gender'?'gender':'event']=v;
  historyTable(tab);
 }
 });
+window.addEventListener('popstate',()=>{render();});
 window.addEventListener('hashchange',event=>{
+ preferPathUrl();
  const oldHash=new URL(event.oldURL).hash;
  const newHash=new URL(event.newURL).hash;
  const route=newHash.split('?')[0];
@@ -1164,7 +1193,7 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('click',e=>{
  const submissionLink=e.target.closest('a[href="#submissions"]');
- if(submissionLink&&location.hash.split('?')[0]!=='#submissions'&&
+ if(submissionLink&&routeHead()!=='submissions'&&
     !e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
    e.preventDefault();
    location.hash='#submissions?'+new URLSearchParams({from:submissionOrigin()});

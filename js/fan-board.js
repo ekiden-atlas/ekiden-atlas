@@ -1,5 +1,5 @@
 import {bindSiteLogout,siteLogoutMarkup} from './site-logout.js';
-import {getDb} from './data.js';
+import {getDb,serviceIssueKey} from './data.js';
 
 const posts='wsd_atlas_fan_posts';
 const postFields='id,nickname,message,created_at,status';
@@ -79,7 +79,7 @@ export async function renderFanBoard(root,{t,E},review){
      void renderGuestComposer(root.querySelector('[data-fan-composer]'),db,t,E);
    }
    await load();
- }catch{status.textContent=t('fanUnavailable');}
+ }catch{status.textContent=t(serviceIssueKey('fanUnavailable'));}
 }
 
 async function renderGuestComposer(root,db,t,E){

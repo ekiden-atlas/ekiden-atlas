@@ -4,7 +4,8 @@ import {submissionErrorKey} from './submission-errors.js';
 import {submissionBadgeMarkup,watchSubmissionBadge} from './submission-badge.js';
 import {readOtherSubmissions,renderOtherSubmissions} from './other-submissions.js';
 import {OFFICIAL_LONG_DISTANCE_ROSTER} from '../data/official-club-roster.js';
-import {getDb,personalResults,state,managedContentFields,rememberManagedContent,athletes,nameSearch,officialAthleteName} from './data.js';
+import {getDb,personalResults,serviceIssueKey,state,managedContentFields,rememberManagedContent,athletes,nameSearch,officialAthleteName} from './data.js';
+import {routeParams} from './route.js';
 import {meetLabel,recordLabel} from './record-names.js';
 
 const table='wsd_atlas_result_submissions';
@@ -27,7 +28,7 @@ function athletePicker(t,E){
 }
 
 export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
- const params=new URLSearchParams(location.hash.split('?')[1]);
+ const params=routeParams();
  const resultId=params.get('result');
  const history=params.has('history');
  const review=history||params.has('review');
@@ -285,5 +286,5 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
    if(other)await renderOtherSubmissions(other,{db,user,review,history,admin,selfEdit,t,E,returnLink,initialRead}).catch(()=>{
      other.textContent=t('submissionUnavailable');
    });
- }catch{if(!messageKey)say('submissionUnavailable');}
+ }catch{if(!messageKey)say(serviceIssueKey('submissionUnavailable'));}
 }
