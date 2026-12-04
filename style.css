@@ -527,3 +527,12 @@
 .watch-comparison-chart .analysis-line { stroke: var(--series-color); }
 .watch-comparison-chart .analysis-point { fill: var(--series-color); }
 .watch-comparison-chart details details { margin-block: 8px; }
+
+.ekiden-reading-section { margin-block: 20px; }
+.ekiden-reading-section h4 { margin: 0 0 8px; font-size: 17px; }
+.ekiden-course-table { width: min(100%, 360px); border-collapse: collapse; font-size: 13px; }
+.ekiden-course-table + .ekiden-course-table { margin-top: 12px; }
+.ekiden-course-table caption { text-align: left; font-weight: 700; }
+.ekiden-course-table th, .ekiden-course-table td { padding: 4px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.ekiden-reading-results { padding-inline-start: 1.25em; }
+.ekiden-reading-section a { text-decoration: underline; }

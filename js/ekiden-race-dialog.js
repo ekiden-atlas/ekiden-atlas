@@ -7,8 +7,8 @@ function showRace(section,card){
  if(index<0)return;
 
  const content=dialog.querySelector('.ekiden-dialog-content');
- const details=[...card.children].filter(node=>!node.hasAttribute('data-ekiden-open'));
- content.replaceChildren(...details.map(node=>node.cloneNode(true)));
+ const details=card.querySelector('[data-ekiden-reading]');
+ content.replaceChildren(details.content.cloneNode(true));
  const title=content.querySelector('h3');
  title.id='ekiden-race-dialog-title';
  title.tabIndex=-1;

@@ -1,3 +1,4 @@
+import {EKIDEN_COURSES} from '../data/ekiden-courses.js';
 import {HAKONE_GUIDE_SOURCE} from '../data/hakone-2027-athlete-guide.js';
 import {athleteGuide,matchesAthleteSearch} from './athlete-search.js';
 import {renderAthleteGrowth,selectAthleteGrowthResult,renderEkidenRankChart} from './analysis-charts.js';
@@ -89,7 +90,31 @@ function ekidenTerms(){
  return `<dl class="ekiden-terms">${['Leg','Handoff','Award'].map(term=>`<div>
  <dt>${E(t('ekidenTerm'+term))}</dt><dd>${E(t('ekidenTerm'+term+'Desc'))}</dd></div>`).join('')}</dl>`;
 }
+function renderEkidenRaceReading(race,key,races){
+ const course=EKIDEN_COURSES[race];
+ const division=race==='hak'?[['outbound',0,5],['returnLeg',5,10]]:[['introCourseLegs',0,course.distances.length]];
+ const edition=races.find(row=>row.race===race&&Number(row.year)===2026);
+ const examples=course.examples.map(number=>edition?.legs?.find(leg=>Number(leg.leg)===number&&leg.name&&leg.time)).filter(Boolean);
+ return `<template data-ekiden-reading>
+ <span class="season-month">${E(t('intro'+key+'Month'))}</span>
+ <h3>${E(raceName(race))}</h3>
+ <p>${E(t('intro'+key+'Route'))}</p>
+ <section class="ekiden-reading-section"><h4>${E(t('introCourse'))}</h4>
+ ${division.map(([label,start,end])=>`<table class="ekiden-course-table">
+ <caption>${E(t(label))}</caption><thead><tr><th scope="col">${E(t('section'))}</th><th scope="col">km</th></tr></thead>
+ <tbody>${course.distances.slice(start,end).map((km,i)=>`<tr><th scope="row">${E(t('scheduleEntryLeg',{leg:start+i+1}))}</th><td>${E(km.toFixed(1))}</td></tr>`).join('')}</tbody></table>`).join('')}
+ <p class="season-source">${sourceLink(course.source,t('officialWebsite'))}</p></section>
+ <section class="ekiden-reading-section"><h4>${E(t('introTactics'))}</h4>
+ <ul class="season-sections">${t('intro'+key+'Tactics').map(([title,detail])=>`<li><strong>${E(title)}</strong> ${E(detail)}</li>`).join('')}</ul></section>
+ ${examples.length?`<section class="ekiden-reading-section"><h4>${E(t('introWasedaExamples'))}</h4>
+ <ul class="ekiden-reading-results">${examples.map(leg=>`<li>${E(t('scheduleEntryLeg',{leg:leg.leg}))} · ${competitionAthlete(leg.name)} · <strong class="mono">${E(leg.time)}</strong>
+ ${leg.rank==null?'':` · ${E(t('highlightLegRank',{rank:leg.rank}))}`}</li>`).join('')}</ul>
+ <a href="${raceArchiveLink(race,edition.year)}">${E(t('raceEditionLink',{race:raceName(race),year:edition.year}))} →</a></section>`:''}
+ <p><strong>${E(t('introWatch'))}</strong> ${E(t('intro'+key+'Watch'))}</p>
+ </template>`;
+}
 function renderEkidenIntro(){
+ const races=ekiden();
  return `<section class="section ekiden-intro" aria-labelledby="ekiden-intro-title">
  <div class="section-head"><div><h2 id="ekiden-intro-title" tabindex="-1">${E(t('introLabel'))}</h2><p>${E(t('intro'))}</p></div></div>
  <ol class="ekiden-season">${ekidenSeason.map(({race,key,source})=>`<li data-ekiden-stage="${race}">
@@ -102,6 +127,7 @@ function renderEkidenIntro(){
  <a class="btn btn-sm" href="${raceArchiveLink(race)}">${E(t('raceResultsLink',{race:raceName(race)}))} →</a>
  <div class="season-source">${sourceLink(source,t('officialWebsite'))}</div>
  <button class="btn btn-sm ekiden-enlarge" type="button" aria-haspopup="dialog" aria-label="${E(t('introOpenRace',{race:raceName(race)}))}" data-ekiden-open hidden>${E(t('introOpen'))} ↗</button>
+ ${renderEkidenRaceReading(race,key,races)}
  </li>`).join('')}</ol>
  <dialog class="ekiden-race-dialog" aria-labelledby="ekiden-race-dialog-title">
  <form method="dialog" class="ekiden-dialog-close"><button class="btn btn-sm">${E(t('growthCloseChart'))}</button></form>
