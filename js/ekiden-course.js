@@ -75,7 +75,7 @@ export function destroyEkidenCourse(){
   }
   st.root.replaceChildren();
 }
-export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
+export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
   destroyEkidenCourse();
   const textLang=lang||language();
   const tx=value=>courseText(value,textLang);
@@ -95,11 +95,13 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
   if(current!==st)return;
   const LEGS=data.legs,col=n=>COLORS[(n-1)%10],byLeg=n=>LEGS.find(l=>l.leg===n),hasDays=!!data.days;
   const dayLegs=()=>hasDays?LEGS.filter(l=>l.day===st.day):LEGS;
+  const initialLeg=byLeg(Number(leg));
+  if(initialLeg){st.sel=initialLeg.leg;if(hasDays&&initialLeg.day)st.day=initialLeg.day;}
   root.innerHTML=`<div class="ec wrap">
    <nav class="ec-crumb" aria-label="${E(tr('ecBreadcrumb'))}"><a href="#home">${E(tr('ecBack'))}</a> › <a href="#home">${E(tr('ecCrumbIntro'))}</a> › <span aria-current="page">${E(tx(data.name))}</span></nav>
    <header class="ec-head"><span class="season-month">${E(data.edition)}</span><h1 tabindex="-1">${E(tr('ecTitle',{race:tx(data.name)}))}</h1>
    <p lang="ja" class="ec-ja">${E(data.nameJa)}</p><p>${E(tr('ecLead',{legs:LEGS.length,km:data.totalKm.toFixed(1)}))}</p></header>
-   <div class="ec-controls">${hasDays?`<div class="ec-days" role="group"><button type="button" data-day="1" aria-pressed="true">${E(tr('ecDay1'))}<small>${E(tr('ecDay1Date'))}</small></button><button type="button" data-day="2" aria-pressed="false">${E(tr('ecDay2'))}<small>${E(tr('ecDay2Date'))}</small></button></div>`:''}
+   <div class="ec-controls">${hasDays?`<div class="ec-days" role="group"><button type="button" data-day="1" aria-pressed="${st.day===1?'true':'false'}">${E(tr('ecDay1'))}<small>${E(tr('ecDay1Date'))}</small></button><button type="button" data-day="2" aria-pressed="${st.day===2?'true':'false'}">${E(tr('ecDay2'))}<small>${E(tr('ecDay2Date'))}</small></button></div>`:''}
    <div class="ec-chips" role="group"></div></div>
    <div class="ec-grid"><section class="ec-mapbox"><div class="ec-map" role="application" aria-label="${E(tx(data.name))}"></div><div class="ec-msg" hidden></div></section><aside class="ec-panel" aria-live="polite"></aside></div>
    <section class="ec-profile"><div class="ec-profile-head"><div class="ec-profile-titles"><h2 class="ec-prof-title"></h2><p class="ec-prof-sub"></p></div><button type="button" class="ec-prof-full" aria-pressed="true">${E(tr('ecFull'))}</button></div><div class="ec-prof-stats" hidden></div><div class="ec-svgwrap"><svg class="ec-svg" role="img" preserveAspectRatio="none"></svg><div class="ec-tip" hidden></div></div></section>

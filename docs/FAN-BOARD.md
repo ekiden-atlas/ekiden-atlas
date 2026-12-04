@@ -1,5 +1,9 @@
 # Atlas fan board rollout
 
+The public fan board has been replaced by the forum at `#forum` (交流区 / 交流スペース / 交流區). `#fans` redirects there, and `#fans?review` opens the forum admin view. The old tables are left in place. See `docs/FORUM.md`. This note describes the previous board.
+
+
+
 The public board is linked above Official Channels. Google sign-in reuses the existing Atlas callback. Messages, user-entered nicknames and optional avatars are visible only after a board moderator approves the post. Moderators can hide a published post. Private site feedback is a separate feature.
 
 The browser crops and re-encodes the chosen avatar as a small WebP, removing original file metadata. The database accepts a bounded WebP data URL. No Google profile image, Google display name, email, or account identifier appears in a public post. The database stores an internal owner reference. Public and authenticated readers have no SELECT grant on post owner IDs. Each account can read only its own profile. Posts retain their reviewed nickname and avatar, so changing a profile affects future posts.
