@@ -1,3 +1,4 @@
+import {EKIDEN_COURSES} from '../data/ekiden-courses.js';
 import {profileGrowthEvents,renderAthleteComparison} from './analysis-charts.js';
 import {athletes,ekiden,nameSearch,officialAthleteName,parseTime,personalResults,specialtyPbs} from './data.js';
 import {meetLabel,recordLabel} from './record-names.js';
@@ -52,12 +53,6 @@ const relayEditions={
  izu:{2025:[37,'2025-10-13'],2026:[38,'2026-10-12']},
  zen:{2025:[57,'2025-11-02'],2026:[58,'2026-11-01']}
 };
-const relayDistances={
- hak:[21.3,23.1,21.4,20.9,20.8,20.8,21.3,21.4,23.1,23],
- izu:[8,5.8,8.5,6.2,6.4,10.2],
- zen:[9.5,11.1,11.9,11.8,12.4,12.8,17.6,19.7]
-};
-
 function relayRows(selected,raceName){
  const keys=new Set(selected.map(row=>nameSearch(row.name)));
  const groups=new Map();
@@ -67,7 +62,7 @@ function relayRows(selected,raceName){
      const key=nameSearch(leg.name);
      if(!keys.has(key)||!leg.leg||!usable(leg))continue;
      const edition=relayEditions[race.race][race.year];
-     const sameCourse=edition&&(!leg.km||Number(leg.km)===relayDistances[race.race][leg.leg-1]);
+     const sameCourse=edition&&(!leg.km||Number(leg.km)===EKIDEN_COURSES[race.race].distances[leg.leg-1]);
      const groupKey=`${race.race}:${sameCourse?'2025-26':race.year}:${leg.leg}`;
      const group=groups.get(groupKey)||{title:`${raceName(race.race)} · ${leg.leg}`,rows:new Map()};
      const rows=group.rows.get(key)||[];
