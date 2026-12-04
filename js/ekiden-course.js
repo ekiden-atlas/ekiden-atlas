@@ -92,7 +92,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
    <div class="ec-controls">${hasDays?`<div class="ec-days" role="group"><button type="button" data-day="1" aria-pressed="true">${E(tr('ecDay1'))}<small>${E(tr('ecDay1Date'))}</small></button><button type="button" data-day="2" aria-pressed="false">${E(tr('ecDay2'))}<small>${E(tr('ecDay2Date'))}</small></button></div>`:''}
    <div class="ec-chips" role="group"></div></div>
    <div class="ec-grid"><section class="ec-mapbox"><div class="ec-map" role="application" aria-label="${E(tx(data.name))}"></div><div class="ec-msg" hidden></div></section><aside class="ec-panel" aria-live="polite"></aside></div>
-   <section class="ec-profile"><div class="ec-profile-head"><h2 class="ec-prof-title"></h2><p class="ec-prof-sub"></p></div><div class="ec-svgwrap"><svg class="ec-svg" role="img" preserveAspectRatio="none"></svg><div class="ec-tip" hidden></div></div></section>
+   <section class="ec-profile"><div class="ec-profile-head"><div class="ec-profile-titles"><h2 class="ec-prof-title"></h2><p class="ec-prof-sub"></p></div><button type="button" class="ec-prof-full" aria-pressed="true">${E(tr('ecFull'))}</button></div><div class="ec-prof-stats" hidden></div><div class="ec-svgwrap"><svg class="ec-svg" role="img" preserveAspectRatio="none"></svg><div class="ec-tip" hidden></div></div></section>
    <section class="ec-sources"><h2>${E(tr('ecSources'))}</h2><ul>
     <li><a href="${E(data.official)}" target="_blank" rel="noopener">${E(tr('ecOfficial'))}</a>（${E(data.nameJa)}）</li>
     ${data.caveats.map(c=>`<li>${E(tx(c))}</li>`).join('')}
@@ -120,7 +120,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
       p.innerHTML=`<h2>${E(hasDays?(st.day===1?tr('ecDay1'):tr('ecDay2')):tr('ecOverview'))}</h2>${routeLabel(ls[0].from,ls.at(-1).to)}
       <div class="ec-stats"><div><small>${E(tr('ecTotal'))}</small><strong>${tot.toFixed(1)} km</strong></div><div><small>${E(tr('ecLegs'))}</small><strong>${ls.length}</strong></div><div><small>${E(tr('ecMaxE'))}</small><strong>${Math.max(...ls.map(l=>l.maxE))} m</strong></div></div><p class="hint">${E(tr('ecHint'))}</p>`;return}
     const l=byLeg(st.sel),r=l.record;
-    p.innerHTML=`<span class="tag-leg" style="--c:${col(l.leg)}">${E(tr('ecLeg',{leg:l.leg}))}</span><h2>${E(tr('ecLeg',{leg:l.leg}))}</h2>
+    p.innerHTML=`<div class="ec-panel-top"><span class="tag-leg" style="--c:${col(l.leg)}">${E(tr('ecLeg',{leg:l.leg}))}</span><button type="button" class="ec-close">${E(tr('ecClose'))}</button></div><h2>${E(tr('ecLeg',{leg:l.leg}))}</h2>
      ${routeLabel(l.from,l.to)}
      <div class="ec-stats"><div><small>${E(tr('ecDist'))}</small><strong>${l.km.toFixed(1)} km</strong></div><div><small>${E(tr('ecGain'))}</small><strong>${l.gain} m</strong></div><div><small>${E(tr('ecLoss'))}</small><strong>${l.loss} m</strong></div></div>
      ${l.approximate?`<p class="ec-approx">${E(tr('ecApprox'))}</p>`:''}
@@ -178,11 +178,64 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
   }
   function fit(){if(!st.map||current!==st)return;const pts=st.sel?byLeg(st.sel).path:dayLegs().flatMap(l=>l.path);try{st.map.invalidateSize({animate:false});st.map.fitBounds(window.L.latLngBounds(pts),{padding:[28,28],animate:!RM})}catch{}}
   let geo=null;const NS='';
+  function sampleLabel(n){const v=Math.round(n*10)/10;return Number.isInteger(v)?String(v):v.toFixed(1)}
+  function altLabel(v,step){
+    const d=Math.abs(step-Math.round(step))<1e-8?0:Math.abs(step*10-Math.round(step*10))<1e-6?1:2;
+    if(!d)return String(Math.round(v));
+    return (Math.round(v*10**d)/10**d).toFixed(d).replace(/0+$/,'').replace(/\.$/,'');
+  }
+  function relief(profile){
+    if(!Array.isArray(profile)||profile.length<2)return null;
+    let gain=0,loss=0,min=Infinity,max=-Infinity;
+    for(let i=0;i<profile.length;i++){
+      const e=profile[i][1];
+      if(typeof e!=='number'||!Number.isFinite(e))return null;
+      if(e<min)min=e;if(e>max)max=e;
+      if(!i)continue;
+      const dlt=e-profile[i-1][1];
+      if(dlt>0)gain+=dlt;else loss-=dlt;
+    }
+    return {start:profile[0][1],end:profile.at(-1)[1],gain,loss,min,max};
+  }
+  function axisStep(span){
+    const pow=10**Math.floor(Math.log10(Math.max(span,1e-6)/4));
+    let best=span/4,score=1e9;
+    for(const p of [pow/10,pow,pow*10])for(const b of [1,2,2.5,5,10]){
+      const step=b*p;if(!(step>0)||step>=span)continue;
+      const n=span/step;if(n<3||n>6)continue;
+      const s=Math.abs(n-4)+(b===2.5?1.1:0);
+      if(s<score){score=s;best=step}
+    }
+    return best;
+  }
+  function axisTicks(lo,hi,step){
+    const ticks=[];let t=Math.round(Math.ceil((lo+step*1e-6)/step)*step*1e6)/1e6;
+    for(let n=0;n<8&&t<hi-step*1e-4;n++,t=Math.round((t+step)*1e6)/1e6)ticks.push(t);
+    return ticks;
+  }
+  function legDomain(minE,maxE){
+    const span=maxE-minE,pad=span>0?span*.08:.5;
+    let lo=minE-pad,hi=maxE+pad;
+    if(minE>0&&lo<=0)lo=minE-Math.min(pad,minE*.5);
+    if(!(lo<minE))lo=minE-(span>0?span*.04:.4);
+    return {lo,hi};
+  }
+  function kmTicks(km){
+    const step=km<=8?2:5,end=Math.round(km*10)/10,ticks=[0];
+    for(let x=step;x<end-step*.55;x+=step)ticks.push(Math.round(x*10)/10);
+    if(ticks.at(-1)!==end)ticks.push(end);
+    return ticks;
+  }
   function drawProfile(){
+    const picked=st.sel?byLeg(st.sel):null,stats=picked?relief(picked.profile):null;
+    if(stats)drawLeg(picked,stats);else drawFull();
+    $('.ec-prof-full').setAttribute('aria-pressed',stats?'false':'true');
+  }
+  function drawFull(){
     const ls=dayLegs(),W=1000,H=260,m={l:46,r:14,t:16,b:30};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     let off=0;const pts=[],bands=[];for(const l of ls){bands.push({leg:l.leg,x0:off,x1:off+l.km});for(const [d,e,lat,lon] of l.profile)pts.push({x:off+d,e,lat,lon,leg:l.leg});off+=l.km}
     const total=off,top=Math.max(...pts.map(p=>p.e)),emax=top>300?Math.ceil(top/100)*100+100:Math.max(40,Math.ceil(top/20)*20+20);
-    const sx=x=>m.l+(x/total)*(W-m.l-m.r),sy=e=>H-m.b-(e/emax)*(H-m.t-m.b);geo={pts,total,sx,sy,W,m};
+    const sx=x=>m.l+(x/total)*(W-m.l-m.r),sy=e=>H-m.b-(e/emax)*(H-m.t-m.b);geo={pts,total,sx,sy,W,H,m,leg:false};
     const step=emax>300?200:emax>100?50:10;let h='';
     for(let e=0;e<=emax;e+=step)h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(e)}" y2="${sy(e)}" stroke="#e9e0e3"/><text x="${m.l-6}" y="${sy(e)+4}" text-anchor="end" font-size="11" fill="#776a71">${e}m</text>`;
     for(const b of bands){const s=st.sel===b.leg;h+=`<rect x="${sx(b.x0)}" y="${m.t}" width="${sx(b.x1)-sx(b.x0)}" height="${H-m.t-m.b}" fill="${col(b.leg)}" opacity="${s?.16:st.sel?0:.04}"/><text x="${(sx(b.x0)+sx(b.x1))/2}" y="${H-10}" text-anchor="middle" font-size="12" font-weight="700" fill="${col(b.leg)}" opacity="${st.sel&&!s?.45:1}">${b.leg}</text><line x1="${sx(b.x0)}" x2="${sx(b.x0)}" y1="${m.t}" y2="${H-m.b}" stroke="#d9cdd1" stroke-dasharray="3 4"/>`}
@@ -190,25 +243,64 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
       h+=`<path d="${d}L${sx(seg.at(-1).x)},${sy(0)}L${sx(seg[0].x)},${sy(0)}Z" fill="${col(b.leg)}" opacity="${s?.38:st.sel?.1:.22}"/><path d="${d}" fill="none" stroke="${col(b.leg)}" stroke-width="${s?3.5:2.2}" opacity="${st.sel&&!s?.5:1}"/>`}
     if(data.id==='hak'&&top>800){const p=pts.find(q=>q.e===top),right=sx(p.x)>W*.6;h+=`<circle cx="${sx(p.x)}" cy="${sy(p.e)}" r="4.5" fill="#d4ad78" stroke="#59162c" stroke-width="2"/><text x="${sx(p.x)+(right?-10:10)}" y="${sy(p.e)+4}" text-anchor="${right?'end':'start'}" font-size="12.5" font-weight="700" fill="#59162c">${E(tr('ecTop',{e:Math.round(top)}))}</text>`}
     h+=`<line class="ec-cur" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="#59162c" stroke-width="1.5" visibility="hidden"/><circle class="ec-dot" r="5" fill="#d4ad78" stroke="#59162c" stroke-width="2.5" visibility="hidden"/>`;
-    svg.innerHTML=h;$('.ec-prof-title').textContent=tr('ecProfile')+(hasDays?`（${st.day===1?tr('ecDay1'):tr('ecDay2')}）`:'');
-    $('.ec-prof-sub').textContent=st.sel?`${tr('ecLeg',{leg:st.sel})}：${byLeg(st.sel).from}→${byLeg(st.sel).to}`:`${ls[0].from}→${ls.at(-1).to} · ${total.toFixed(1)}km`;
+    svg.innerHTML=h;svg.dataset.profile='full';delete svg.dataset.lo;delete svg.dataset.hi;
+    $('.ec-profile').classList.remove('is-leg');
+    const box=$('.ec-prof-stats');box.hidden=true;box.innerHTML='';
+    $('.ec-prof-title').textContent=tr('ecProfile')+(hasDays?`（${st.day===1?tr('ecDay1'):tr('ecDay2')}）`:'');
+    $('.ec-prof-sub').textContent=`${ls[0].from}→${ls.at(-1).to} · ${total.toFixed(1)}km`;
+    svg.setAttribute('aria-label',$('.ec-prof-title').textContent);
+  }
+  function drawLeg(l,stats){
+    const W=1000,H=340,m={l:96,r:18,t:20,b:38};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const {lo,hi}=legDomain(stats.min,stats.max),step=axisStep(hi-lo),ticks=axisTicks(lo,hi,step),total=l.km;
+    const pts=l.profile.map(([d,e,lat,lon])=>({x:d,e,lat,lon,leg:l.leg}));
+    const sx=x=>m.l+(x/total)*(W-m.l-m.r),sy=e=>m.t+(hi-e)/(hi-lo)*(H-m.t-m.b);
+    geo={pts,total,sx,sy,W,H,m,leg:true};
+    const c=col(l.leg),xs=kmTicks(total);
+    const d=pts.map((p,i)=>`${i?'L':'M'}${sx(p.x).toFixed(1)},${sy(p.e).toFixed(1)}`).join('');
+    let h=`<path d="${d}L${sx(pts.at(-1).x).toFixed(1)},${H-m.b}L${sx(pts[0].x).toFixed(1)},${H-m.b}Z" fill="${c}" opacity=".28"/>`;
+    for(const x of xs)h+=`<line x1="${sx(x).toFixed(1)}" x2="${sx(x).toFixed(1)}" y1="${m.t}" y2="${H-m.b}" stroke="#f3eaec"/>`;
+    for(const e of ticks){const y=sy(e);h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#cbbcc2"/><text x="${m.l-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" fill="#776a71">${altLabel(e,step)}m</text>`}
+    h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="#d9cdd1"/>`;
+    h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    xs.forEach((x,i)=>{h+=`<text x="${sx(x).toFixed(1)}" y="${H-12}" text-anchor="${i===0?'start':i===xs.length-1?'end':'middle'}" font-size="12" fill="#776a71">${sampleLabel(x)}${i===xs.length-1?'km':''}</text>`});
+    if(data.id==='hak'&&stats.max>800){const p=pts.find(q=>q.e===stats.max),right=sx(p.x)>W*.62,py=Math.max(16,sy(p.e)-16);h+=`<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.e).toFixed(1)}" r="4.5" fill="#d4ad78" stroke="#59162c" stroke-width="2"/><text x="${(sx(p.x)+(right?-12:12)).toFixed(1)}" y="${py.toFixed(1)}" text-anchor="${right?'end':'start'}" font-size="13" font-weight="700" fill="#59162c">${E(tr('ecTop',{e:Math.round(stats.max)}))}</text>`}
+    h+=`<line class="ec-cur" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="#59162c" stroke-width="1.5" visibility="hidden"/><circle class="ec-dot" r="5" fill="#d4ad78" stroke="#59162c" stroke-width="2.5" visibility="hidden"/>`;
+    svg.innerHTML=h;svg.dataset.profile='leg';svg.dataset.lo=String(lo);svg.dataset.hi=String(hi);
+    $('.ec-profile').classList.add('is-leg');
+    $('.ec-prof-title').textContent=`${tr('ecProfile')} · ${tr('ecLeg',{leg:l.leg})}`;
+    $('.ec-prof-sub').textContent=`${l.from}→${l.to} · ${sampleLabel(l.km)} km`;
+    svg.setAttribute('aria-label',`${tr('ecProfile')} ${tr('ecLeg',{leg:l.leg})} ${l.from}→${l.to}`);
+    const rows=[[tr('ecStartE'),sampleLabel(stats.start)],[tr('ecEndE'),sampleLabel(stats.end)],[tr('ecGain'),String(Math.round(stats.gain))],[tr('ecLoss'),String(Math.round(stats.loss))]];
+    const box=$('.ec-prof-stats');box.hidden=false;box.innerHTML=rows.map(([name,value])=>`<div><small>${E(name)}</small><strong>${E(value)} m</strong></div>`).join('');
+    requestAnimationFrame(()=>{if(current===st)fitLegLabels()});
+  }
+  function fitLegLabels(){
+    if(svg.dataset.profile!=='leg')return;
+    const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;
+    if(!r.width||!r.height||!vb.width||!vb.height)return;
+    const fix=(r.height/vb.height)/(r.width/vb.width);
+    svg.querySelectorAll('text').forEach(t=>{const x=+t.getAttribute('x')||0,y=+t.getAttribute('y')||0;t.setAttribute('transform',`translate(${x} ${y}) scale(${fix.toFixed(4)} 1) translate(${-x} ${-y})`)});
   }
   function at(cx){const r=svg.getBoundingClientRect(),vx=(cx-r.left)/r.width*geo.W;const x=Math.min(geo.total,Math.max(0,(vx-geo.m.l)/(geo.W-geo.m.l-geo.m.r)*geo.total));
     let lo=0,hi=geo.pts.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;geo.pts[mid].x<x?lo=mid:hi=mid}const a=geo.pts[lo],b=geo.pts[hi],f=b.x>a.x?Math.min(1,Math.max(0,(x-a.x)/(b.x-a.x))):0;
     return {x,e:a.e+(b.e-a.e)*f,lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f,leg:f>.5?b.leg:a.leg,r}}
   function hover(cx){const p=at(cx),X=geo.sx(p.x),Y=geo.sy(p.e);const c=svg.querySelector('.ec-cur'),d=svg.querySelector('.ec-dot');c.setAttribute('x1',X);c.setAttribute('x2',X);c.setAttribute('visibility','visible');d.setAttribute('cx',X);d.setAttribute('cy',Y);d.setAttribute('visibility','visible');
-    const tip=$('.ec-tip'),sc=p.r.width/geo.W;tip.hidden=false;tip.style.left=X*sc+'px';tip.style.top=Y*(p.r.height/260)+'px';tip.textContent=`${tr('ecLeg',{leg:p.leg})} · ${p.x.toFixed(1)}km · ${Math.round(p.e)}m`;if(current===st&&st.pin){try{st.pin.setLatLng([p.lat,p.lon]);st.pin.setOpacity(1)}catch{}}}
+    const tip=$('.ec-tip'),sc=p.r.width/geo.W;tip.hidden=false;tip.style.left=X*sc+'px';tip.style.top=Y*(p.r.height/(geo.H||260))+'px';tip.textContent=`${tr('ecLeg',{leg:p.leg})} · ${p.x.toFixed(1)}km · ${geo.leg?sampleLabel(p.e):Math.round(p.e)}m`;if(current===st&&st.pin){try{st.pin.setLatLng([p.lat,p.lon]);st.pin.setOpacity(1)}catch{}}}
   function leave(){svg.querySelector('.ec-cur')?.setAttribute('visibility','hidden');svg.querySelector('.ec-dot')?.setAttribute('visibility','hidden');$('.ec-tip').hidden=true;st.pin?.setOpacity(0)}
   svg.addEventListener('pointermove',e=>hover(e.clientX),sig);
   svg.addEventListener('pointerdown',e=>{hover(e.clientX)},sig);
   svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')leave()},sig);
   svg.addEventListener('click',e=>{const p=at(e.clientX);select(st.sel===p.leg?null:p.leg)},sig);
+  $('.ec-panel').addEventListener('click',e=>{if(e.target.closest('.ec-close'))select(null)},sig);
+  $('.ec-prof-full').addEventListener('click',()=>{if(st.sel)select(null)},sig);
+  addEventListener('resize',()=>{st.map?.invalidateSize();fitLegLabels()},sig);
   chips();drawProfile();panel();
   await initMap();
   st.api={select,setDay,hover,leave};return st.api;
 }
 const FALLBACK={
-zh:{ecCrumbIntro:'三大Ekiden赛事介绍',ecTitle:'{race}：全程路线与海拔',ecLead:'共{legs}个区间、全长{km}km。点击地图上的路线或区间按钮，查看距离与早稻田近年成绩；在海拔图上滑动，地图上的圆点会同步移动。',ecDay1:'往路 第1—5区',ecDay2:'复路 第6—10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}区',ecTotal:'合计距离',ecLegs:'区间数',ecMaxE:'最高海拔(采样)',ecDist:'距离（官方）',ecGain:'采样累计上升',ecLoss:'采样累计下降',ecRecord:'区间纪录',ecRecordSince:'官方统计范围 {since}',ecWaseda:'早稻田近年成绩',ecYear:'年',ecRunner:'选手',ecTime:'时间',ecRank:'区间名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'点击地图上的线段或上方的区间按钮，查看该区间的详细信息。',ecSources:'数据来源与精度',ecMapFail:'地图库（Leaflet）未能加载。请检查网络后刷新；海拔图和区间资料仍可使用。',ecTileFail:'地图底图暂时无法加载。路线仍会显示在空白底图上，海拔图可正常使用。',ecTop:'国道1号最高点 约874m（采样 {e}m）',ecApprox:'路线为近似：线形按道路拟合，长度与官方距离相差超过3%',ecOverview:'全程概览',ecOfficial:'官方网站',ecBack:'返回首页'},
-ja:{ecCrumbIntro:'三大駅伝ガイド',ecTitle:'{race}：コースと高低差',ecLead:'全{legs}区間・{km}km。地図のコースや区間ボタンを押すと距離と早稲田の近年の成績を表示。高低差グラフをなぞると地図上の点が連動します。',ecDay1:'往路 1〜5区',ecDay2:'復路 6〜10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'{leg}区',ecTotal:'合計距離',ecLegs:'区間数',ecMaxE:'最高標高(推定)',ecDist:'距離（公式）',ecGain:'累積上り(推定)',ecLoss:'累積下り(推定)',ecRecord:'区間記録',ecRecordSince:'公式集計 {since}',ecWaseda:'早稲田の近年の成績',ecYear:'年',ecRunner:'選手',ecTime:'記録',ecRank:'区間順位',ecRankN:'{n}位',ecProfile:'高低差',ecHint:'地図のコースか区間ボタンを押すと詳細を表示します。',ecSources:'データの出典と精度',ecMapFail:'地図ライブラリ（Leaflet）を読み込めませんでした。高低差と区間情報は引き続き利用できます。',ecTileFail:'地図タイルを読み込めません。コースは白地図上に表示され、高低差グラフは利用できます。',ecTop:'国道1号最高地点 約874m（推定 {e}m）',ecApprox:'ルートは近似：道路に沿った線形で、公式距離との差が3%を超えます',ecOverview:'全体',ecOfficial:'公式サイト',ecBack:'トップへ'},
-'zh-Hant':{ecCrumbIntro:'三大Ekiden賽事介紹',ecTitle:'{race}：全程路線與海拔',ecLead:'共{legs}個區間、全長{km}km。點擊地圖上的路線或區間按鈕，查看距離與早稻田近年成績；在海拔圖上滑動，地圖上的圓點會同步移動。',ecDay1:'往路 第1—5區',ecDay2:'復路 第6—10區',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}區',ecTotal:'合計距離',ecLegs:'區間數',ecMaxE:'最高海拔(採樣)',ecDist:'距離（官方）',ecGain:'採樣累計上升',ecLoss:'採樣累計下降',ecRecord:'區間紀錄',ecRecordSince:'官方統計範圍 {since}',ecWaseda:'早稻田近年成績',ecYear:'年',ecRunner:'選手',ecTime:'時間',ecRank:'區間名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'點擊地圖上的線段或上方的區間按鈕，查看該區間的詳細資訊。',ecSources:'資料來源與精度',ecMapFail:'地圖庫（Leaflet）未能載入。請檢查網路後重新整理；海拔圖和區間資料仍可使用。',ecTileFail:'地圖底圖暫時無法載入。路線仍會顯示在空白底圖上，海拔圖可正常使用。',ecTop:'國道1號最高點 約874m（採樣 {e}m）',ecApprox:'路線為近似：線形按道路擬合，長度與官方距離相差超過3%',ecOverview:'全程概覽',ecOfficial:'官方網站',ecBack:'返回首頁'}
+zh:{ecCrumbIntro:'三大Ekiden赛事介绍',ecTitle:'{race}：全程路线与海拔',ecLead:'共{legs}个区间、全长{km}km。点击地图上的路线或区间按钮，查看距离与早稻田近年成绩；在海拔图上滑动，地图上的圆点会同步移动。',ecDay1:'往路 第1—5区',ecDay2:'复路 第6—10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}区',ecTotal:'合计距离',ecLegs:'区间数',ecMaxE:'最高海拔(采样)',ecDist:'距离（官方）',ecGain:'采样累计上升',ecLoss:'采样累计下降',ecRecord:'区间纪录',ecRecordSince:'官方统计范围 {since}',ecWaseda:'早稻田近年成绩',ecYear:'年',ecRunner:'选手',ecTime:'时间',ecRank:'区间名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'点击地图上的线段或上方的区间按钮，查看该区间的详细信息。',ecSources:'数据来源与精度',ecMapFail:'地图库（Leaflet）未能加载。请检查网络后刷新；海拔图和区间资料仍可使用。',ecTileFail:'地图底图暂时无法加载。路线仍会显示在空白底图上，海拔图可正常使用。',ecTop:'国道1号最高点 约874m（采样 {e}m）',ecApprox:'路线为近似：线形按道路拟合，长度与官方距离相差超过3%',ecOverview:'全程概览',ecOfficial:'官方网站',ecBack:'返回首页',ecFull:'全程',ecStartE:'起点海拔',ecEndE:'终点海拔',ecClose:'关闭'},
+ja:{ecCrumbIntro:'三大駅伝ガイド',ecTitle:'{race}：コースと高低差',ecLead:'全{legs}区間・{km}km。地図のコースや区間ボタンを押すと距離と早稲田の近年の成績を表示。高低差グラフをなぞると地図上の点が連動します。',ecDay1:'往路 1〜5区',ecDay2:'復路 6〜10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'{leg}区',ecTotal:'合計距離',ecLegs:'区間数',ecMaxE:'最高標高(推定)',ecDist:'距離（公式）',ecGain:'累積上り(推定)',ecLoss:'累積下り(推定)',ecRecord:'区間記録',ecRecordSince:'公式集計 {since}',ecWaseda:'早稲田の近年の成績',ecYear:'年',ecRunner:'選手',ecTime:'記録',ecRank:'区間順位',ecRankN:'{n}位',ecProfile:'高低差',ecHint:'地図のコースか区間ボタンを押すと詳細を表示します。',ecSources:'データの出典と精度',ecMapFail:'地図ライブラリ（Leaflet）を読み込めませんでした。高低差と区間情報は引き続き利用できます。',ecTileFail:'地図タイルを読み込めません。コースは白地図上に表示され、高低差グラフは利用できます。',ecTop:'国道1号最高地点 約874m（推定 {e}m）',ecApprox:'ルートは近似：道路に沿った線形で、公式距離との差が3%を超えます',ecOverview:'全体',ecOfficial:'公式サイト',ecBack:'トップへ',ecFull:'全区間',ecStartE:'始点標高',ecEndE:'終点標高',ecClose:'閉じる'},
+'zh-Hant':{ecCrumbIntro:'三大Ekiden賽事介紹',ecTitle:'{race}：全程路線與海拔',ecLead:'共{legs}個區間、全長{km}km。點擊地圖上的路線或區間按鈕，查看距離與早稻田近年成績；在海拔圖上滑動，地圖上的圓點會同步移動。',ecDay1:'往路 第1—5區',ecDay2:'復路 第6—10區',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}區',ecTotal:'合計距離',ecLegs:'區間數',ecMaxE:'最高海拔(採樣)',ecDist:'距離（官方）',ecGain:'採樣累計上升',ecLoss:'採樣累計下降',ecRecord:'區間紀錄',ecRecordSince:'官方統計範圍 {since}',ecWaseda:'早稻田近年成績',ecYear:'年',ecRunner:'選手',ecTime:'時間',ecRank:'區間名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'點擊地圖上的線段或上方的區間按鈕，查看該區間的詳細資訊。',ecSources:'資料來源與精度',ecMapFail:'地圖庫（Leaflet）未能載入。請檢查網路後重新整理；海拔圖和區間資料仍可使用。',ecTileFail:'地圖底圖暫時無法載入。路線仍會顯示在空白底圖上，海拔圖可正常使用。',ecTop:'國道1號最高點 約874m（採樣 {e}m）',ecApprox:'路線為近似：線形按道路擬合，長度與官方距離相差超過3%',ecOverview:'全程概覽',ecOfficial:'官方網站',ecBack:'返回首頁',ecFull:'全程',ecStartE:'起點海拔',ecEndE:'終點海拔',ecClose:'關閉'}
 };
