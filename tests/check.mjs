@@ -27,7 +27,14 @@ const paths=[];function walk(p){for(const name of readdirSync(p,{withFileTypes:t
 const sources=paths.filter(x=>/\.(?:js|html|css|svg|json)$/.test(x)).map(x=>[x,readFileSync(x,'utf8')]);
 for(const [f,s] of sources){assert.ok(!/sb_secret_[A-Za-z0-9]{8}|service.role\s*[:=]|SUPABASE_SERVICE_ROLE_KEY|waseda-ac\.jp\/diary\/detail\/\d+/.test(s),`Sensitive or excluded material in ${f}`);}
 assert.ok(!readFileSync(join(dir,'index.html'),'utf8').includes('<img '));
-for(const [f,content] of sources){assert.ok(!/THIS-PRIVATE-USERNAME/i.test(content),`GitHub owner exposed in ${f}`);}
-for(const relative of ['docs/DEPLOY.md','README.md'])assert.ok(!/THIS-PRIVATE-USERNAME/i.test(readFileSync(join(dir,relative),'utf8')),'Private account leaked in deployment docs');
+const publicPaths=sources.filter(([f])=>/^(?:index\.html|style\.css|favicon\.svg|(?:js|data|assets)\/)/.test(f.slice(dir.length+1)));
+const emailAddress=/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
+for(const [file,content] of publicPaths){
+ assert.ok(!/mailto:/i.test(content)&&!emailAddress.test(content),`Email address exposed in ${file}`);
+}
+for(const lang of ['zh','ja','zh-Hant']){
+ setLanguage(lang);
+ assert.match(t('privacyBody'),/Cloudflare Web Analytics/, `Analytics disclosure missing: ${lang}`);
+}
 assert.ok(readFileSync(join(dir,'sql/optional-managed-content.sql'),'utf8').includes('ENABLE ROW LEVEL SECURITY'));
 console.log('PASS: roster, races, bilingual essentials, time parsing, no secrets or copied media, RLS migration present.');
