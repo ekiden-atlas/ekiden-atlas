@@ -11,19 +11,12 @@ export function footerMailAddresses(){
 export function renderFooterMails(root = document){
   const slot = root.querySelector?.('#footer-mails');
   if(!slot) return;
-  slot.querySelectorAll('a, .footer-mail-sep').forEach(node => node.remove());
+  slot.querySelectorAll('a').forEach(node => node.remove());
   const scheme = ['mail', 'to:'].join('');
-  footerMailAddresses().forEach((address, index) => {
-    if(index){
-      const sep = document.createElement('span');
-      sep.className = 'footer-mail-sep';
-      sep.setAttribute('aria-hidden', 'true');
-      sep.textContent = '·';
-      slot.append(sep);
-    }
+  for(const address of footerMailAddresses()){
     const link = document.createElement('a');
     link.href = scheme + address;
     link.textContent = address;
     slot.append(link);
-  });
+  }
 }
