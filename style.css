@@ -70,6 +70,11 @@
 .home-hero-results .hero-copy { padding-block: clamp(26px, 4vw, 48px); }
 .home-hero-results h1 { font-size: clamp(29px, 4vw, 48px); }
 .home-hero-results:after { content: none; }
+.home-course-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; max-width: 100%; }
+.home-course-label { color: #f3d5df; font-size: 12px; font-weight: 700; }
+.home-course-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-course-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 4px 12px; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; font-size: 13px; font-weight: 700; line-height: 1.2; }
+.home-course-links a:hover { background: #fff; color: var(--wine); }
 
 .ekiden-intro { padding-block: 42px; }
 #ekiden-intro-title, #schedule-heading { scroll-margin-top: 100px; }

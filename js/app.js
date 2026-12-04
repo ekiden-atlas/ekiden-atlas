@@ -294,6 +294,10 @@ function renderSchedule(){
  </nav></div></header>`
  +(id?`<p class="wrap note">${E(t('scheduleMeetMissing'))}</p>`:'')+(month?renderCompetitionMonth(month,today):renderCompetitionList());
 }
+function renderHomeCourseEntry(){
+ const races=[['izu','homeCourseIzu'],['zen','homeCourseZen'],['hak','homeCourseHak']];
+ return `<nav class="home-course-entry" aria-labelledby="home-course-label"><span class="home-course-label" id="home-course-label">${E(t('homeCourseHeading'))}</span><span class="home-course-links">${races.map(([race,key])=>`<a href="#ekiden/${race}" aria-label="${E(t('homeCourseLink',{race:raceName(race)}))}">${E(t(key))}</a>`).join('')}</span></nav>`;
+}
 function renderHome(){
  const beginner=language()==='zh';
  const calendarOrder=['hak','izu','zen'];
@@ -314,7 +318,8 @@ function renderHome(){
    :`<a class="btn btn-on-dark" href="#schedule">${E(t('navSchedule'))} →</a>
      <a class="btn btn-outline-dark" href="#archive">${E(t('navEkiden'))} →</a>
      <a class="btn btn-outline-dark" href="#athletes">${E(t('navAthletes'))} →</a>`}
- ${state.submissionsReady?`<a class="btn btn-outline-dark" href="#submissions">${E(t('submissionTitle'))} →</a>`:''}</div></div></div></section>
+ ${state.submissionsReady?`<a class="btn btn-outline-dark" href="#submissions">${E(t('submissionTitle'))} →</a>`:''}</div>
+ ${renderHomeCourseEntry()}</div></div></section>
  ${beginner?`<div class="wrap">${renderEkidenIntro()}</div>`:''}
  ${renderCompetitionList(true)}
  ${renderClubNews()}
