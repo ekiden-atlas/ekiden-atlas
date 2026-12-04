@@ -19,7 +19,7 @@ assert.ok(RECENT_EKIDEN.length>=6);
 assert.ok(RECENT_EKIDEN.every(r=>r.source.startsWith('https://')&&r.legs.every(l=>l.leg&&l.name&&l.time)));
 assert.equal(parseTime('13:17.19'),797.19);
 assert.equal(formatPace('13:20.00',5),'2:40/km');
-const keys=['navHome','navAthletes','navSchedule','navResults','athleteResults','groupResults','navArchive','archiveDesc','resultCount','sectionRecords','adminTypeComparison','navEkiden','navHistory','navGuide','navAdmin','independent','adminMigration','adminSyncNotice','worldRank','adminNoAccess','adminDelete','historyFailed','notRanked','metaDescription','metaAthletesDescription','metaAthleteDescription','metaAdminDescription','supabaseUnavailable'];
+const keys=['navHome','navAthletes','navSchedule','navResults','athleteResults','groupResults','navArchive','archiveDesc','resultCount','sectionRecords','adminTypeComparison','navEkiden','navHistory','navGuide','navAdmin','independent','adminMigration','adminSyncNotice','worldRank','adminNoAccess','adminDelete','historyFailed','notRanked','metaDescription','metaAthletesDescription','metaAthleteDescription','metaAdminDescription','supabaseUnavailable','ecOpenCourse','ecTitle','ecLead','ecApprox','ecBack'];
 for(const lang of ['zh','ja','zh-Hant']){setLanguage(lang);for(const key of keys)assert.notEqual(t(key),key,`${key} absent: ${lang}`);}
 setLanguage('zh-Hant');
 assert.equal(t('navResults'),'賽事成績');
@@ -81,6 +81,8 @@ assert.ok(version, distIndex.slice(0,500));
 assert.match(readFileSync(join(dir,'dist/js/app.js'),'utf8'), new RegExp(`\\./data\\.js\\?v=${version[1]}`));
 assert.match(readFileSync(join(dir,'dist/js/data.js'),'utf8'), new RegExp(`\\./data-catalog\\.js\\?v=${version[1]}`));
 assert.match(readFileSync(join(dir,'dist/js/data-catalog.js'),'utf8'), new RegExp(`roster-race-audit\\.js\\?v=${version[1]}`));
+assert.match(readFileSync(join(dir,'dist/js/app.js'),'utf8'), new RegExp(`\\./ekiden-course\\.js\\?v=${version[1]}`));
+assert.match(readFileSync(join(dir,'dist/js/ekiden-course.js'),'utf8'), /import\.meta\.url\)\.search/);
 const athletesPage=readFileSync(join(dir,'dist/athletes/index.html'),'utf8');
 assert.match(athletesPage, /<base href="\/">/);
 assert.match(athletesPage, /rel="canonical" href="https:\/\/ekiden-atlas\.github\.io\/athletes\/"/);
@@ -88,7 +90,11 @@ assert.match(athletesPage, /選手一覧 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/schedule/index.html'),'utf8'), /大会予定 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/admin/index.html'),'utf8'), /noindex,nofollow/);
 const sitemap=readFileSync(join(dir,'dist/sitemap.xml'),'utf8');
-for(const path of ['https://ekiden-atlas.github.io/','https://ekiden-atlas.github.io/athletes/','https://ekiden-atlas.github.io/schedule/','https://ekiden-atlas.github.io/archive/school/','https://ekiden-atlas.github.io/privacy/']){
+assert.match(readFileSync(join(dir,'dist/ekiden/hak/index.html'),'utf8'), /箱根駅伝：コースと高低差 \| EKIDEN ATLAS/);
+assert.match(readFileSync(join(dir,'dist/ekiden/hak/index.html'),'utf8'), /rel="canonical" href="https:\/\/ekiden-atlas\.github\.io\/ekiden\/hak\/"/);
+assert.match(readFileSync(join(dir,'dist/ekiden/izu/index.html'),'utf8'), /出雲駅伝：コースと高低差 \| EKIDEN ATLAS/);
+assert.match(readFileSync(join(dir,'dist/ekiden/zen/index.html'),'utf8'), /全日本大学駅伝：コースと高低差 \| EKIDEN ATLAS/);
+for(const path of ['https://ekiden-atlas.github.io/','https://ekiden-atlas.github.io/athletes/','https://ekiden-atlas.github.io/schedule/','https://ekiden-atlas.github.io/archive/school/','https://ekiden-atlas.github.io/privacy/','https://ekiden-atlas.github.io/ekiden/hak/','https://ekiden-atlas.github.io/ekiden/izu/','https://ekiden-atlas.github.io/ekiden/zen/']){
  assert.ok(sitemap.includes(`<loc>${path}</loc>`), path);
 }
 assert.doesNotMatch(sitemap, /\/admin\//);

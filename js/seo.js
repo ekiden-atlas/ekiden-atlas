@@ -24,6 +24,11 @@ const PAGES = {
   security:['securityTitle','securityIntro','/security/'],
   admin:['navAdmin','metaAdminDescription','/admin/']
 };
+const COURSE_FACTS={
+  hak:['introHak',10,'217.1'],
+  izu:['introIzu',6,'45.1'],
+  zen:['introZen',8,'106.8']
+};
 
 function withQuery(pathname, params, keys){
   const query = new URLSearchParams();
@@ -56,6 +61,14 @@ export function describeRoute(head, params=new URLSearchParams(), extras={}){
     description = t(descriptionKey);
     pathname = head==='schedule' ? withQuery(path, params, ['meet']) : path;
     if(head==='admin') robots = 'noindex,nofollow';
+  }else{
+    const course=/^ekiden\/(hak|izu|zen)$/.exec(head||'');
+    if(course){
+      const [raceKey,legs,km]=COURSE_FACTS[course[1]];
+      title=`${t('ecTitle',{race:t(raceKey)})} | EKIDEN ATLAS`;
+      description=t('ecLead',{legs,km});
+      pathname=`/ekiden/${course[1]}/`;
+    }
   }
   return {title, description, pathname, robots, canonical:SITE_ORIGIN+pathname};
 }
