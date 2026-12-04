@@ -215,8 +215,8 @@ assert.equal(honorsAt('山口 竣平','zen',7),undefined);
 console.log('PASS: section winners, tied winners, course records and Japanese bests.');
 
 const schoolRows=rows.filter(row=>['middleSchool','highSchool'].includes(row.status));
-assert.equal(schoolRows.length,465+HONDA_SCHOOL_RESULTS.length+SASAKI_SCHOOL_RESULTS.length+EARLIER_ATHLETE_RESULTS.filter(row=>['middleSchool','highSchool'].includes(row.status)).length+AOHARU_SCHOOL_RESULTS.length);
-assert.equal(schoolRows.filter(row=>row.status==='middleSchool').length,81+SASAKI_SCHOOL_RESULTS.filter(row=>row.status==='middleSchool').length+EARLIER_ATHLETE_RESULTS.filter(row=>row.status==='middleSchool').length);
+assert.equal(schoolRows.length,473+HONDA_SCHOOL_RESULTS.length+SASAKI_SCHOOL_RESULTS.length+EARLIER_ATHLETE_RESULTS.filter(row=>['middleSchool','highSchool'].includes(row.status)).length+AOHARU_SCHOOL_RESULTS.length);
+assert.equal(schoolRows.filter(row=>row.status==='middleSchool').length,84+SASAKI_SCHOOL_RESULTS.filter(row=>row.status==='middleSchool').length+EARLIER_ATHLETE_RESULTS.filter(row=>row.status==='middleSchool').length);
 assert.ok(schoolRows.every(row=>row.unit&&(row.verification==='userProvided'||/^https?:\/\//.test(row.source||row.gradeSource))));
 assert.equal(schoolRows.find(row=>row.id==='school-kudo-2019-3000').rank,10);
 assert.equal(schoolRows.find(row=>row.id==='school-suzuki-2021-zenchu').time,'8:35.54');
