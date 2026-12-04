@@ -225,3 +225,19 @@ assert.equal(schoolRows.find(row=>row.id==='school-kudo-2019-funabashi').rank,nu
 assert.deepEqual(schoolRows.filter(row=>row.id.startsWith('school-yamaguchi-2022-nittai-'))
  .map(row=>[row.date,row.stage,row.time,row.rank,resultGrade(row)]),
  [['2022-11-26','25組','13:57.79',2,'2'],['2022-04-24','12組','14:14.56',3,'2']]);
+
+const {EKIDEN_COURSES}=await import('../data/ekiden-courses.js');
+const courseTotals={hak:217.1,izu:45.1,zen:106.8};
+const courseCounts={hak:10,izu:6,zen:8};
+for(const id of ['hak','izu','zen']){
+ const course=JSON.parse(readFileSync(new URL(`../data/ekiden-course-${id}.json`,import.meta.url),'utf8'));
+ assert.equal(course.id,id);
+ assert.equal(course.legs.length,courseCounts[id],id);
+ assert.deepEqual(course.legs.map(leg=>leg.km),EKIDEN_COURSES[id].distances);
+ const sum=Math.round(course.legs.reduce((total,leg)=>total+leg.km,0)*10)/10;
+ assert.equal(sum,course.totalKm);
+ assert.equal(sum,courseTotals[id]);
+ assert.ok(course.legs.every(leg=>typeof leg.approximate==='boolean'&&leg.path.length>1));
+ assert.ok(course.legs.some(leg=>leg.approximate));
+}
+console.log('PASS: ekiden course files, official distances and leg counts.');

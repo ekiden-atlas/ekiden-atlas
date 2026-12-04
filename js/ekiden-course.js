@@ -4,6 +4,13 @@ const COLORS=['#c0392b','#e67e22','#c9a227','#2e8b57','#1f7a8c','#5b4bb7','#9b3f
 const LEAFLET_JS='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
 const LEAFLET_CSS='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function courseDataUrl(id, base='.'){
+  const version=new URL(import.meta.url).search;
+  const root=new URL('../', import.meta.url);
+  const url=new URL(`${base}/data/ekiden-course-${id}.json`, root);
+  if(version)url.search=version;
+  return url.href;
+}
 let leafletPromise=null;
 export function loadLeaflet(){
   if(window.L)return Promise.resolve(window.L);
@@ -15,9 +22,22 @@ export function loadLeaflet(){
 let current=null;
 export function destroyEkidenCourse(){
   if(!current)return;
-  current.abort.abort();clearTimeout(current.timer);
-  if(current.map){current.map.off();current.map.remove()}
-  current.root.replaceChildren();current=null;
+  const st=current;
+  current=null;
+  st.abort.abort();
+  clearTimeout(st.timer);
+  const map=st.map;
+  st.map=null;
+  st.pin=null;
+  if(map){
+    try{
+      map._animatingZoom=false;
+      if(map._mapPane)map._mapPane.style.transition='none';
+      map.stop();
+      map.remove();
+    }catch{}
+  }
+  st.root.replaceChildren();
 }
 export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
   destroyEkidenCourse();
@@ -25,7 +45,15 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
   const st={root,abort,map:null,timer:0,day:1,sel:null,layers:{},pin:null,stations:null};current=st;
   const tr=(k,v={})=>{let s=(t&&t(k,v))||k;if(s===k&&FALLBACK[k])s=FALLBACK[k];return s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??'')};
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const data=await fetch(`${base}/data/ekiden-course-${id}.json`,sig).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  let data;
+  try{
+    const response=await fetch(courseDataUrl(id,base),sig);
+    if(!response.ok)throw new Error(String(response.status));
+    data=await response.json();
+  }catch(err){
+    if(err?.name==='AbortError'||current!==st)return;
+    throw err;
+  }
   if(current!==st)return;
   const LEGS=data.legs,col=n=>COLORS[(n-1)%10],byLeg=n=>LEGS.find(l=>l.leg===n),hasDays=!!data.days;
   const dayLegs=()=>hasDays?LEGS.filter(l=>l.day===st.day):LEGS;
@@ -40,7 +68,8 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
    <section class="ec-sources"><h2>${E(tr('ecSources'))}</h2><ul>
     <li><a href="${E(data.official)}" target="_blank" rel="noopener">${E(tr('ecOfficial'))}</a>（${E(data.nameJa)}）</li>
     ${data.caveats.map(c=>`<li>${E(c)}</li>`).join('')}
-    <li>© OpenStreetMap contributors · OSRM · 国土地理院</li></ul></section></div>`;
+    <li>© OpenStreetMap contributors · OSRM · 国土地理院</li></ul></section>
+   <p class="ec-credit">© OpenStreetMap contributors, elevation from 国土地理院, distances from the official sites.</p></div>`;
   const $=s=>root.querySelector(s);
   const svg=$('.ec-svg');
   function msg(s){const m=$('.ec-msg');m.textContent=s;m.hidden=!s}
@@ -67,7 +96,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
   async function initMap(){
     let L;try{L=await loadLeaflet()}catch{if(current===st){msg(tr('ecMapFail'));$('.ec-map').classList.add('ec-map--off')}return}
     if(current!==st)return;
-    const map=L.map($('.ec-map'),{scrollWheelZoom:false,zoomAnimation:!RM,fadeAnimation:!RM,markerZoomAnimation:!RM});st.map=map;map.fitBounds(L.latLngBounds(LEGS.flatMap(l=>l.path)),{animate:false});
+    const map=L.map($('.ec-map'),{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:!RM,markerZoomAnimation:false});st.map=map;map.fitBounds(L.latLngBounds(LEGS.flatMap(l=>l.path)),{animate:false});
     let ok=0,err=0;const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
     tl.on('tileload',()=>{ok++;msg('')});tl.on('tileerror',()=>{err++;if(!ok&&err>=3)msg(tr('ecTileFail'))});
     st.timer=setTimeout(()=>{if(!ok)msg(tr('ecTileFail'))},6000);
@@ -78,13 +107,13 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
     drawMap();fit();
   }
   function drawMap(){
-    const L=window.L,map=st.map;if(!map)return;
+    const L=window.L,map=st.map;if(!map||current!==st)return;
     for(const l of LEGS){const {pl,hit}=st.layers[l.leg];const inDay=!hasDays||l.day===st.day,isSel=st.sel===l.leg;
       pl.setStyle({opacity:isSel?1:inDay?(st.sel?.4:.92):.12,weight:isSel?8:inDay?5:3,dashArray:inDay?null:'4 8'});if(isSel)pl.bringToFront();const h=hit.getElement();if(h)h.style.pointerEvents=inDay?'stroke':'none'}
     st.stations.clearLayers();const ls=dayLegs();const pts=[[ls[0].path[0],ls[0].from],...ls.map(l=>[l.path.at(-1),l.to])];
     pts.forEach(([p,name],i)=>L.circleMarker(p,{radius:6,color:'#59162c',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(st.stations).bindTooltip(name,{permanent:true,direction:i%2?'top':'bottom',className:'ec-station',offset:[0,i%2?-6:6]}));
   }
-  function fit(){if(!st.map)return;const pts=st.sel?byLeg(st.sel).path:dayLegs().flatMap(l=>l.path);st.map.fitBounds(window.L.latLngBounds(pts),{padding:[28,28],animate:!RM})}
+  function fit(){if(!st.map||current!==st)return;const pts=st.sel?byLeg(st.sel).path:dayLegs().flatMap(l=>l.path);try{st.map.fitBounds(window.L.latLngBounds(pts),{padding:[28,28],animate:!RM})}catch{}}
   let geo=null;const NS='';
   function drawProfile(){
     const ls=dayLegs(),W=1000,H=260,m={l:46,r:14,t:16,b:30};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -105,7 +134,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
     let lo=0,hi=geo.pts.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;geo.pts[mid].x<x?lo=mid:hi=mid}const a=geo.pts[lo],b=geo.pts[hi],f=b.x>a.x?Math.min(1,Math.max(0,(x-a.x)/(b.x-a.x))):0;
     return {x,e:a.e+(b.e-a.e)*f,lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f,leg:f>.5?b.leg:a.leg,r}}
   function hover(cx){const p=at(cx),X=geo.sx(p.x),Y=geo.sy(p.e);const c=svg.querySelector('.ec-cur'),d=svg.querySelector('.ec-dot');c.setAttribute('x1',X);c.setAttribute('x2',X);c.setAttribute('visibility','visible');d.setAttribute('cx',X);d.setAttribute('cy',Y);d.setAttribute('visibility','visible');
-    const tip=$('.ec-tip'),sc=p.r.width/geo.W;tip.hidden=false;tip.style.left=X*sc+'px';tip.style.top=Y*(p.r.height/260)+'px';tip.textContent=`${tr('ecLeg',{leg:p.leg})} · ${p.x.toFixed(1)}km · ${Math.round(p.e)}m`;if(st.pin){st.pin.setLatLng([p.lat,p.lon]);st.pin.setOpacity(1)}}
+    const tip=$('.ec-tip'),sc=p.r.width/geo.W;tip.hidden=false;tip.style.left=X*sc+'px';tip.style.top=Y*(p.r.height/260)+'px';tip.textContent=`${tr('ecLeg',{leg:p.leg})} · ${p.x.toFixed(1)}km · ${Math.round(p.e)}m`;if(current===st&&st.pin){try{st.pin.setLatLng([p.lat,p.lon]);st.pin.setOpacity(1)}catch{}}}
   function leave(){svg.querySelector('.ec-cur')?.setAttribute('visibility','hidden');svg.querySelector('.ec-dot')?.setAttribute('visibility','hidden');$('.ec-tip').hidden=true;st.pin?.setOpacity(0)}
   svg.addEventListener('pointermove',e=>hover(e.clientX),sig);
   svg.addEventListener('pointerdown',e=>{hover(e.clientX)},sig);

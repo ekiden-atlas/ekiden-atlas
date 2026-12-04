@@ -7,6 +7,9 @@ await mkdir(out,{recursive:true});
 for(const file of ['index.html','style.css','favicon.svg','.nojekyll','js','data','assets']){
  await cp(new URL(file,root),new URL(file,out),{recursive:true});
 }
+for(const file of ['js/ekiden-course.js','data/ekiden-course-hak.json','data/ekiden-course-izu.json','data/ekiden-course-zen.json']){
+ await readFile(new URL(file,out));
+}
 const analyticsToken=process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim();
 if(analyticsToken){
  if(!/^[a-f0-9]{32}$/i.test(analyticsToken))throw new Error('Expected a Cloudflare Web Analytics site token.');
@@ -40,7 +43,10 @@ const shellRoutes=[
  {head:'privacy'},
  {head:'terms'},
  {head:'security'},
- {head:'admin'}
+ {head:'admin'},
+ {head:'ekiden/hak'},
+ {head:'ekiden/izu'},
+ {head:'ekiden/zen'}
 ];
 const homeHtml=await readFile(new URL('index.html',out),'utf8');
 for(const route of shellRoutes){

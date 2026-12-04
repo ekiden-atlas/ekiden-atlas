@@ -440,6 +440,12 @@ adminRankingsHint:'在「内容编辑」选择「世界田联排名」，填写�
 profileResultEdit:'修改赛果',profileResultDelete:'删除赛果',profileResultBack:'返回选手成绩',
 adminConfirmDelete:'确定软删除这条资料？该操作可恢复。',adminSaved:'修改已保存。',adminInvalidJson:'JSON 结构无效。',adminInvalidResultUrl:'来源必须是 HTTP 或 HTTPS 链接。',adminInvalidUrl:'来源必须是 HTTPS 链接。',adminFailed:'操作未成功；检查 RLS、登录和数据库设置。',
 footerData:'资料快照 2026-11-18 · 早稻田跑步资料独立整理',copyright:'数据属于事实信息；网站的原创排版与解释由本站制作。',
+ecOpenCourse:'查看路线与海拔',
+ecCrumbIntro:'三大Ekiden赛事介绍',ecTitle:'{race}：全程路线与海拔',ecLead:'共{legs}个区间、全长{km}km。点击地图上的路线或区间按钮，查看距离与早稻田近年成绩；在海拔图上滑动，地图上的圆点会同步移动。',
+ecDay1:'往路 第1—5区',ecDay2:'复路 第6—10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}区',ecTotal:'合计距离',ecLegs:'区间数',ecMaxE:'最高海拔(采样)',
+ecDist:'距离（官方）',ecGain:'采样累计上升',ecLoss:'采样累计下降',ecRecord:'区间纪录',ecRecordSince:'官方统计范围 {since}',ecWaseda:'早稻田近年成绩',ecYear:'年',ecRunner:'选手',ecTime:'时间',ecRank:'区间名次',ecRankN:'{n}位',
+ecProfile:'海拔剖面',ecHint:'点击地图上的线段或上方的区间按钮，查看该区间的详细信息。',ecSources:'数据来源与精度',ecMapFail:'地图库（Leaflet）未能加载。请检查网络后刷新；海拔图和区间资料仍可使用。',
+ecTileFail:'地图底图暂时无法加载。路线仍会显示在空白底图上，海拔图可正常使用。',ecTop:'国道1号最高点 约874m（采样 {e}m）',ecApprox:'路线为近似：线形按道路拟合，长度与官方距离相差超过3%',ecOverview:'全程概览',ecOfficial:'官方网站',ecBack:'返回首页',
 },
 ja={
 athleteRosterBasis:"現役選手は、早稲田大学競走部公式サイトの長距離ブロックの部員一覧に基づいて掲載しています。",
@@ -820,6 +826,12 @@ adminRankingsHint:'「コンテンツ編集」の「世界陸連ランキング�
 profileResultEdit:'結果を編集',profileResultDelete:'結果を削除',profileResultBack:'選手の競技結果に戻る',
 adminConfirmDelete:'このデータを論理削除しますか？ 復元できます。',adminSaved:'変更を保存しました。',adminInvalidJson:'有効な JSON を入力してください。',adminInvalidResultUrl:'出典には HTTP または HTTPS の URL を入力してください。',adminInvalidUrl:'出典は HTTPS URL が必要です。',adminFailed:'処理に失敗しました。RLS と認証設定を確認してください。',
 footerData:'2026-11-18 時点の資料 · 独立長距離データ研究',copyright:'事実データを整理し、構成と解説は独自に制作しています。',
+ecOpenCourse:'コースと高低差',
+ecCrumbIntro:'三大駅伝ガイド',ecTitle:'{race}：コースと高低差',ecLead:'全{legs}区間・{km}km。地図のコースや区間ボタンを押すと距離と早稲田の近年の成績を表示。高低差グラフをなぞると地図上の点が連動します。',
+ecDay1:'往路 1〜5区',ecDay2:'復路 6〜10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'{leg}区',ecTotal:'合計距離',ecLegs:'区間数',ecMaxE:'最高標高(推定)',
+ecDist:'距離（公式）',ecGain:'累積上り(推定)',ecLoss:'累積下り(推定)',ecRecord:'区間記録',ecRecordSince:'公式集計 {since}',ecWaseda:'早稲田の近年の成績',ecYear:'年',ecRunner:'選手',ecTime:'記録',ecRank:'区間順位',ecRankN:'{n}位',
+ecProfile:'高低差',ecHint:'地図のコースか区間ボタンを押すと詳細を表示します。',ecSources:'データの出典と精度',ecMapFail:'地図ライブラリ（Leaflet）を読み込めませんでした。高低差と区間情報は引き続き利用できます。',
+ecTileFail:'地図タイルを読み込めません。コースは白地図上に表示され、高低差グラフは利用できます。',ecTop:'国道1号最高地点 約874m（推定 {e}m）',ecApprox:'ルートは近似：道路に沿った線形で、公式距離との差が3%を超えます',ecOverview:'全体',ecOfficial:'公式サイト',ecBack:'トップへ',
 };
 const DICTS={ja,zh,'zh-Hant':zhHant};
 const languageTags={ja:'ja',zh:'zh-CN','zh-Hant':'zh-Hant'};

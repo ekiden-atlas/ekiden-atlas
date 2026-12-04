@@ -1,5 +1,14 @@
-import {writeFile,readFile} from 'node:fs/promises';
+import {cp,mkdir,writeFile,readFile} from 'node:fs/promises';
 import {officialFacts} from './archive-facts.mjs';
+
+const root=new URL('../',import.meta.url);
+const out=new URL('../dist/',import.meta.url);
+await mkdir(new URL('js/',out),{recursive:true});
+await mkdir(new URL('data/',out),{recursive:true});
+await cp(new URL('js/ekiden-course.js',root),new URL('js/ekiden-course.js',out));
+for(const id of ['hak','izu','zen']){
+ await cp(new URL(`data/ekiden-course-${id}.json`,root),new URL(`data/ekiden-course-${id}.json`,out));
+}
 
 const output=new URL('../data/official-records.json',import.meta.url);
 const source=process.env.SOURCE_RECORDS_URL?.trim();
