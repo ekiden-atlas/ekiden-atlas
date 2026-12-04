@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # esbuild bundles and minifies dist/ (scripts/build-site.mjs). Pinned by package-lock.json.
+      - run: npm ci --ignore-scripts
       - name: Generate sanitized fact-only archive
         env:
           SOURCE_RECORDS_URL: ${{ secrets.SOURCE_RECORDS_URL }}

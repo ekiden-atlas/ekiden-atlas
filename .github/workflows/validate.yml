@@ -12,5 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # esbuild bundles and minifies dist/ (scripts/build-site.mjs). Pinned by package-lock.json.
+      - run: npm ci --ignore-scripts
       - run: node tests/check.mjs
       - run: node tests/data-integrity.mjs

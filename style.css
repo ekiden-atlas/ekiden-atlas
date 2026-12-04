@@ -798,3 +798,8 @@ html[lang="zh-Hant"] .footer-identity {
   .forum-op, .forum-reply { padding:18px; }
   .forum-mentions { grid-template-columns:1fr; }
 }
+
+/* While #app only shows a loading line, reserve a screen of height so the footer
+   does not appear and then jump down when the page renders (layout shift).
+   Rendered pages have no min-height, so the footer looks the same once loaded. */
+#app:empty,#app:has(> .loading:first-child),#app:has(> p.section[role="status"]:first-child){min-height:100vh}
