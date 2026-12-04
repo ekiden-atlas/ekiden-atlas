@@ -1,4 +1,3 @@
-import zhHant from './i18n-zh-hant.js';
 
 const zh={
 athleteRosterBasis:"现役选手以早稻田大学竞走部官网的长距离名单为准。",
@@ -1071,14 +1070,23 @@ ecDist:'距離（公式）',ecGain:'累積上り(推定)',ecLoss:'累積下り(�
 ecProfile:'高低差',ecHint:'地図のコースか区間ボタンを押すと詳細を表示します。',ecSources:'データの出典と精度',ecMapFail:'地図ライブラリ（Leaflet）を読み込めませんでした。高低差と区間情報は引き続き利用できます。',
 ecTileFail:'地図タイルを読み込めません。コースは白地図上に表示され、高低差グラフは利用できます。',ecTop:'国道1号最高地点 約874m（推定 {e}m）',ecApprox:'ルートは近似：道路に沿った線形で、公式距離との差が3%を超えます',ecOverview:'全体',ecOfficial:'公式サイト',ecBack:'トップへ',ecFull:'全区間',ecStartE:'始点標高',ecEndE:'終点標高',ecClose:'閉じる',ecStreetView:'ストリートビュー',ecStreetViewOpen:'Google マップで開く',
 };
-const DICTS={ja,zh,'zh-Hant':zhHant};
+// Traditional Chinese copy is downloaded only when a reader chooses it.
+const DICTS={ja,zh,'zh-Hant':null};
 const languageTags={ja:'ja',zh:'zh-CN','zh-Hant':'zh-Hant'};
+let zhHantPromise=null;
+export function loadLanguage(value){
+  if(value!=='zh-Hant'||DICTS['zh-Hant'])return Promise.resolve();
+  zhHantPromise??=import('./i18n-zh-hant.js').then(mod=>{DICTS['zh-Hant']=mod.default;}).catch(error=>{zhHantPromise=null;throw error;});
+  return zhHantPromise;
+}
 const storedLocale=localStorage.getItem('ekidenAtlasLang');
-let locale=Object.hasOwn(DICTS,storedLocale)?storedLocale:'ja';
+// A returning zh-Hant reader waits for the dictionary before the first render, so no Simplified text flashes.
+if(storedLocale==='zh-Hant')await loadLanguage(storedLocale).catch(()=>{});
+let locale=Object.hasOwn(DICTS,storedLocale)&&DICTS[storedLocale]?storedLocale:'ja';
 export function language(){return locale;}
 export function languageTag(){return languageTags[locale];}
 export function setLanguage(value){
-  if(!Object.hasOwn(DICTS,value))return;
+  if(!Object.hasOwn(DICTS,value)||!DICTS[value])return;
   locale=value;
   localStorage.setItem('ekidenAtlasLang',value);
   document.documentElement.lang=languageTag();
