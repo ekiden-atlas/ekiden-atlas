@@ -40,6 +40,7 @@ const shellRoutes=[
  {head:'guide'},
  {head:'submissions'},
  {head:'fans'},
+ {head:'forum'},
  {head:'privacy'},
  {head:'terms'},
  {head:'security'},
@@ -57,7 +58,7 @@ for(const route of shellRoutes){
  await writeFile(new URL('index.html',directory),html);
 }
 
-const indexed=shellRoutes.filter(route=>route.head!=='admin').map(route=>describeRoute(route.head));
+const indexed=shellRoutes.filter(route=>route.head!=='admin'&&route.head!=='fans').map(route=>describeRoute(route.head));
 const today=new Date().toISOString().slice(0,10);
 const sitemap=`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

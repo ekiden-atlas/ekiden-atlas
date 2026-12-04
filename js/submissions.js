@@ -33,7 +33,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
  const history=params.has('history');
  const review=history||params.has('review');
  const from=params.get('from')||'';
- const returnLink=/^#(?:home|athletes|results|schedule|guide|archive|fans)(?:\?|$)/.test(from)
+ const returnLink=/^#(?:home|athletes|results|schedule|guide|archive|fans|forum)(?:\/|\?|$)/.test(from)
    ?`<p><a class="btn" href="${E(from)}">${E(t('submissionReturn'))}</a></p>`:'';
  const successLink=messageKey==='submissionSent'?returnLink:'';
  const say=key=>{root.innerHTML=`<p role="status">${E(t(key))}</p>`;};

@@ -72,7 +72,7 @@ export async function renderAdminPage(root,ctx){adminRoot=root;context=ctx;
    <div class="admin-actions">
    ${returnToProfile?`<a class="btn" href="${E(returnToProfile)}">${E(t('profileResultBack'))}</a>`: ''}
    ${state.submissionsReady?`<a class="btn" href="#submissions?review">${E(t('submissionReview'))}${submissionBadgeMarkup}</a>`:''}
-   <a class="btn" href="#fans?review">${E(t('fanReview'))}</a>
+   <a class="btn" href="#forum?admin=threads">${E(t('forumAdmin'))}</a>
    <button class="btn" type="button" id="google-logout">${E(t('logout'))}</button></div>
    ${submission?`<details class="card" open><summary>${E(t('otherSubmission'))} · ${E(submission.title)}</summary>
    <p style="white-space:pre-wrap">${E(submission.body)}</p>

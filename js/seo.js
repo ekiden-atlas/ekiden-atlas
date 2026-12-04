@@ -18,7 +18,8 @@ const PAGES = {
   schedule:['navSchedule','scheduleDescription','/schedule/'],
   guide:['navGuide','guideIntro','/guide/'],
   submissions:['submissionTitle','submissionIntro','/submissions/'],
-  fans:['fanTitle','fanIntro','/fans/'],
+  fans:['forumTitle','forumIntro','/fans/'],
+  forum:['forumTitle','forumIntro','/forum/'],
   privacy:['privacyTitle','privacyIntro','/privacy/'],
   terms:['termsTitle','termsIntro','/terms/'],
   security:['securityTitle','securityIntro','/security/'],
@@ -55,12 +56,14 @@ export function describeRoute(head, params=new URLSearchParams(), extras={}){
     title = `${t(titleKey)} | EKIDEN ATLAS`;
     description = t(descriptionKey);
     pathname = path;
-  }else if(PAGES[head]){
-    const [titleKey, descriptionKey, path] = PAGES[head];
-    title = extras.meetTitle && head==='schedule' ? `${extras.meetTitle} | EKIDEN ATLAS` : `${t(titleKey)} | EKIDEN ATLAS`;
+  }else if(PAGES[head] || /^forum\/[0-9a-f-]{36}$/i.test(head||'')){
+    const thread=/^forum\//.test(head||'');
+    const [titleKey, descriptionKey, path] = PAGES[head] || PAGES.forum;
+    const threadTitle=extras.threadTitle?.trim();
+    title = thread && threadTitle ? `${threadTitle} | EKIDEN ATLAS` : extras.meetTitle && head==='schedule' ? `${extras.meetTitle} | EKIDEN ATLAS` : `${t(titleKey)} | EKIDEN ATLAS`;
     description = t(descriptionKey);
     pathname = head==='schedule' ? withQuery(path, params, ['meet']) : path;
-    if(head==='admin') robots = 'noindex,nofollow';
+    if(head==='admin' || (params.has('admin') && (head==='forum'||head==='fans'||thread)) || (head==='fans'&&params.has('review'))) robots = 'noindex,nofollow';
   }else{
     const course=/^ekiden\/(hak|izu|zen)$/.exec(head||'');
     if(course){

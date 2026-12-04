@@ -2,7 +2,7 @@
 // crawlable copies generated at build time. A hash on the site root is left
 // untouched so existing #athletes links keep working.
 const KNOWN = new Set([
-  'athletes','results','schedule','guide','admin','submissions','fans',
+  'athletes','results','schedule','guide','admin','submissions','fans','forum',
   'privacy','terms','security','archive','archive/school','archive/alltime',
   'archive/charts','archive/ekiden','ekiden','history',
   'ekiden/hak','ekiden/izu','ekiden/zen'

@@ -22,7 +22,30 @@ assert.ok(RECENT_EKIDEN.every(r=>r.source.startsWith('https://')&&r.legs.every(l
 assert.equal(parseTime('13:17.19'),797.19);
 assert.equal(formatPace('13:20.00',5),'2:40/km');
 const keys=['navHome','navAthletes','navSchedule','navResults','athleteResults','groupResults','navArchive','archiveDesc','resultCount','sectionRecords','adminTypeComparison','navEkiden','navHistory','navGuide','navAdmin','independent','adminMigration','adminSyncNotice','worldRank','adminNoAccess','adminDelete','historyFailed','notRanked','metaDescription','metaAthletesDescription','metaAthleteDescription','metaAdminDescription','supabaseUnavailable','ecOpenCourse','ecTitle','ecLead','ecApprox','ecBack','ecFull','ecStartE','ecEndE','ecClose','ecStreetView','ecStreetViewOpen','homeCourseHeading','homeCourseIzu','homeCourseZen','homeCourseHak','homeCourseLink'];
-for(const lang of ['zh','ja','zh-Hant']){setLanguage(lang);for(const key of keys)assert.notEqual(t(key),key,`${key} absent: ${lang}`);}
+const forumKeys=['forumTitle','forumIntro','forumOpen','forumAll','forumCatHak','forumCatIzu','forumCatZen','forumCatAthletes','forumCatChat','forumSortLatest','forumSortPopular','forumCompose','forumRateLimit','forumNotReady','forumNew','forumNewReply','forumPinned','forumAdminLog','forumReport','forumLike','forumDeleteBlocked','forumEditExpired','forumAlreadyReported','forumReplyRequired','forumThreadMissing','forumLogSnapshot','forumAutoHideReason'];
+for(const lang of ['zh','ja','zh-Hant']){setLanguage(lang);for(const key of [...keys,...forumKeys])assert.notEqual(t(key),key,`${key} absent: ${lang}`);}
+setLanguage('zh');
+assert.equal(t('forumTitle'),'交流区');
+assert.match(t('forumRateLimit'),/频繁/);
+assert.match(t('forumNotReady'),/尚未开放/);
+setLanguage('ja');
+assert.equal(t('forumTitle'),'交流スペース');
+assert.match(t('forumRateLimit'),/しばらく/);
+assert.match(t('forumNotReady'),/まだ公開/);
+setLanguage('zh-Hant');
+assert.equal(t('forumTitle'),'交流區');
+assert.match(t('forumRateLimit'),/頻繁/);
+assert.match(t('forumNotReady'),/尚未開放/);
+const {forumErrorKey,isForumMissing}=await import('../js/forum.js');
+assert.equal(forumErrorKey({code:'54000',message:'Too many requests, please wait'}),'forumRateLimit');
+assert.equal(forumErrorKey({code:'23505',message:'Already reported'}),'forumAlreadyReported');
+assert.equal(forumErrorKey({code:'22023',message:'Edit window has expired'}),'forumEditExpired');
+assert.equal(forumErrorKey({code:'22023',message:'Thread has replies from other people'}),'forumDeleteBlocked');
+assert.equal(forumErrorKey({code:'22023',message:'Reply has replies from other people'}),'forumDeleteBlocked');
+assert.equal(forumErrorKey({code:'42501',message:'not authorized'}),'forumNotAllowed');
+assert.equal(forumErrorKey({code:'PGRST205',message:"Could not find the table 'public.wsd_atlas_forum_threads' in the schema cache"}),'forumNotReady');
+assert.equal(isForumMissing({code:'PGRST202',message:'Could not find the function public.wsd_atlas_submit_forum_thread'}),true);
+assert.equal(forumErrorKey({message:'Failed to fetch'}),'forumUnavailable');
 const courseSample={zh:'箱根驿传',ja:'箱根駅伝','zh-Hant':'箱根驛傳'};
 setLanguage('ja');
 assert.equal(courseText(courseSample),'箱根駅伝');
@@ -69,6 +92,15 @@ assert.match(GMAPS_EMBED_KEY,/^AIza[0-9A-Za-z_-]{20,}$/);
 assert.equal(streetViewEmbedUrl(panoSample),`https://www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(GMAPS_EMBED_KEY)}&location=35.217270,139.038400&heading=204&pitch=0&fov=90`);
 const appSource=readFileSync(join(dir,'js/app.js'),'utf8');
 assert.match(appSource,/function renderHomeCourseEntry/);
+assert.match(appSource,/cancelForumRender/);
+assert.match(appSource,/current==='forum'/);
+assert.doesNotMatch(appSource,/fan-board\.js/);
+assert.doesNotMatch(readFileSync(join(dir,'js/i18n.js'),'utf8'),/粉丝留言板|ファン掲示板/);
+assert.doesNotMatch(readFileSync(join(dir,'js/i18n-zh-hant.js'),'utf8'),/粉絲留言板/);
+const forumSource=readFileSync(join(dir,'js/forum.js'),'utf8');
+for(const name of ['wsd_atlas_submit_forum_thread','wsd_atlas_submit_forum_reply','wsd_atlas_toggle_forum_like','wsd_atlas_forum_liked_ids','wsd_atlas_submit_forum_report','wsd_atlas_edit_forum_thread','wsd_atlas_edit_forum_reply','wsd_atlas_delete_forum_thread','wsd_atlas_delete_forum_reply','wsd_atlas_moderate_forum_thread','wsd_atlas_moderate_forum_reply','wsd_atlas_admin_delete_forum_thread','wsd_atlas_admin_delete_forum_reply','wsd_atlas_admin_list_forum_moderation_log','wsd_atlas_admin_list_forum_reports','guest_token']){
+ assert.match(forumSource,new RegExp(name));
+}
 assert.match(appSource,/beginner\?`<div class="wrap">\$\{renderEkidenIntro\(\)\}<\/div>`:''/);
 setLanguage('zh-Hant');
 assert.equal(t('navResults'),'賽事成績');
@@ -116,6 +148,8 @@ for(const link of desktopNav){
  assert.equal(mobile.nav, link.nav);
 }
 assert.ok(mobileNav.some(link=>link.href==='#schedule'&&link.nav==='schedule'));
+assert.ok(desktopNav.some(link=>link.href==='#forum'&&link.nav==='forum'));
+assert.ok(mobileNav.some(link=>link.href==='#forum'&&link.nav==='forum'));
 assert.equal(mobileNav.find(link=>link.href==='#submissions')?.nav, 'submissions');
 const dataSource=readFileSync(join(dir,'js/data.js'),'utf8');
 assert.match(dataSource, /import\(\s*['"]\.\/data-catalog\.js['"]\s*\)/);
@@ -139,11 +173,12 @@ assert.match(athletesPage, /選手一覧 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/schedule/index.html'),'utf8'), /大会予定 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/admin/index.html'),'utf8'), /noindex,nofollow/);
 const sitemap=readFileSync(join(dir,'dist/sitemap.xml'),'utf8');
+assert.match(readFileSync(join(dir,'dist/forum/index.html'),'utf8'), /交流スペース \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/ekiden/hak/index.html'),'utf8'), /箱根駅伝：コースと高低差 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/ekiden/hak/index.html'),'utf8'), /rel="canonical" href="https:\/\/ekiden-atlas\.github\.io\/ekiden\/hak\/"/);
 assert.match(readFileSync(join(dir,'dist/ekiden/izu/index.html'),'utf8'), /出雲駅伝：コースと高低差 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/ekiden/zen/index.html'),'utf8'), /全日本大学駅伝：コースと高低差 \| EKIDEN ATLAS/);
-for(const path of ['https://ekiden-atlas.github.io/','https://ekiden-atlas.github.io/athletes/','https://ekiden-atlas.github.io/schedule/','https://ekiden-atlas.github.io/archive/school/','https://ekiden-atlas.github.io/privacy/','https://ekiden-atlas.github.io/ekiden/hak/','https://ekiden-atlas.github.io/ekiden/izu/','https://ekiden-atlas.github.io/ekiden/zen/']){
+for(const path of ['https://ekiden-atlas.github.io/','https://ekiden-atlas.github.io/athletes/','https://ekiden-atlas.github.io/schedule/','https://ekiden-atlas.github.io/archive/school/','https://ekiden-atlas.github.io/privacy/','https://ekiden-atlas.github.io/forum/','https://ekiden-atlas.github.io/ekiden/hak/','https://ekiden-atlas.github.io/ekiden/izu/','https://ekiden-atlas.github.io/ekiden/zen/']){
  assert.ok(sitemap.includes(`<loc>${path}</loc>`), path);
 }
 assert.doesNotMatch(sitemap, /\/admin\//);
