@@ -570,5 +570,7 @@ export default {
   "ecFull": "全程",
   "ecStartE": "起點海拔",
   "ecEndE": "終點海拔",
-  "ecClose": "關閉"
+  "ecClose": "關閉",
+  "ecStreetView": "街景",
+  "ecStreetViewOpen": "在 Google 地圖中開啟"
 };
