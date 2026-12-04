@@ -84,7 +84,7 @@ assert.deepEqual(athletes().filter(row=>row.clubSource).map(row=>row.clubSource)
 assert.equal(athlete('佐々木 哲').high_school,'佐久長聖高等学校');
 const rows=personalResults();
 assert.equal(rows.length,1749+HONDA_SCHOOL_RESULTS.length+SASAKI_SCHOOL_RESULTS.length+EARLIER_ATHLETE_RESULTS.length+ADDITIONAL_RESULTS_2026.length+AOHARU_SCHOOL_RESULTS.length);
-assert.equal(new Set(EARLIER_ATHLETE_RESULTS.map(row=>nameSearch(row.name))).size,35);
+assert.equal(new Set(EARLIER_ATHLETE_RESULTS.map(row=>nameSearch(row.name))).size,36);
 assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
 for(const [year,count] of [[2023,599],[2024,388],[2025,299],[2026,245+ADDITIONAL_RESULTS_2026.length]]){
  assert.equal(rows.filter(row=>row.year===year).length,count+HONDA_SCHOOL_RESULTS.filter(row=>row.year===year).length+SASAKI_SCHOOL_RESULTS.filter(row=>row.year===year).length+EARLIER_ATHLETE_RESULTS.filter(row=>row.year===year).length+AOHARU_SCHOOL_RESULTS.filter(row=>row.year===year).length);
