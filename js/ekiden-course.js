@@ -138,6 +138,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
      ${streetViewSection(l)}
      ${r?`<div class="rec"><strong>${E(tr('ecRecord'))}</strong>　${E(r[3])}　${E(r[2])}（${E(r[1])}，${E(r[0])}）<br><small>${E(tr('ecRecordSince',{since:r[4]}))}</small></div>`:''}
      ${l.waseda.length?`<h3>${E(tr('ecWaseda'))}</h3><table><thead><tr><th>${E(tr('ecYear'))}</th><th>${E(tr('ecRunner'))}</th><th>${E(tr('ecTime'))}</th><th>${E(tr('ecRank'))}</th></tr></thead><tbody>${l.waseda.map(w=>`<tr><td>${w.year}</td><td>${E(w.name)}</td><td class="mono">${E(w.time)}</td><td>${w.rank==null?'—':E(tr('ecRankN',{n:w.rank}))}</td></tr>`).join('')}</tbody></table>`:''}`;
+    if(GMAPS_EMBED_KEY&&l.streetview?.length)showStreetView(0);
   }
   async function initMap(){
     let L;try{L=await loadLeaflet()}catch{if(current===st){msg(tr('ecMapFail'));$('.ec-map').classList.add('ec-map--off')}return}
@@ -215,7 +216,8 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
       return `<button type="button" class="ec-sv-chip" data-sv="${i}" aria-pressed="false">${label}</button>`;
     }).join('');
     const view=GMAPS_EMBED_KEY?`<div class="ec-sv-view" hidden><div class="ec-sv-frame"></div><a class="ec-sv-open" target="_blank" rel="noopener">${E(tr('ecStreetViewOpen'))}</a></div>`:'';
-    return `<section class="ec-sv"><h3>${E(tr('ecStreetView'))}</h3><div class="ec-sv-chips" role="group" aria-label="${E(tr('ecStreetView'))}">${chips}</div>${view}</section>`;
+    const icon=`<svg class="ec-sv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9.2 5.5 10.6 8H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1.4l1.4-2.5h.4zm2.8 4.2a3.8 3.8 0 1 0 3.8 3.8 3.8 3.8 0 0 0-3.8-3.8zm0 1.8a2 2 0 1 1-2 2 2 2 0 0 1 2-2z"/></svg>`;
+    return `<section class="ec-sv"><h3 class="ec-sv-title">${icon}${E(tr('ecStreetView'))}</h3><div class="ec-sv-chips" role="group" aria-label="${E(tr('ecStreetView'))}">${chips}</div>${view}</section>`;
   }
   function showStreetView(index){
     const l=byLeg(st.sel),p=l?.streetview?.[index];
