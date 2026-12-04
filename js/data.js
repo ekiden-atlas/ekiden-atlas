@@ -1,6 +1,7 @@
 import {meetLabel,recordLabel} from './record-names.js';
 import {OFFICIAL_CLUB_ROSTER} from '../data/official-club-roster.js';
 import {createSupabase} from './supabase-sdk.js';
+import {versionedUrl} from './asset-version.js';
 import {ROSTER} from '../data/roster.js';
 import {RECENT_EKIDEN} from '../data/recent-ekiden.js';
 import {VERIFIED_5000M,VERIFIED_SCHOOL_SOURCE,VERIFIED_STUDENT_SOURCE} from '../data/verified.js';
@@ -69,7 +70,7 @@ async function safeSelect(db,table,columns,order){
 }
 async function officialArchive(){try{
   // Local build artifact: public browser traffic never requests the original personal GitHub repository.
-  const url=new URL('../data/official-records.json',import.meta.url);
+  const url=versionedUrl(new URL('../data/official-records.json',import.meta.url),'data/official-records.json',import.meta.url);
   const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(6000)});
   if(!r.ok)throw new Error('Archive HTTP '+r.status);
   const data=await r.json();

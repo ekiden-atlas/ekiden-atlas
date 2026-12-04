@@ -1,5 +1,6 @@
 import {GMAPS_EMBED_KEY} from './config.js';
 import {language} from './i18n.js';
+import {versionedUrl} from './asset-version.js';
 // Ekiden course page module (vanilla ESM). Renders {hak|izu|zen} from data/ekiden-course-<id>.json.
 // Usage: const m=await import('./ekiden-course.js'); await m.renderEkidenCourse(el,{id:'hak',t,lang,base:'.'}); ... m.destroyEkidenCourse();
 const COLORS=['#c0392b','#e67e22','#c9a227','#2e8b57','#1f7a8c','#5b4bb7','#9b3f9b','#d6336c','#7a5230','#34495e'];
@@ -40,11 +41,9 @@ export function streetViewEmbedUrl(point,key=GMAPS_EMBED_KEY){
   return `https://www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(key)}&location=${lat},${lng}&heading=${heading}&pitch=0&fov=90`;
 }
 function courseDataUrl(id, base='.'){
-  const version=new URL(import.meta.url).search;
   const root=new URL('../', import.meta.url);
   const url=new URL(`${base}/data/ekiden-course-${id}.json`, root);
-  if(version)url.search=version;
-  return url.href;
+  return versionedUrl(url,`data/ekiden-course-${id}.json`,import.meta.url).href;
 }
 let leafletPromise=null;
 export function loadLeaflet(){

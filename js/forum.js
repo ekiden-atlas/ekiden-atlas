@@ -470,11 +470,7 @@ function mountSession(db,slot,t,E){
   }).catch(()=>{});
 }
 
-export function forumBoardLink(t,E){
-  return `<section class="section forum-board-link" aria-labelledby="forum-board-link-title">
-    <h2 id="forum-board-link-title">${E(t('forumTitle'))}</h2><p>${E(t('forumIntro'))}</p>
-    <a class="btn" href="#forum">${E(t('forumOpen'))} →</a></section>`;
-}
+export {forumBoardLink} from './forum-link.js';
 
 export async function renderForum(root,{t,E},{threadId='',admin=false,onTitle}={}){
   const mine=++ticket;

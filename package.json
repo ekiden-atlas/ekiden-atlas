@@ -1,1 +1,1 @@
-{"name":"waseda-ekiden-atlas","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node tests/check.mjs"}}
+{"name":"waseda-ekiden-atlas","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node tests/check.mjs"},"devDependencies":{"esbuild":"0.28.2"}}

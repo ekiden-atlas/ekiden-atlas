@@ -1,4 +1,5 @@
 import {SUPABASE_PUBLISHABLE_KEY,SUPABASE_UMD_SRI,SUPABASE_URL} from './config.js';
+import {versionedUrl} from './asset-version.js';
 
 // Same bytes as js/vendor/supabase.js, so one integrity hash covers every CDN copy.
 const CDN_SOURCES = [
@@ -7,10 +8,7 @@ const CDN_SOURCES = [
 ];
 
 function localSdkUrl(){
-  const url = new URL('./vendor/supabase.js', import.meta.url);
-  const version = new URL(import.meta.url).search;
-  if(version) url.search = version;
-  return url.href;
+  return versionedUrl(new URL('./vendor/supabase.js', import.meta.url), 'js/vendor/supabase.js', import.meta.url).href;
 }
 
 function injectScript(src, integrity){
