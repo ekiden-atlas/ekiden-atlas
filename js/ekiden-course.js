@@ -106,9 +106,33 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
     let L;try{L=await loadLeaflet()}catch{if(current===st){msg(tr('ecMapFail'));$('.ec-map').classList.add('ec-map--off')}return}
     if(current!==st)return;
     const map=L.map($('.ec-map'),{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:!RM,markerZoomAnimation:false});st.map=map;map.fitBounds(L.latLngBounds(LEGS.flatMap(l=>l.path)),{animate:false});
-    let ok=0,err=0;const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-    tl.on('tileload',()=>{ok++;msg('')});tl.on('tileerror',()=>{err++;if(!ok&&err>=3)msg(tr('ecTileFail'))});
-    st.timer=setTimeout(()=>{if(!ok)msg(tr('ecTileFail'))},6000);
+    const basemaps=[
+      ['https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}],
+      ['https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,minNativeZoom:5,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>'}],
+    ];
+    function loadBasemap(index){
+      const [url,options]=basemaps[index];
+      const tiles=L.tileLayer(url,options);
+      let loaded=0;
+      function unavailable(){
+        clearTimeout(st.timer);
+        if(current!==st||loaded||!map.hasLayer(tiles))return;
+        if(index+1<basemaps.length){
+          tiles.off();
+          tiles.remove();
+          loadBasemap(index+1);
+        }else msg(tr('ecTileFail'));
+      }
+      tiles.on('loading',()=>{
+        loaded=0;
+        clearTimeout(st.timer);
+        st.timer=setTimeout(unavailable,6000);
+      });
+      tiles.on('tileload',()=>{loaded++;msg('')});
+      tiles.on('load',unavailable);
+      tiles.addTo(map);
+    }
+    loadBasemap(0);
     st.stations=L.layerGroup().addTo(map);
     for(const l of LEGS){const pl=L.polyline(l.path,{color:col(l.leg),weight:5,opacity:.9,lineCap:'round'}).addTo(map);const hit=L.polyline(l.path,{weight:22,opacity:0}).addTo(map);
       for(const x of [pl,hit])x.on('click',()=>select(st.sel===l.leg?null:l.leg));pl.bindTooltip(`${tr('ecLeg',{leg:l.leg})} ${l.from}→${l.to} ${l.km.toFixed(1)}km`,{sticky:true});st.layers[l.leg]={pl,hit}}
