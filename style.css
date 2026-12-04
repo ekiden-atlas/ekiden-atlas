@@ -311,7 +311,11 @@ html[lang="zh-Hant"] .footer-identity {
   text-wrap: pretty;
 }
 .site-footer .disclaimer { margin-bottom: 1.15rem; }
-.site-footer .footer-cite { margin-top: .95rem; }
+.site-footer .footer-cite {
+  margin-top: .95rem;
+  font-weight: 700;
+  font-synthesis: weight;
+}
 .site-footer .disclaimer [data-i18n="footerAboutMid"],
 .footer-keep { white-space: nowrap; }
 .site-footer .disclaimer a,
