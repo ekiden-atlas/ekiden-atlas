@@ -8,7 +8,11 @@ globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
 globalThis.document={documentElement:{lang:'zh-CN'}};
 const {ROSTER,FEATURED}=await import('../data/roster.js');
 const {RECENT_EKIDEN}=await import('../data/recent-ekiden.js');
-const {t,language,setLanguage}=await import('../js/i18n.js');
+const {t,language,setLanguage,loadLanguage}=await import('../js/i18n.js');
+// zh-Hant copy is a lazy chunk; until it loads, setLanguage('zh-Hant') is a no-op.
+setLanguage('zh-Hant');
+assert.equal(language(),'ja');
+await loadLanguage('zh-Hant');
 const {footerMailAddresses}=await import('../js/footer-contact.js');
 assert.deepEqual(footerMailAddresses(),['yileshi25@gmail.com','Eileen00705@163.com']);
 const {courseText,streetViewPanoUrl,streetViewEmbedUrl}=await import('../js/ekiden-course.js');
@@ -128,7 +132,7 @@ setLanguage('zh-Hant');
 assert.equal(t('navResults'),'賽事成績');
 assert.equal(document.documentElement.lang,'zh-Hant');
 setLanguage('ja');
-const paths=[];function walk(p){for(const name of readdirSync(p,{withFileTypes:true})){const q=join(p,name.name);if(name.isDirectory())walk(q);else if(!q.endsWith('package-lock.json'))paths.push(q);}}walk(dir);
+const paths=[];function walk(p){for(const name of readdirSync(p,{withFileTypes:true})){const q=join(p,name.name);if(name.isDirectory()){if(name.name!=='node_modules')walk(q);}else if(!q.endsWith('package-lock.json'))paths.push(q);}}walk(dir);
 const sources=paths.filter(x=>/\.(?:js|html|css|svg|json)$/.test(x)).map(x=>[x,readFileSync(x,'utf8')]);
 for(const [f,s] of sources){assert.ok(!/sb_secret_[A-Za-z0-9]{8}|service.role\s*[:=]|SUPABASE_SERVICE_ROLE_KEY|waseda-ac\.jp\/diary\/detail\/\d+/.test(s),`Sensitive or excluded material in ${f}`);}
 assert.ok(!readFileSync(join(dir,'index.html'),'utf8').includes('<img '));
@@ -189,11 +193,27 @@ assert.equal(built.status,0,built.stderr||built.stdout);
 const distIndex=readFileSync(join(dir,'dist/index.html'),'utf8');
 const version=/js\/app\.js\?v=([0-9a-f]{12})/.exec(distIndex);
 assert.ok(version, distIndex.slice(0,500));
-assert.match(readFileSync(join(dir,'dist/js/app.js'),'utf8'), new RegExp(`\\./data\\.js\\?v=${version[1]}`));
-assert.match(readFileSync(join(dir,'dist/js/data.js'),'utf8'), new RegExp(`\\./data-catalog\\.js\\?v=${version[1]}`));
-assert.match(readFileSync(join(dir,'dist/js/data-catalog.js'),'utf8'), new RegExp(`roster-race-audit\\.js\\?v=${version[1]}`));
-assert.match(readFileSync(join(dir,'dist/js/app.js'),'utf8'), new RegExp(`\\./ekiden-course\\.js\\?v=${version[1]}`));
-assert.match(readFileSync(join(dir,'dist/js/ekiden-course.js'),'utf8'), /import\.meta\.url\)\.search/);
+// Every cache key is the file's own content hash, not one global build id.
+const fileKey=file=>createHash('sha256').update(readFileSync(join(dir,'dist',file))).digest('hex').slice(0,12);
+assert.equal(version[1],fileKey('js/app.js'));
+assert.match(distIndex,new RegExp(`src="js/ekiden-race-dialog\\.js\\?v=${fileKey('js/ekiden-race-dialog.js')}"`));
+assert.match(distIndex,new RegExp(`href="style\\.css\\?v=${fileKey('style.css')}"`));
+assert.match(readFileSync(join(dir,'dist/style.css'),'utf8'),new RegExp(`allura-liene\\.woff2\\?v=${fileKey('assets/fonts/allura-liene.woff2')}`));
+// JS is bundled and minified; lazy features are separate chunks.
+const distJs=readdirSync(join(dir,'dist/js')).filter(name=>name.endsWith('.js'));
+const chunk=prefix=>{const name=distJs.find(file=>new RegExp(`^${prefix}-[A-Z0-9]+\\.js$`).test(file));assert.ok(name,`missing ${prefix} chunk`);return name;};
+const distApp=readFileSync(join(dir,'dist/js/app.js'),'utf8');
+for(const lazy of ['data-catalog','ekiden-course','forum','i18n-zh-hant'])assert.match(distApp+distJs.filter(name=>name.startsWith('chunk-')).map(name=>readFileSync(join(dir,'dist/js',name),'utf8')).join(''),new RegExp(`import\\(["']\\./${chunk(lazy)}["']\\)`),lazy);
+assert.ok(!distJs.includes('route.js')&&!distJs.includes('forum.js')&&!distJs.includes('i18n-zh-hant.js'),'source modules should be bundled');
+assert.doesNotMatch(appSource,/from '\.\/forum\.js'/);
+assert.doesNotMatch(readFileSync(join(dir,'js/i18n.js'),'utf8'),/from '\.\/i18n-zh-hant\.js'/);
+// data/ modules stay separate files keyed by their own hash, including data-to-data imports.
+assert.match(distApp,new RegExp(`\\.\\./data/roster\\.js\\?v=${fileKey('data/roster.js')}`));
+assert.match(readFileSync(join(dir,'dist/js',chunk('data-catalog')),'utf8'),new RegExp(`roster-race-audit\\.js\\?v=${fileKey('data/roster-race-audit.js')}`));
+assert.match(readFileSync(join(dir,'dist/data/roster.js'),'utf8'),new RegExp(`roster-verified-profiles\\.js\\?v=${fileKey('data/roster-verified-profiles.js')}`));
+// Runtime-fetched files (course JSON, archive JSON, vendored SDK) carry their own keys too.
+const distAll=distJs.map(name=>readFileSync(join(dir,'dist/js',name),'utf8')).join('\n');
+for(const file of ['data/ekiden-course-hak.json','data/ekiden-course-izu.json','data/ekiden-course-zen.json','data/official-records.json','js/vendor/supabase.js'])assert.ok(distAll.includes(`"${file}":"${fileKey(file)}"`),file);
 const athletesPage=readFileSync(join(dir,'dist/athletes/index.html'),'utf8');
 assert.match(athletesPage, /<base href="\/">/);
 assert.match(athletesPage, /rel="canonical" href="https:\/\/ekiden-atlas\.github\.io\/athletes\/"/);
@@ -210,7 +230,7 @@ assert.match(hakPage, /href="style\.css\?v=/);
 assert.match(hakPage, /src="js\/app\.js\?v=/);
 assert.match(readFileSync(join(dir,'dist/ekiden/izu/index.html'),'utf8'), /出雲駅伝：コースと高低差 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/ekiden/zen/index.html'),'utf8'), /全日本大学駅伝：コースと高低差 \| EKIDEN ATLAS/);
-assert.match(readFileSync(join(dir,'dist/js/app.js'),'utf8'), /base:'\.'/);
+assert.match(readFileSync(join(dir,'dist/js/app.js'),'utf8'), /base:['"]\.['"]/);
 for(const shell of ['results','archive','archive/school','archive/alltime','archive/charts','archive/ekiden','guide','submissions','fans','privacy','terms','security','ekiden','history']){
  const html=readFileSync(join(dir,'dist',shell,'index.html'),'utf8');
  assert.match(html, /<base href="\/">/, shell);

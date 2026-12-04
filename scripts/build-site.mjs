@@ -1,14 +1,18 @@
 import {createHash} from 'node:crypto';
-import {cp,mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
-import {join} from 'node:path';
+import {cp,mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises';
+import {join,relative} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {build} from 'esbuild';
 
 const root=new URL('../',import.meta.url),out=new URL('../dist/',import.meta.url);
+await rm(out,{recursive:true,force:true});
 await mkdir(out,{recursive:true});
-for(const file of ['index.html','style.css','favicon.svg','.nojekyll','js','data','assets']){
+// Source JS is bundled below; only the vendored SDK is copied as-is.
+for(const file of ['index.html','style.css','favicon.svg','.nojekyll','js/vendor','data','assets']){
  await cp(new URL(file,root),new URL(file,out),{recursive:true});
 }
 for(const file of ['js/ekiden-course.js','data/ekiden-course-hak.json','data/ekiden-course-izu.json','data/ekiden-course-zen.json']){
- await readFile(new URL(file,out));
+ await readFile(new URL(file,root));
 }
 const analyticsToken=process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim();
 if(analyticsToken){
@@ -19,8 +23,14 @@ if(analyticsToken){
  await writeFile(index,html.replace('</body>',`${beacon}\n</body>`));
 }
 
+// Each file gets its own content-hash cache key (?v=), so a deploy only
+// invalidates the files that actually changed.
+const versions=await versionStaticFiles();
+await bundleScripts(versions);
+await versionStylesheet(versions);
+for(const file of ['js/app.js','js/ekiden-race-dialog.js','favicon.svg'])versions[file]=hashOf(await readFile(new URL(file,out)));
 const buildId=await contentHash(out);
-await rewriteTree(out,buildId);
+await bustHtmlFile(new URL('index.html',out),versions);
 
 globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
 globalThis.document={documentElement:{lang:'ja'}};
@@ -77,7 +87,7 @@ Sitemap: https://ekiden-atlas.github.io/sitemap.xml
 if(t('metaDescription')!==describeRoute('home').description)throw new Error('Home description drifted from i18n.');
 const REQUIRED_ARTIFACT_FILES=[
  'index.html','404.html','style.css','favicon.svg','.nojekyll','robots.txt','sitemap.xml',
- 'js/app.js','js/route.js','js/ekiden-course.js',
+ 'js/app.js','js/ekiden-race-dialog.js','js/vendor/supabase.js',
  'data/ekiden-course-hak.json','data/ekiden-course-izu.json','data/ekiden-course-zen.json',
  'assets/fonts/allura-liene.woff2',
  'athletes/index.html','schedule/index.html','results/index.html',
@@ -106,31 +116,77 @@ async function filesUnder(directory, acc=[]){
  }
  return acc;
 }
-async function rewriteTree(directory,id){
- for(const file of await filesUnder(directory.pathname)){
-  if(file.endsWith('.js')){
-   const code=await readFile(file,'utf8');
-   await writeFile(file,code.replace(
-    /(?<prefix>\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(?<q>['"])(?<spec>\.\.?\/[^'"]+?)\k<q>/g,
-    (full,prefix,quote,spec)=>spec.includes('?v=')?full:`${prefix}${quote}${spec}?v=${id}${quote}`
-   ));
-  }else if(file.endsWith('.css')){
-   const css=await readFile(file,'utf8');
-   await writeFile(file,css.replace(/url\((['"]?)([^'")]+)\1\)/g,(full,quote,url)=>{
-    if(url.startsWith('data:')||url.includes('?v='))return full;
-    return `url(${quote}${url}?v=${id}${quote})`;
-   }));
-  }else if(file.endsWith('.html')){
-   const html=await readFile(file,'utf8');
-   await writeFile(file,bustHtml(html,id));
-  }
+function hashOf(buffer){return createHash('sha256').update(buffer).digest('hex').slice(0,12);}
+// data/*.js modules may import each other; hash each one after its own imports carry their keys.
+async function versionStaticFiles(){
+ const versions={};
+ const dataDir=new URL('data/',out);
+ const pending=new Map();
+ async function versionData(name){
+  if(!pending.has(name))pending.set(name,(async()=>{
+   const file=new URL(name,dataDir);
+   if(name.endsWith('.js')){
+    const code=await readFile(file,'utf8');
+    const specs=[...code.matchAll(/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(['"])\.\/([^'"?]+\.js)\1/g)].map(match=>match[2]);
+    const keys=Object.fromEntries(await Promise.all(specs.map(async spec=>[spec,await versionData(spec)])));
+    const next=code.replace(/(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(['"])\.\/([^'"?]+\.js)\2/g,(full,prefix,quote,spec)=>`${prefix}${quote}./${spec}?v=${keys[spec]}${quote}`);
+    if(next!==code)await writeFile(file,next);
+    return hashOf(next);
+   }
+   return hashOf(await readFile(file));
+  })());
+  return pending.get(name);
  }
+ for(const entry of await readdir(dataDir))versions[`data/${entry}`]=await versionData(entry);
+ for(const file of await filesUnder(fileURLToPath(new URL('js/vendor/',out))))versions[relative(fileURLToPath(out),file).replaceAll('\\','/')]=hashOf(await readFile(file));
+ for(const file of await filesUnder(fileURLToPath(new URL('assets/',out))))versions[relative(fileURLToPath(out),file).replaceAll('\\','/')]=hashOf(await readFile(file));
+ return versions;
 }
-function bustHtml(html,id){
- return html.replace(/(src|href)="((?:js|data|assets)\/[^"]+|style\.css|favicon\.svg)"/g,(full,attr,url)=>{
-  if(url.includes('?v='))return full;
-  return `${attr}="${url}?v=${id}"`;
+// Bundle and minify the app. Dynamic imports stay separate chunks (catalog, course map,
+// forum, zh-Hant copy). data/*.js stay their own files with their own cache keys.
+async function bundleScripts(versions){
+ const dataModules={
+  name:'versioned-data-modules',
+  setup(api){
+   api.onResolve({filter:/^\.\.\/data\/[^?]+\.js$/},args=>{
+    const name=args.path.slice('../'.length);
+    if(!versions[name])throw new Error(`No cache key for ${name}`);
+    return {path:`../${name}?v=${versions[name]}`,external:true};
+   });
+  }
+ };
+ await build({
+  entryPoints:[fileURLToPath(new URL('js/app.js',root)),fileURLToPath(new URL('js/ekiden-race-dialog.js',root))],
+  outdir:fileURLToPath(new URL('js/',out)),
+  entryNames:'[name]',
+  // Chunks sit next to the entries, so import.meta.url-relative paths (../data/, ./vendor/) still resolve.
+  chunkNames:'[name]-[hash]',
+  bundle:true,splitting:true,format:'esm',minify:true,target:'es2022',
+  legalComments:'none',logLevel:'warning',
+  // Only files fetched by URL at runtime need the map; module imports carry their key in the specifier.
+  define:{__ASSET_VERSIONS__:JSON.stringify(Object.fromEntries(Object.entries(versions).filter(([file])=>/^data\/.+\.json$|^js\/vendor\/.+\.js$/.test(file))))},
+  plugins:[dataModules]
  });
+}
+async function versionStylesheet(versions){
+ const file=new URL('style.css',out);
+ const css=await readFile(file,'utf8');
+ const next=css.replace(/url\((['"]?)([^'")]+)\1\)/g,(full,quote,url)=>{
+  if(url.startsWith('data:')||url.includes('?v='))return full;
+  const key=versions[url];
+  if(!key)throw new Error(`style.css references ${url} without a cache key`);
+  return `url(${quote}${url}?v=${key}${quote})`;
+ });
+ await writeFile(file,next);
+ versions['style.css']=hashOf(next);
+}
+async function bustHtmlFile(file,versions){
+ const html=await readFile(file,'utf8');
+ await writeFile(file,html.replace(/(src|href)="((?:js|data|assets)\/[^"]+|style\.css|favicon\.svg)"/g,(full,attr,url)=>{
+  if(url.includes('?v='))return full;
+  if(!versions[url])throw new Error(`index.html references ${url} without a cache key`);
+  return `${attr}="${url}?v=${versions[url]}"`;
+ }));
 }
 async function writeShell(head,nested){
  const described=describeRoute(head);
@@ -149,6 +205,9 @@ async function writeArtifactListing(buildId){
  const files=(await filesUnder(out.pathname)).map(file=>file.slice(out.pathname.length).replaceAll('\\','/')).sort();
  const missing=REQUIRED_ARTIFACT_FILES.filter(file=>!files.includes(file));
  if(missing.length) throw new Error(`Pages artifact is missing ${missing.join(', ')}`);
+ for(const chunk of [/^js\/ekiden-course-[A-Z0-9]+\.js$/,/^js\/forum-[A-Z0-9]+\.js$/,/^js\/i18n-zh-hant-[A-Z0-9]+\.js$/,/^js\/data-catalog-[A-Z0-9]+\.js$/]){
+  if(!files.some(file=>chunk.test(file)))throw new Error(`Pages artifact is missing a lazy chunk matching ${chunk}`);
+ }
  const listing=`EKIDEN ATLAS Pages artifact
 Build id: ${buildId}
 Generated by scripts/build-site.mjs. Not published as a web page.
@@ -156,7 +215,8 @@ Generated by scripts/build-site.mjs. Not published as a web page.
 Static routes are real index.html files, so GitHub Pages returns 200.
 /forum/<uuid> has no file; 404.html is the SPA fallback and returns 404 with the app.
 Nested HTML includes <base href="/">, so style.css, favicon.svg and js/ resolve at the site root.
-Course JSON still uses the module base '.' against import.meta.url, not the document URL.
+JS is bundled and minified by esbuild; lazy chunks sit beside js/app.js. Course JSON still uses the module base '.' against import.meta.url, not the document URL.
+Every js/, data/, assets/ and style.css URL carries its own content hash (?v=).
 
 Required files (${REQUIRED_ARTIFACT_FILES.length}):
 ${REQUIRED_ARTIFACT_FILES.map(file=>`OK  ${file}`).join('\n')}
