@@ -229,6 +229,40 @@ assert.deepEqual(schoolRows.filter(row=>row.id.startsWith('school-yamaguchi-2022
 const {EKIDEN_COURSES}=await import('../data/ekiden-courses.js');
 const courseTotals={hak:217.1,izu:45.1,zen:106.8};
 const courseCounts={hak:10,izu:6,zen:8};
+function metersToPath(lat,lng,path){
+ const lat0=lat*Math.PI/180,x=lng*Math.PI/180*Math.cos(lat0)*6371000,y=lat*Math.PI/180*6371000;
+ const pts=path.map(([la,ln])=>[la*Math.PI/180*6371000,ln*Math.PI/180*Math.cos(lat0)*6371000]);
+ let best=Infinity;
+ for(let i=1;i<pts.length;i++){
+  const ax=pts[i-1][1],ay=pts[i-1][0],bx=pts[i][1],by=pts[i][0],dx=bx-ax,dy=by-ay;
+  const len2=dx*dx+dy*dy||1;
+  let t=((x-ax)*dx+(y-ay)*dy)/len2;
+  t=Math.max(0,Math.min(1,t));
+  const d=Math.hypot(ax+dx*t-x,ay+dy*t-y);
+  if(d<best)best=d;
+ }
+ return best;
+}
+function alongPath(lat,lng,path){
+ const here=[lat,lng];
+ let best=Infinity,at=0,cursor=0;
+ const hav=(a,b)=>{
+  const R=6371000,toR=Math.PI/180,dLat=(b[0]-a[0])*toR,dLng=(b[1]-a[1])*toR,la1=a[0]*toR,la2=b[0]*toR;
+  const h=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+ };
+ for(let i=1;i<path.length;i++){
+  const steps=Math.max(1,Math.ceil(hav(path[i-1],path[i])/12));
+  for(let s=0;s<=steps;s++){
+   const f=s/steps;
+   const pt=[path[i-1][0]+(path[i][0]-path[i-1][0])*f,path[i-1][1]+(path[i][1]-path[i-1][1])*f];
+   const dist=hav(pt,here);
+   if(dist<best){best=dist;at=cursor+hav(path[i-1],pt);}
+  }
+  cursor+=hav(path[i-1],path[i]);
+ }
+ return at;
+}
 for(const id of ['hak','izu','zen']){
  const course=JSON.parse(readFileSync(new URL(`../data/ekiden-course-${id}.json`,import.meta.url),'utf8'));
  assert.equal(course.id,id);
@@ -263,6 +297,26 @@ for(const id of ['hak','izu','zen']){
   assert.doesNotMatch(leg.desc.ja,simplifiedOnly,`${id} leg ${leg.leg} ja simplified`);
   assert.doesNotMatch(leg.desc['zh-Hant'],simplifiedOnly,`${id} leg ${leg.leg} zh-Hant simplified`);
   assert.match(leg.desc.ja,/[ぁ-ん]/,`${id} leg ${leg.leg} ja`);
+  assert.ok(Array.isArray(leg.streetview)&&leg.streetview.length>=3&&leg.streetview.length<=5,`${id} leg ${leg.leg} streetview count`);
+  const along=leg.streetview.map(point=>{
+   assert.equal(typeof point.lat,'number',`${id} leg ${leg.leg} lat`);
+   assert.equal(typeof point.lng,'number',`${id} leg ${leg.leg} lng`);
+   assert.ok(Number.isFinite(point.lat)&&point.lat>=30&&point.lat<=46,`${id} leg ${leg.leg} lat range`);
+   assert.ok(Number.isFinite(point.lng)&&point.lng>=129&&point.lng<=146,`${id} leg ${leg.leg} lng range`);
+   assert.equal(typeof point.heading,'number',`${id} leg ${leg.leg} heading`);
+   assert.ok(Number.isFinite(point.heading)&&point.heading>=0&&point.heading<360,`${id} leg ${leg.leg} heading range`);
+   assert.ok(metersToPath(point.lat,point.lng,leg.path)<30,`${id} leg ${leg.leg} ${point.label?.ja} off route`);
+   assert.equal(typeof point.label,'object',`${id} leg ${leg.leg} label`);
+   for(const lang of textLangs){
+    const text=point.label?.[lang];
+    assert.equal(typeof text,'string',`${id} leg ${leg.leg} streetview ${lang}`);
+    assert.ok(text.trim(),`${id} leg ${leg.leg} streetview ${lang} empty`);
+   }
+   assert.doesNotMatch(point.label.ja,simplifiedOnly,`${id} leg ${leg.leg} streetview ja`);
+   assert.doesNotMatch(point.label['zh-Hant'],simplifiedOnly,`${id} leg ${leg.leg} streetview zh-Hant`);
+   return alongPath(point.lat,point.lng,leg.path);
+  });
+  for(let i=1;i<along.length;i++)assert.ok(along[i]-along[i-1]>=300,`${id} leg ${leg.leg} streetview spacing`);
  }
 }
-console.log('PASS: ekiden course files, official distances, leg counts and localized leg text.');
+console.log('PASS: ekiden course files, official distances, leg counts, localized leg text and Street View points.');

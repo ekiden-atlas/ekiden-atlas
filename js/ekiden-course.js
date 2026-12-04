@@ -1,3 +1,4 @@
+import {GMAPS_EMBED_KEY} from './config.js';
 import {language} from './i18n.js';
 // Ekiden course page module (vanilla ESM). Renders {hak|izu|zen} from data/ekiden-course-<id>.json.
 // Usage: const m=await import('./ekiden-course.js'); await m.renderEkidenCourse(el,{id:'hak',t,lang,base:'.'}); ... m.destroyEkidenCourse();
@@ -28,6 +29,15 @@ export function courseText(value, lang){
   if(typeof value==='string'||value==null)return value??'';
   const key=lang||language();
   return value[key]||value.zh||'';
+}
+export function streetViewPanoUrl(point){
+  const lat=Number(point.lat).toFixed(6),lng=Number(point.lng).toFixed(6),heading=Math.round(Number(point.heading))%360;
+  return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}&heading=${heading}`;
+}
+export function streetViewEmbedUrl(point,key=GMAPS_EMBED_KEY){
+  if(!key)return '';
+  const lat=Number(point.lat).toFixed(6),lng=Number(point.lng).toFixed(6),heading=Math.round(Number(point.heading))%360;
+  return `https://www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(key)}&location=${lat},${lng}&heading=${heading}&pitch=0&fov=90`;
 }
 function courseDataUrl(id, base='.'){
   const version=new URL(import.meta.url).search;
@@ -70,7 +80,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
   const textLang=lang||language();
   const tx=value=>courseText(value,textLang);
   const abort=new AbortController();const sig={signal:abort.signal};
-  const st={root,abort,map:null,timer:0,day:1,sel:null,layers:{},pin:null,stations:null};current=st;
+  const st={root,abort,map:null,timer:0,day:1,sel:null,layers:{},pin:null,stations:null,sv:null};current=st;
   const tr=(k,v={})=>{let s=(t&&t(k,v))||k;if(s===k){const pack=FALLBACK[textLang]||FALLBACK.zh;s=pack[k]||FALLBACK.zh[k]||k}return s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??'')};
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let data;
@@ -125,6 +135,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
      <div class="ec-stats"><div><small>${E(tr('ecDist'))}</small><strong>${l.km.toFixed(1)} km</strong></div><div><small>${E(tr('ecGain'))}</small><strong>${l.gain} m</strong></div><div><small>${E(tr('ecLoss'))}</small><strong>${l.loss} m</strong></div></div>
      ${l.approximate?`<p class="ec-approx">${E(tr('ecApprox'))}</p>`:''}
      <p class="ec-desc">${E(tx(l.desc))}</p>
+     ${streetViewSection(l)}
      ${r?`<div class="rec"><strong>${E(tr('ecRecord'))}</strong>　${E(r[3])}　${E(r[2])}（${E(r[1])}，${E(r[0])}）<br><small>${E(tr('ecRecordSince',{since:r[4]}))}</small></div>`:''}
      ${l.waseda.length?`<h3>${E(tr('ecWaseda'))}</h3><table><thead><tr><th>${E(tr('ecYear'))}</th><th>${E(tr('ecRunner'))}</th><th>${E(tr('ecTime'))}</th><th>${E(tr('ecRank'))}</th></tr></thead><tbody>${l.waseda.map(w=>`<tr><td>${w.year}</td><td>${E(w.name)}</td><td class="mono">${E(w.time)}</td><td>${w.rank==null?'—':E(tr('ecRankN',{n:w.rank}))}</td></tr>`).join('')}</tbody></table>`:''}`;
   }
@@ -160,6 +171,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
     }
     loadBasemap(0);
     st.stations=L.layerGroup().addTo(map);
+    st.sv=L.layerGroup().addTo(map);
     for(const l of LEGS){const pl=L.polyline(l.path,{color:col(l.leg),weight:5,opacity:.9,lineCap:'round'}).addTo(map);const hit=L.polyline(l.path,{weight:22,opacity:0}).addTo(map);
       for(const x of [pl,hit])x.on('click',()=>select(st.sel===l.leg?null:l.leg));pl.bindTooltip(`${tr('ecLeg',{leg:l.leg})} ${l.from}→${l.to} ${l.km.toFixed(1)}km`,{sticky:true});st.layers[l.leg]={pl,hit}}
     st.pin=L.marker(LEGS[0].path[0],{icon:L.divIcon({className:'',html:'<div class="ec-pin"></div>',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,keyboard:false,opacity:0}).addTo(map);
@@ -175,6 +187,58 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
       pl.setStyle({opacity:isSel?1:inDay?(st.sel?.4:.92):.12,weight:isSel?8:inDay?5:3,dashArray:inDay?null:'4 8'});if(isSel)pl.bringToFront();const h=hit.getElement();if(h)h.style.pointerEvents=inDay?'stroke':'none'}
     st.stations.clearLayers();const ls=dayLegs();const pts=[[ls[0].path[0],ls[0].from],...ls.map(l=>[l.path.at(-1),l.to])];
     pts.forEach(([p,name],i)=>L.circleMarker(p,{radius:6,color:'#59162c',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(st.stations).bindTooltip(name,{permanent:true,direction:i%2?'top':'bottom',className:'ec-station',offset:[0,i%2?-6:6]}));
+    drawStreetMarkers();
+  }
+  function drawStreetMarkers(){
+    const L=window.L;
+    if(!st.sv||!L||current!==st)return;
+    st.sv.clearLayers();
+    if(!st.sel)return;
+    const l=byLeg(st.sel);
+    (l.streetview||[]).forEach((p,i)=>{
+      const marker=L.circleMarker([p.lat,p.lng],{radius:5,color:'#59162c',weight:2,fillColor:'#d4ad78',fillOpacity:1});
+      marker.bindTooltip(tx(p.label),{direction:'top',className:'ec-sv-tip'});
+      marker.on('click',ev=>{
+        L.DomEvent.stopPropagation(ev);
+        if(GMAPS_EMBED_KEY)showStreetView(i);
+        else window.open(streetViewPanoUrl(p),'_blank','noopener');
+      });
+      marker.addTo(st.sv);
+    });
+  }
+  function streetViewSection(l){
+    const points=l.streetview;
+    if(!Array.isArray(points)||!points.length)return '';
+    const chips=points.map((p,i)=>{
+      const label=E(tx(p.label));
+      if(!GMAPS_EMBED_KEY)return `<a class="ec-sv-chip" href="${E(streetViewPanoUrl(p))}" target="_blank" rel="noopener">${label}</a>`;
+      return `<button type="button" class="ec-sv-chip" data-sv="${i}" aria-pressed="false">${label}</button>`;
+    }).join('');
+    const view=GMAPS_EMBED_KEY?`<div class="ec-sv-view" hidden><div class="ec-sv-frame"></div><a class="ec-sv-open" target="_blank" rel="noopener">${E(tr('ecStreetViewOpen'))}</a></div>`:'';
+    return `<section class="ec-sv"><h3>${E(tr('ecStreetView'))}</h3><div class="ec-sv-chips" role="group" aria-label="${E(tr('ecStreetView'))}">${chips}</div>${view}</section>`;
+  }
+  function showStreetView(index){
+    const l=byLeg(st.sel),p=l?.streetview?.[index];
+    if(!p||current!==st)return;
+    const href=streetViewPanoUrl(p);
+    if(!GMAPS_EMBED_KEY){window.open(href,'_blank','noopener');return}
+    const view=$('.ec-sv-view');
+    if(!view)return;
+    let frame=view.querySelector('iframe');
+    if(!frame){
+      frame=document.createElement('iframe');
+      frame.loading='lazy';
+      frame.allowFullscreen=true;
+      frame.setAttribute('allowfullscreen','');
+      $('.ec-sv-frame').append(frame);
+    }
+    frame.title=tx(p.label);
+    frame.src=streetViewEmbedUrl(p);
+    const open=view.querySelector('.ec-sv-open');
+    open.href=href;
+    open.textContent=tr('ecStreetViewOpen');
+    view.hidden=false;
+    root.querySelectorAll('.ec-sv-chip').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.sv===index)));
   }
   function fit(){if(!st.map||current!==st)return;const pts=st.sel?byLeg(st.sel).path:dayLegs().flatMap(l=>l.path);try{st.map.invalidateSize({animate:false});st.map.fitBounds(window.L.latLngBounds(pts),{padding:[28,28],animate:!RM})}catch{}}
   let geo=null;const NS='';
@@ -292,7 +356,11 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
   svg.addEventListener('pointerdown',e=>{hover(e.clientX)},sig);
   svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')leave()},sig);
   svg.addEventListener('click',e=>{const p=at(e.clientX);select(st.sel===p.leg?null:p.leg)},sig);
-  $('.ec-panel').addEventListener('click',e=>{if(e.target.closest('.ec-close'))select(null)},sig);
+  $('.ec-panel').addEventListener('click',e=>{
+    if(e.target.closest('.ec-close'))select(null);
+    const chip=e.target.closest('.ec-sv-chip');
+    if(chip&&chip.dataset.sv!=null)showStreetView(+chip.dataset.sv);
+  },sig);
   $('.ec-prof-full').addEventListener('click',()=>{if(st.sel)select(null)},sig);
   addEventListener('resize',()=>{st.map?.invalidateSize();fitLegLabels()},sig);
   chips();drawProfile();panel();
@@ -300,7 +368,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
   st.api={select,setDay,hover,leave};return st.api;
 }
 const FALLBACK={
-zh:{ecCrumbIntro:'三大Ekiden赛事介绍',ecTitle:'{race}：全程路线与海拔',ecLead:'共{legs}个区间、全长{km}km。点击地图上的路线或区间按钮，查看距离与早稻田近年成绩；在海拔图上滑动，地图上的圆点会同步移动。',ecDay1:'往路 第1—5区',ecDay2:'复路 第6—10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}区',ecTotal:'合计距离',ecLegs:'区间数',ecMaxE:'最高海拔(采样)',ecDist:'距离（官方）',ecGain:'采样累计上升',ecLoss:'采样累计下降',ecRecord:'区间纪录',ecRecordSince:'官方统计范围 {since}',ecWaseda:'早稻田近年成绩',ecYear:'年',ecRunner:'选手',ecTime:'时间',ecRank:'区间名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'点击地图上的线段或上方的区间按钮，查看该区间的详细信息。',ecSources:'数据来源与精度',ecMapFail:'地图库（Leaflet）未能加载。请检查网络后刷新；海拔图和区间资料仍可使用。',ecTileFail:'地图底图暂时无法加载。路线仍会显示在空白底图上，海拔图可正常使用。',ecTop:'国道1号最高点 约874m（采样 {e}m）',ecApprox:'路线为近似：线形按道路拟合，长度与官方距离相差超过3%',ecOverview:'全程概览',ecOfficial:'官方网站',ecBack:'返回首页',ecFull:'全程',ecStartE:'起点海拔',ecEndE:'终点海拔',ecClose:'关闭'},
-ja:{ecCrumbIntro:'三大駅伝ガイド',ecTitle:'{race}：コースと高低差',ecLead:'全{legs}区間・{km}km。地図のコースや区間ボタンを押すと距離と早稲田の近年の成績を表示。高低差グラフをなぞると地図上の点が連動します。',ecDay1:'往路 1〜5区',ecDay2:'復路 6〜10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'{leg}区',ecTotal:'合計距離',ecLegs:'区間数',ecMaxE:'最高標高(推定)',ecDist:'距離（公式）',ecGain:'累積上り(推定)',ecLoss:'累積下り(推定)',ecRecord:'区間記録',ecRecordSince:'公式集計 {since}',ecWaseda:'早稲田の近年の成績',ecYear:'年',ecRunner:'選手',ecTime:'記録',ecRank:'区間順位',ecRankN:'{n}位',ecProfile:'高低差',ecHint:'地図のコースか区間ボタンを押すと詳細を表示します。',ecSources:'データの出典と精度',ecMapFail:'地図ライブラリ（Leaflet）を読み込めませんでした。高低差と区間情報は引き続き利用できます。',ecTileFail:'地図タイルを読み込めません。コースは白地図上に表示され、高低差グラフは利用できます。',ecTop:'国道1号最高地点 約874m（推定 {e}m）',ecApprox:'ルートは近似：道路に沿った線形で、公式距離との差が3%を超えます',ecOverview:'全体',ecOfficial:'公式サイト',ecBack:'トップへ',ecFull:'全区間',ecStartE:'始点標高',ecEndE:'終点標高',ecClose:'閉じる'},
-'zh-Hant':{ecCrumbIntro:'三大Ekiden賽事介紹',ecTitle:'{race}：全程路線與海拔',ecLead:'共{legs}個區間、全長{km}km。點擊地圖上的路線或區間按鈕，查看距離與早稻田近年成績；在海拔圖上滑動，地圖上的圓點會同步移動。',ecDay1:'往路 第1—5區',ecDay2:'復路 第6—10區',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}區',ecTotal:'合計距離',ecLegs:'區間數',ecMaxE:'最高海拔(採樣)',ecDist:'距離（官方）',ecGain:'採樣累計上升',ecLoss:'採樣累計下降',ecRecord:'區間紀錄',ecRecordSince:'官方統計範圍 {since}',ecWaseda:'早稻田近年成績',ecYear:'年',ecRunner:'選手',ecTime:'時間',ecRank:'區間名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'點擊地圖上的線段或上方的區間按鈕，查看該區間的詳細資訊。',ecSources:'資料來源與精度',ecMapFail:'地圖庫（Leaflet）未能載入。請檢查網路後重新整理；海拔圖和區間資料仍可使用。',ecTileFail:'地圖底圖暫時無法載入。路線仍會顯示在空白底圖上，海拔圖可正常使用。',ecTop:'國道1號最高點 約874m（採樣 {e}m）',ecApprox:'路線為近似：線形按道路擬合，長度與官方距離相差超過3%',ecOverview:'全程概覽',ecOfficial:'官方網站',ecBack:'返回首頁',ecFull:'全程',ecStartE:'起點海拔',ecEndE:'終點海拔',ecClose:'關閉'}
+zh:{ecCrumbIntro:'三大Ekiden赛事介绍',ecTitle:'{race}：全程路线与海拔',ecLead:'共{legs}个区间、全长{km}km。点击地图上的路线或区间按钮，查看距离与早稻田近年成绩；在海拔图上滑动，地图上的圆点会同步移动。',ecDay1:'往路 第1—5区',ecDay2:'复路 第6—10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}区',ecTotal:'合计距离',ecLegs:'区间数',ecMaxE:'最高海拔(采样)',ecDist:'距离（官方）',ecGain:'采样累计上升',ecLoss:'采样累计下降',ecRecord:'区间纪录',ecRecordSince:'官方统计范围 {since}',ecWaseda:'早稻田近年成绩',ecYear:'年',ecRunner:'选手',ecTime:'时间',ecRank:'区间名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'点击地图上的线段或上方的区间按钮，查看该区间的详细信息。',ecSources:'数据来源与精度',ecMapFail:'地图库（Leaflet）未能加载。请检查网络后刷新；海拔图和区间资料仍可使用。',ecTileFail:'地图底图暂时无法加载。路线仍会显示在空白底图上，海拔图可正常使用。',ecTop:'国道1号最高点 约874m（采样 {e}m）',ecApprox:'路线为近似：线形按道路拟合，长度与官方距离相差超过3%',ecOverview:'全程概览',ecOfficial:'官方网站',ecBack:'返回首页',ecFull:'全程',ecStartE:'起点海拔',ecEndE:'终点海拔',ecClose:'关闭',ecStreetView:'街景',ecStreetViewOpen:'在 Google 地图中打开'},
+ja:{ecCrumbIntro:'三大駅伝ガイド',ecTitle:'{race}：コースと高低差',ecLead:'全{legs}区間・{km}km。地図のコースや区間ボタンを押すと距離と早稲田の近年の成績を表示。高低差グラフをなぞると地図上の点が連動します。',ecDay1:'往路 1〜5区',ecDay2:'復路 6〜10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'{leg}区',ecTotal:'合計距離',ecLegs:'区間数',ecMaxE:'最高標高(推定)',ecDist:'距離（公式）',ecGain:'累積上り(推定)',ecLoss:'累積下り(推定)',ecRecord:'区間記録',ecRecordSince:'公式集計 {since}',ecWaseda:'早稲田の近年の成績',ecYear:'年',ecRunner:'選手',ecTime:'記録',ecRank:'区間順位',ecRankN:'{n}位',ecProfile:'高低差',ecHint:'地図のコースか区間ボタンを押すと詳細を表示します。',ecSources:'データの出典と精度',ecMapFail:'地図ライブラリ（Leaflet）を読み込めませんでした。高低差と区間情報は引き続き利用できます。',ecTileFail:'地図タイルを読み込めません。コースは白地図上に表示され、高低差グラフは利用できます。',ecTop:'国道1号最高地点 約874m（推定 {e}m）',ecApprox:'ルートは近似：道路に沿った線形で、公式距離との差が3%を超えます',ecOverview:'全体',ecOfficial:'公式サイト',ecBack:'トップへ',ecFull:'全区間',ecStartE:'始点標高',ecEndE:'終点標高',ecClose:'閉じる',ecStreetView:'ストリートビュー',ecStreetViewOpen:'Google マップで開く'},
+'zh-Hant':{ecCrumbIntro:'三大Ekiden賽事介紹',ecTitle:'{race}：全程路線與海拔',ecLead:'共{legs}個區間、全長{km}km。點擊地圖上的路線或區間按鈕，查看距離與早稻田近年成績；在海拔圖上滑動，地圖上的圓點會同步移動。',ecDay1:'往路 第1—5區',ecDay2:'復路 第6—10區',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}區',ecTotal:'合計距離',ecLegs:'區間數',ecMaxE:'最高海拔(採樣)',ecDist:'距離（官方）',ecGain:'採樣累計上升',ecLoss:'採樣累計下降',ecRecord:'區間紀錄',ecRecordSince:'官方統計範圍 {since}',ecWaseda:'早稻田近年成績',ecYear:'年',ecRunner:'選手',ecTime:'時間',ecRank:'區間名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'點擊地圖上的線段或上方的區間按鈕，查看該區間的詳細資訊。',ecSources:'資料來源與精度',ecMapFail:'地圖庫（Leaflet）未能載入。請檢查網路後重新整理；海拔圖和區間資料仍可使用。',ecTileFail:'地圖底圖暫時無法載入。路線仍會顯示在空白底圖上，海拔圖可正常使用。',ecTop:'國道1號最高點 約874m（採樣 {e}m）',ecApprox:'路線為近似：線形按道路擬合，長度與官方距離相差超過3%',ecOverview:'全程概覽',ecOfficial:'官方網站',ecBack:'返回首頁',ecFull:'全程',ecStartE:'起點海拔',ecEndE:'終點海拔',ecClose:'關閉',ecStreetView:'街景',ecStreetViewOpen:'在 Google 地圖中開啟'}
 };
