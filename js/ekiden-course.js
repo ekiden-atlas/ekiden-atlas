@@ -32,6 +32,7 @@ export function destroyEkidenCourse(){
   current=null;
   st.abort.abort();
   clearTimeout(st.timer);
+  st.mapResize?.disconnect();
   const map=st.map;
   st.map=null;
   st.pin=null;
@@ -113,6 +114,10 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
       for(const x of [pl,hit])x.on('click',()=>select(st.sel===l.leg?null:l.leg));pl.bindTooltip(`${tr('ecLeg',{leg:l.leg})} ${l.from}→${l.to} ${l.km.toFixed(1)}km`,{sticky:true});st.layers[l.leg]={pl,hit}}
     st.pin=L.marker(LEGS[0].path[0],{icon:L.divIcon({className:'',html:'<div class="ec-pin"></div>',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,keyboard:false,opacity:0}).addTo(map);
     drawMap();fit();
+    // The desktop map stretches to match the results panel, which can resize
+    // after a leg selection or font load without a window resize.
+    st.mapResize=new ResizeObserver(()=>map.invalidateSize({animate:false}));
+    st.mapResize.observe(map.getContainer());
   }
   function drawMap(){
     const L=window.L,map=st.map;if(!map||current!==st)return;
@@ -121,7 +126,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
     st.stations.clearLayers();const ls=dayLegs();const pts=[[ls[0].path[0],ls[0].from],...ls.map(l=>[l.path.at(-1),l.to])];
     pts.forEach(([p,name],i)=>L.circleMarker(p,{radius:6,color:'#59162c',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(st.stations).bindTooltip(name,{permanent:true,direction:i%2?'top':'bottom',className:'ec-station',offset:[0,i%2?-6:6]}));
   }
-  function fit(){if(!st.map||current!==st)return;const pts=st.sel?byLeg(st.sel).path:dayLegs().flatMap(l=>l.path);try{st.map.fitBounds(window.L.latLngBounds(pts),{padding:[28,28],animate:!RM})}catch{}}
+  function fit(){if(!st.map||current!==st)return;const pts=st.sel?byLeg(st.sel).path:dayLegs().flatMap(l=>l.path);try{st.map.invalidateSize({animate:false});st.map.fitBounds(window.L.latLngBounds(pts),{padding:[28,28],animate:!RM})}catch{}}
   let geo=null;const NS='';
   function drawProfile(){
     const ls=dayLegs(),W=1000,H=260,m={l:46,r:14,t:16,b:30};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -148,7 +153,6 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
   svg.addEventListener('pointerdown',e=>{hover(e.clientX)},sig);
   svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')leave()},sig);
   svg.addEventListener('click',e=>{const p=at(e.clientX);select(st.sel===p.leg?null:p.leg)},sig);
-  addEventListener('resize',()=>st.map?.invalidateSize(),sig);
   chips();drawProfile();panel();
   await initMap();
   st.api={select,setDay,hover,leave};return st.api;
