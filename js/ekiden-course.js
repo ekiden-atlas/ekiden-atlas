@@ -1,3 +1,4 @@
+import {courseLocales} from './ekiden-course-locales.js';
 // Ekiden course page module (vanilla ESM). Renders {hak|izu|zen} from data/ekiden-course-<id>.json.
 // Usage: const m=await import('./ekiden-course.js'); await m.renderEkidenCourse(el,{id:'hak',t,lang,base:'.'}); ... m.destroyEkidenCourse();
 const COLORS=['#c0392b','#e67e22','#c9a227','#2e8b57','#1f7a8c','#5b4bb7','#9b3f9b','#d6336c','#7a5230','#34495e'];
@@ -55,21 +56,25 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
     throw err;
   }
   if(current!==st)return;
+  const localized=courseLocales[lang]?.[data.id];
+  const name=localized?.name??data.name;
   const LEGS=data.legs,col=n=>COLORS[(n-1)%10],byLeg=n=>LEGS.find(l=>l.leg===n),hasDays=!!data.days;
   const dayLegs=()=>hasDays?LEGS.filter(l=>l.day===st.day):LEGS;
   root.innerHTML=`<div class="ec wrap">
-   <nav class="ec-crumb" aria-label="breadcrumb"><a href="#home">${E(tr('ecBack'))}</a> › <a href="#home">${E(tr('ecCrumbIntro'))}</a> › <span aria-current="page">${E(data.name)}</span></nav>
-   <header class="ec-head"><span class="season-month">${E(data.edition)}</span><h1 tabindex="-1">${E(tr('ecTitle',{race:data.name}))}</h1>
+   <nav class="ec-crumb" aria-label="${E(tr('ecBreadcrumb'))}"><a href="#home">${E(tr('ecBack'))}</a> › <a href="#home">${E(tr('ecCrumbIntro'))}</a> › <span aria-current="page">${E(name)}</span></nav>
+   <header class="ec-head"><span class="season-month">${E(data.edition)}</span><h1 tabindex="-1">${E(tr('ecTitle',{race:name}))}</h1>
    <p lang="ja" class="ec-ja">${E(data.nameJa)}</p><p>${E(tr('ecLead',{legs:LEGS.length,km:data.totalKm.toFixed(1)}))}</p></header>
    <div class="ec-controls">${hasDays?`<div class="ec-days" role="group"><button type="button" data-day="1" aria-pressed="true">${E(tr('ecDay1'))}<small>${E(tr('ecDay1Date'))}</small></button><button type="button" data-day="2" aria-pressed="false">${E(tr('ecDay2'))}<small>${E(tr('ecDay2Date'))}</small></button></div>`:''}
    <div class="ec-chips" role="group"></div></div>
-   <div class="ec-grid"><section class="ec-mapbox"><div class="ec-map" role="application" aria-label="${E(data.name)}"></div><div class="ec-msg" hidden></div></section><aside class="ec-panel" aria-live="polite"></aside></div>
+   <div class="ec-grid"><section class="ec-mapbox"><div class="ec-map" role="application" aria-label="${E(name)}"></div><div class="ec-msg" hidden></div></section><aside class="ec-panel" aria-live="polite"></aside></div>
    <section class="ec-profile"><div class="ec-profile-head"><h2 class="ec-prof-title"></h2><p class="ec-prof-sub"></p></div><div class="ec-svgwrap"><svg class="ec-svg" role="img" preserveAspectRatio="none"></svg><div class="ec-tip" hidden></div></div></section>
    <section class="ec-sources"><h2>${E(tr('ecSources'))}</h2><ul>
     <li><a href="${E(data.official)}" target="_blank" rel="noopener">${E(tr('ecOfficial'))}</a>（${E(data.nameJa)}）</li>
-    ${data.caveats.map(c=>`<li>${E(c)}</li>`).join('')}
+    <li>${E(tr('ecSourceRoute'))}</li>
+    <li>${E(tr('ecSourceElevation'))}</li>
+    ${LEGS.every(l=>!l.record)?`<li>${E(tr('ecSourceRecords'))}</li>`:''}
     <li>© OpenStreetMap contributors · OSRM · 国土地理院</li></ul></section>
-   <p class="ec-credit">© OpenStreetMap contributors, elevation from 国土地理院, distances from the official sites.</p></div>`;
+   <p class="ec-credit">${E(tr('ecCredit'))}</p></div>`;
   const $=s=>root.querySelector(s);
   const svg=$('.ec-svg');
   function msg(s){const m=$('.ec-msg');m.textContent=s;m.hidden=!s}
@@ -89,7 +94,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
      <div class="route"><strong>${E(l.from)}</strong><span class="arr">→</span><strong>${E(l.to)}</strong></div>
      <div class="ec-stats"><div><small>${E(tr('ecDist'))}</small><strong>${l.km.toFixed(1)} km</strong></div><div><small>${E(tr('ecGain'))}</small><strong>${l.gain} m</strong></div><div><small>${E(tr('ecLoss'))}</small><strong>${l.loss} m</strong></div></div>
      ${l.approximate?`<p class="ec-approx">${E(tr('ecApprox'))}</p>`:''}
-     <p>${E(l.desc)}</p>
+     <p>${E(localized?.legs[l.leg-1]??l.desc)}</p>
      ${r?`<div class="rec"><strong>${E(tr('ecRecord'))}</strong>　${E(r[3])}　${E(r[2])}（${E(r[1])}，${E(r[0])}）<br><small>${E(tr('ecRecordSince',{since:r[4]}))}</small></div>`:''}
      ${l.waseda.length?`<h3>${E(tr('ecWaseda'))}</h3><table><thead><tr><th>${E(tr('ecYear'))}</th><th>${E(tr('ecRunner'))}</th><th>${E(tr('ecTime'))}</th><th>${E(tr('ecRank'))}</th></tr></thead><tbody>${l.waseda.map(w=>`<tr><td>${w.year}</td><td>${E(w.name)}</td><td class="mono">${E(w.time)}</td><td>${w.rank==null?'—':E(tr('ecRankN',{n:w.rank}))}</td></tr>`).join('')}</tbody></table>`:''}`;
   }
