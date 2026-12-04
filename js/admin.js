@@ -245,13 +245,19 @@ async function setDeleted(value){
  const original=!saved&&draftKind==='result'?prefill:null;
  const button=root.querySelector(value?'#admin-delete':'#admin-restore');
  if(!state.managedReady||!adminDb||button.disabled||(!saved&&(!value||!original?.source)))return;
+ const changes={is_deleted:value};
+ if(!value&&!saved.source_url){
+   const source=root.querySelector('[name=source_url]');
+   if(!source.reportValidity())return;
+   changes.source_url=source.value.trim();
+ }
  if(value&&!confirm(t('adminConfirmDelete')))return;
  const db=adminDb;
  button.disabled=true;
  try{
    let write;
    if(saved){
-     write=db.from('wsd_public_content').update({is_deleted:value})
+     write=db.from('wsd_public_content').update(changes)
        .eq('kind',saved.kind).eq('record_key',saved.record_key).eq('updated_at',saved.updated_at);
    }else{
      write=db.from('wsd_public_content').insert({

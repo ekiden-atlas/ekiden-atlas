@@ -40,7 +40,7 @@ export function getDb(){
 export function serviceIssueKey(fallback){
   return state.supabaseSdk==='failed'?'supabaseUnavailable':fallback;
 }
-const stateData={profiles:[],rankings:[],legacyEdits:[],managed:[],managedReady:false,submissionsReady:false,dbOnline:false,official:null,officialOnline:false,supabaseSdk:'unknown'};
+const stateData={profiles:[],rankings:[],legacyEdits:[],managed:[],managedReady:false,submissionsReady:false,resultRemovalsReady:false,dbOnline:false,official:null,officialOnline:false,supabaseSdk:'unknown'};
 const derivedKeys=new Set(['profiles','rankings','legacyEdits','managed','official']);
 export const state=new Proxy(stateData,{
   get:(obj,prop)=>obj[prop],
@@ -88,8 +88,11 @@ export async function loadData(){
       safeSelect(db,'wsd_open_archive_edits','id,entity_type,record_key,payload,is_deleted,updated_at','id'),
       safeSelect(db,'wsd_public_content',managedContentFields,'id')
     ]);
-    Object.assign(state,{profiles:a.rows,rankings:b.rows,legacyEdits:c.rows,managed:d.rows,managedReady:d.ok,submissionsReady:d.ok&&(await db.rpc('wsd_atlas_submissions_ready')).data===true,dbOnline:a.ok||b.ok||c.ok});
-  }catch{Object.assign(state,{dbOnline:false,profiles:[],rankings:[],legacyEdits:[],managed:[],managedReady:false,submissionsReady:false});}
+    const [submissions,removals]=d.ok?await Promise.all([
+      db.rpc('wsd_atlas_submissions_ready'),db.rpc('wsd_atlas_result_removals_ready')
+    ]):[];
+    Object.assign(state,{profiles:a.rows,rankings:b.rows,legacyEdits:c.rows,managed:d.rows,managedReady:d.ok,submissionsReady:submissions?.data===true,resultRemovalsReady:removals?.data===true,dbOnline:a.ok||b.ok||c.ok});
+  }catch{Object.assign(state,{dbOnline:false,profiles:[],rankings:[],legacyEdits:[],managed:[],managedReady:false,submissionsReady:false,resultRemovalsReady:false});}
   state.official=await officialTask;
   return state;
 }

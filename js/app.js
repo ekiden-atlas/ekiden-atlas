@@ -880,6 +880,9 @@ function updateResults(reset=false){
  const start=resultsPage*resultsPageSize;
  const canManage=isProfile&&canManageProfileResults;
  const origin=state.submissionsReady||canManage?submissionOrigin():'';
+ const submissionLink=(id,remove=false)=>'#submissions?'+new URLSearchParams({
+   result:id,from:origin+'&resultRow='+encodeURIComponent(id),...(remove?{remove:'1'}:{})
+ });
  const adminLink=(id,action)=>'#admin?'+new URLSearchParams({
    result:id,action,from:origin+'&resultRow='+encodeURIComponent(id)
  });
@@ -894,7 +897,7 @@ function updateResults(reset=false){
  <td>${E(resultDivision(r))}</td>
  <td>${r._managed?E(t('resultManaged')):r.verification==='legacyEdit'?E(t('resultLegacyEdit')):r.verification==='contemporaryRecord'?E(t('resultContemporaryRecord')):r.verification==='userProvided'?E(t('resultUserProvided')):r.provisional?E(t('resultProvisional')):''}
  <span class="subline">${E(String(r._updatedAt||r.updated_at||state.official?.meta?.fetched||DATA_SNAPSHOT).slice(0,10))}</span>
- ${sourceLink(r.source)}${canManage?`<div class="admin-actions"><a href="${E(adminLink(r.id,'edit'))}">${E(t('profileResultEdit'))}</a><a href="${E(adminLink(r.id,'delete'))}">${E(t('profileResultDelete'))}</a></div>`:''}${state.submissionsReady&&!canManage?`<div><a href="#submissions?${E(new URLSearchParams({result:r.id,from:origin+'&resultRow='+encodeURIComponent(r.id)}).toString())}">${E(t('submissionCorrection'))}</a></div>`:''}</td></tr>`;}).join('')||`<tr><td colspan="${colspan}">${E(t(records.length||state.officialOnline?'empty':'historyFailed'))}</td></tr>`;
+ ${sourceLink(r.source)}${canManage?`<div class="admin-actions"><a href="${E(adminLink(r.id,'edit'))}">${E(t('profileResultEdit'))}</a><a href="${E(adminLink(r.id,'delete'))}">${E(t('profileResultDelete'))}</a></div>`:''}${state.submissionsReady&&!canManage?`<div><a href="${E(submissionLink(r.id))}">${E(t('submissionCorrection'))}</a></div>${state.resultRemovalsReady?`<div><a href="${E(submissionLink(r.id,true))}">${E(t('submissionRemoval'))}</a></div>`: ''}`:''}</td></tr>`;}).join('')||`<tr><td colspan="${colspan}">${E(t(records.length||state.officialOnline?'empty':'historyFailed'))}</td></tr>`;
  document.querySelector('#result-count').textContent=t('resultCount',{start:rows.length?start+1:0,end:Math.min(start+resultsPageSize,rows.length),total:rows.length});
  document.querySelector('#result-prev').disabled=!resultsPage;
  document.querySelector('#result-next').disabled=start+resultsPageSize>=rows.length;

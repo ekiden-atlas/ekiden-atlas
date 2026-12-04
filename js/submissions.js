@@ -30,6 +30,7 @@ function athletePicker(t,E){
 export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
  const params=routeParams();
  const resultId=params.get('result');
+ const removal=params.has('remove');
  const history=params.has('history');
  const review=history||params.has('review');
  const from=params.get('from')||'';
@@ -68,7 +69,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
      button.onclick=async()=>{
        button.disabled=true;
        try{
-         sessionStorage.setItem('atlas-submission-return',location.hash);
+         sessionStorage.setItem('atlas-submission-return',location.hash||'#submissions'+location.search);
          const options={redirectTo:location.origin+location.pathname+'?atlas-submissions=1'};
          if(user)options.queryParams={prompt:'select_account'};
          const {error}=await db.auth.signInWithOAuth({provider:'google',options});
@@ -84,6 +85,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
    const results=resultId?personalResults():null;
    const target=results?.find(row=>row.id===resultId);
    if(params.has('result')&&!target){say('submissionTargetMissing');return;}
+   if(removal&&(!target||!state.resultRemovalsReady)){say('submissionUnavailable');return;}
    const selfEdit=edits?.data===true;
    const detailsReady=details?.data===true;
    const upgraded=attachments?.data===true;
@@ -91,7 +93,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
    const initialRead=upgraded&&!target
      ?readOtherSubmissions(root,{db,user,review,history,selfEdit}).catch(error=>({error}))
      :undefined;
-   const selectedFields=fields+(selfEdit?',revision':'')+(detailsReady?',finish_rank,race_division':'');
+   const selectedFields=fields+(selfEdit?',revision':'')+(detailsReady?',finish_rank,race_division':'')+(state.resultRemovalsReady?',removal_reason':'');
    const query=()=>db.from(table).select(selectedFields).order('created_at',{ascending:false});
    let rows;
    if(review){
@@ -135,16 +137,18 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
      return values;
    }
    const renderRow=row=>{
+     const isRemoval=Boolean(row.removal_reason);
      const original=row.target_key&&resultsById.get(row.target_key);
      const current=original?`${original.name} · ${meetLabel(original.meet)} · ${recordLabel(original.event)} · ${original.time}`:'';
      const canEdit=selfEdit&&!review&&canSubmit&&row.status==='pending';
      return `<article class="card"><h3>${E(original?.name||row.athlete_name)} · ${E(meetLabel(original?.meet||row.meet))}</h3>
-     <p>${E(t(row.target_key?'submissionCorrection':'submissionNew'))} · ${E(t('submissionStatus.'+row.status))} ${reviewRoles?reviewRoleBadge(reviewRoles.get(row.id),t,E):''}</p>
+     <p>${E(t(isRemoval?'submissionRemoval':row.target_key?'submissionCorrection':'submissionNew'))} · ${E(t(isRemoval&&row.status==='published'?'submissionRemovalApproved':'submissionStatus.'+row.status))} ${reviewRoles?reviewRoleBadge(reviewRoles.get(row.id),t,E):''}</p>
+     ${isRemoval?`<p><strong>${E(t('submissionRemovalReason'))}</strong> · ${E(row.removal_reason)}</p>`:''}
      ${review&&!admin&&row.target_key?`<p>${E(t('submissionCorrectionAdminOnly'))}</p>`:''}
-     ${row.target_key?`<p>${E(t('submissionCurrent'))} · ${E(current||t('submissionTargetMissing'))}</p>`:''}
+     ${row.target_key?`<p>${E(t('submissionCurrent'))} · ${E(current||t('submissionTargetMissing'))} ${isRemoval&&sourceLink(original?.source)||''}</p>`:''}
      <p>${E([row.race_date,recordLabel(original?.event||row.event),row.mark,row.finish_rank?`${t('rank')} ${row.finish_rank}`:'',divisionLabel(row.race_division)].filter(Boolean).join(' · '))} ${sourceLink(row.source_url)}</p>
      ${(review&&!history)||canEdit?`<form data-review-form data-id="${E(row.id)}">
-     ${upgraded||canEdit?`<div class="submission-edit">
+     ${!isRemoval&&(upgraded||canEdit)?`<div class="submission-edit">
        ${!row.target_key?[
          input('submissionAthlete','athlete_name','text',120,row.athlete_name),
          input('meet','meet','text',240,row.meet),
@@ -155,9 +159,9 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
        ${detailFields(row.finish_rank,row.race_division)}
        ${input(optionalSource&&!review?'submissionOptionalSource':'source','source_url','url',600,row.source_url,false,review||!optionalSource)}
      </div>`:''}
-     ${canEdit?`<button class="btn btn-sm" type="submit" value="pending">${E(t('submissionSaveEdit'))}</button>
+     ${canEdit?`${isRemoval?'':`<button class="btn btn-sm" type="submit" value="pending">${E(t('submissionSaveEdit'))}</button>`}
      <button class="btn btn-sm" type="submit" value="withdrawn" formnovalidate>${E(t('submissionWithdraw'))}</button>`:`
-     <button class="btn btn-sm" type="submit" value="published" ${row.target_key&&(!original||!admin)?'disabled':''}>${E(t(upgraded?'submissionReviewSubmit':'submissionPublish'))}</button>
+     <button class="btn btn-sm" type="submit" value="published" ${row.target_key&&(!original||!admin)?'disabled':''}>${E(t(isRemoval?'submissionRemovalApprove':upgraded?'submissionReviewSubmit':'submissionPublish'))}</button>
      <button class="btn btn-sm" type="submit" value="rejected" formnovalidate>${E(t('submissionReject'))}</button>`}</form>`:''}</article>`;
    };
    let listing;
@@ -183,15 +187,15 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
      <a class="btn btn-primary" href="#admin?result=${encodeURIComponent(target?.id||'')}">${E(t(target?'adminDirectCorrection':'adminDirectResult'))}</a>
    </div>`:''}
    ${!review&&canSubmit&&!admin?`<form class="card submission-form">
-     <h3>${E(t(target?'submissionCorrection':'submissionNew'))}</h3>
+     <h3>${E(t(removal?'submissionRemoval':target?'submissionCorrection':'submissionNew'))}</h3>
      ${target?`<p>${E([target.date,meetLabel(target.meet),recordLabel(target.event),target.time].filter(Boolean).join(' · '))}</p>`:''}
      ${target?input('submissionAthlete','athlete_name','text',120,target.name,true):athletePicker(t,E)}
      ${input('meet','meet','text',240,meetLabel(target?.meet),Boolean(target))}
      ${input('event','event','text',80,recordLabel(target?.event),Boolean(target))}
      ${!target?input('date','race_date','date',10):''}
-     ${input('resultMark','mark','text',20,target?.time)}
-     ${detailFields()}
-     ${input(optionalSource?'submissionOptionalSource':'source','source_url','url',600,'',false,!optionalSource)}
+     ${removal?`<label class="field">${E(t('submissionRemovalReason'))}<textarea name="removal_reason" maxlength="1000" required></textarea></label>`:
+       input('resultMark','mark','text',20,target?.time)+detailFields()}
+     ${input(removal||optionalSource?'submissionOptionalSource':'source','source_url','url',600,'',false,!(removal||optionalSource))}
      <button class="btn" type="submit">${E(t('submissionSend'))}</button>
    </form>`:''}
    <p role="status" data-submission-status>${messageKey?E(t(messageKey)):''}</p>
@@ -211,6 +215,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
      let saved;
      try{
        const values=formValues(form);
+       if(removal)values.source_url=values.source_url||null;
        const {data,error}=await db.from(table).insert({...values,target_key:target?.id||null})
          .select(selectedFields).single();
        if(error)throw error;
@@ -243,6 +248,7 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
      if(!(review?['published','rejected']:['pending','withdrawn']).includes(decision))return;
      if(decision==='withdrawn'&&!confirm(t('submissionConfirmWithdraw')))return;
      const row=rows.find(item=>item.id===form.dataset.id);
+     if(row.removal_reason&&decision==='published'&&!confirm(t('submissionRemovalApprove')))return;
      const version=state.managed.find(item=>item.kind==='result'&&item.record_key===row.target_key)?.updated_at||null;
      const buttons=form.querySelectorAll('button:not(:disabled)');
      if(!buttons.length)return;
@@ -254,9 +260,11 @@ export async function renderSubmissions(root,{t,E,sourceLink,toast,messageKey}){
        const update=db.from(table).update({...changes,status:decision,...(review?{expected_version:version}:{})})
          .eq('id',row.id).eq('status','pending');
        if(selfEdit)update.eq('revision',row.revision);
-       const {data,error}=await update.select('id').maybeSingle();
+       const {data,error}=row.removal_reason&&decision==='published'
+         ?await db.rpc('wsd_atlas_approve_result_removal',{p_id:row.id,p_revision:row.revision,p_expected_version:version})
+         :await update.select('id').maybeSingle();
        if(error||!data)throw error||{code:'40001'};
-       const messageKey=decision==='published'?'adminResultPublished':'adminSaved';
+       const messageKey=decision==='published'?(row.removal_reason?'submissionRemovalApproved':'adminResultPublished'):'adminSaved';
        if(!review){
          if(form.isConnected)await renderSubmissions(root,{t,E,sourceLink,toast,messageKey});
          return;
