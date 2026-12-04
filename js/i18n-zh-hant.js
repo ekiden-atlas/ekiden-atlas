@@ -564,5 +564,9 @@ export default {
   "ecApprox": "路線為近似：線形按道路擬合，長度與官方距離相差超過3%",
   "ecOverview": "全程概覽",
   "ecOfficial": "官方網站",
-  "ecBack": "返回首頁"
+  "ecBack": "返回首頁",
+  "ecFull": "全程",
+  "ecStartE": "起點海拔",
+  "ecEndE": "終點海拔",
+  "ecClose": "關閉"
 };
