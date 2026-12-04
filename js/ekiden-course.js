@@ -2,6 +2,25 @@ import {language} from './i18n.js';
 // Ekiden course page module (vanilla ESM). Renders {hak|izu|zen} from data/ekiden-course-<id>.json.
 // Usage: const m=await import('./ekiden-course.js'); await m.renderEkidenCourse(el,{id:'hak',t,lang,base:'.'}); ... m.destroyEkidenCourse();
 const COLORS=['#c0392b','#e67e22','#c9a227','#2e8b57','#1f7a8c','#5b4bb7','#9b3f9b','#d6336c','#7a5230','#34495e'];
+const STATION_ZH={
+  '大手町':'大手町','鶴見':'鹤见','戸塚':'户塚','平塚':'平塚','小田原':'小田原','芦ノ湖':'芦之湖',
+  '出雲大社正面鳥居前':'出云大社正门鸟居前',
+  '出雲市役所・JAしまね前':'出云市政府、JA 岛根前',
+  'ゆめタウン斐川前':'Youme Town 斐川购物中心前',
+  'JAラピタひらた店前':'JA Lapita 平田店前',
+  '鳶巣コミュニティセンター前':'鸢巢社区中心前',
+  '島根ワイナリー前':'岛根葡萄酒庄前',
+  '出雲ドーム前':'出云巨蛋前',
+  '熱田神宮西門前':'热田神宫西门前',
+  'ファーストカーゴ前':'First Cargo 前',
+  'BLUEGRASS ゴルフアカデミー前':'BLUEGRASS 高尔夫学院前',
+  '霞ケ浦緑地前':'霞浦绿地前',
+  'ファミリーマート鈴鹿林崎町店前':'全家便利店铃鹿林崎町店前',
+  'ザ・ビッグエクストラ津河芸店前':'The Big Extra 津河艺店前',
+  'ベイスクエア津ラッツ':'津 LATS 购物中心',
+  'JAみえなか前':'JA Mienaka 前',
+  '伊勢神宮内宮宇治橋前':'伊势神宫内宫宇治桥前',
+};
 const LEAFLET_JS='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
 const LEAFLET_CSS='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -88,14 +107,21 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
   function refresh(){chips();drawMap();drawProfile();panel();fit()}
   $('.ec-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.leg===st.sel?null:+b.dataset.leg)},sig);
   root.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>setDay(+b.dataset.day),sig));
+  function routeLabel(from,to){
+    const original=`<div class="route"><strong>${E(from)}</strong><span class="arr">→</span><strong>${E(to)}</strong></div>`;
+    if(textLang!=='zh')return original;
+    const fromZh=STATION_ZH[from]??from,toZh=STATION_ZH[to]??to;
+    if(fromZh===from&&toZh===to)return original;
+    return `${original}<p class="ec-route-zh">${E(fromZh)} → ${E(toZh)}</p>`;
+  }
   function panel(){
     const p=$('.ec-panel');const ls=dayLegs();
     if(!st.sel){const tot=ls.reduce((a,l)=>a+l.km,0);
-      p.innerHTML=`<h2>${E(hasDays?(st.day===1?tr('ecDay1'):tr('ecDay2')):tr('ecOverview'))}</h2><div class="route"><strong>${E(ls[0].from)}</strong><span class="arr">→</span><strong>${E(ls.at(-1).to)}</strong></div>
+      p.innerHTML=`<h2>${E(hasDays?(st.day===1?tr('ecDay1'):tr('ecDay2')):tr('ecOverview'))}</h2>${routeLabel(ls[0].from,ls.at(-1).to)}
       <div class="ec-stats"><div><small>${E(tr('ecTotal'))}</small><strong>${tot.toFixed(1)} km</strong></div><div><small>${E(tr('ecLegs'))}</small><strong>${ls.length}</strong></div><div><small>${E(tr('ecMaxE'))}</small><strong>${Math.max(...ls.map(l=>l.maxE))} m</strong></div></div><p class="hint">${E(tr('ecHint'))}</p>`;return}
     const l=byLeg(st.sel),r=l.record;
     p.innerHTML=`<span class="tag-leg" style="--c:${col(l.leg)}">${E(tr('ecLeg',{leg:l.leg}))}</span><h2>${E(tr('ecLeg',{leg:l.leg}))}</h2>
-     <div class="route"><strong>${E(l.from)}</strong><span class="arr">→</span><strong>${E(l.to)}</strong></div>
+     ${routeLabel(l.from,l.to)}
      <div class="ec-stats"><div><small>${E(tr('ecDist'))}</small><strong>${l.km.toFixed(1)} km</strong></div><div><small>${E(tr('ecGain'))}</small><strong>${l.gain} m</strong></div><div><small>${E(tr('ecLoss'))}</small><strong>${l.loss} m</strong></div></div>
      ${l.approximate?`<p class="ec-approx">${E(tr('ecApprox'))}</p>`:''}
      <p class="ec-desc">${E(tx(l.desc))}</p>
