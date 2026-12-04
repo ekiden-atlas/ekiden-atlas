@@ -96,8 +96,8 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
    <section class="ec-sources"><h2>${E(tr('ecSources'))}</h2><ul>
     <li><a href="${E(data.official)}" target="_blank" rel="noopener">${E(tr('ecOfficial'))}</a>（${E(data.nameJa)}）</li>
     ${data.caveats.map(c=>`<li>${E(tx(c))}</li>`).join('')}
-    <li>© OpenStreetMap contributors · OSRM · 国土地理院</li></ul></section>
-   <p class="ec-credit">${E(tr('ecCredit'))}</p></div>`;
+    <li>© OpenStreetMap contributors · OSRM${data.id==='hak'?'':' · 国土地理院'}</li></ul></section>
+   ${data.id==='hak'?'':`<p class="ec-credit">${E(tr('ecCredit'))}</p>`}</div>`;
   const $=s=>root.querySelector(s);
   const svg=$('.ec-svg');
   function msg(s){const m=$('.ec-msg');m.textContent=s;m.hidden=!s}
