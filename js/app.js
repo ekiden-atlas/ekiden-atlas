@@ -349,7 +349,7 @@ const blocks={'短距離':'blockSprint','中距離':'blockMiddle','長距離':'b
 function halfPreview(row,showSource=true){
  return row?`<span class="subline">${E(t('halfPreview',{time:row.time}))} ${showSource?sourceLink(row.source):''}</span>`:'';
 }
-function athleteRows(rows){return rows.map(a=>`<tr><td><a href="#athletes?name=${encodeURIComponent(a.name)}">${E(officialAthleteName(a.name))}</a>${ekidenRoleBadge(a.name)} ${watchStar(a.name,t,E)}<span class="subline">${blocks[a.block]?`${E(t(blocks[a.block]))} · `:''}${E(rosterDivisionLabel(a))} · ${E(t({女:'female',男:'male'}[a.gender]||'notRecorded'))}</span></td><td class="mono">${E(a.pb1500||'—')}</td><td class="mono">${E(a.pb5000||'—')}</td><td class="mono">${E(a.pb10000||'—')}</td><td class="mono">${E(a.pbHalf||'—')}${halfPreview(a._halfPreview,false)}</td><td>${sourceLink(a.clubSource,t('officialAthleteProfile'))||'—'}</td></tr>`).join('');}
+function athleteRows(rows){return rows.map(a=>`<tr><td><a data-roster-profile href="#athletes?name=${encodeURIComponent(a.name)}">${E(officialAthleteName(a.name))}</a>${ekidenRoleBadge(a.name)} ${watchStar(a.name,t,E)}<span class="subline">${blocks[a.block]?`${E(t(blocks[a.block]))} · `:''}${E(rosterDivisionLabel(a))} · ${E(t({女:'female',男:'male'}[a.gender]||'notRecorded'))}</span></td><td class="mono">${E(a.pb1500||'—')}</td><td class="mono">${E(a.pb5000||'—')}</td><td class="mono">${E(a.pb10000||'—')}</td><td class="mono">${E(a.pbHalf||'—')}${halfPreview(a._halfPreview,false)}</td><td>${sourceLink(a.clubSource,t('officialAthleteProfile'))||'—'}</td></tr>`).join('');}
 const longDistanceRosterNames=new Set(OFFICIAL_LONG_DISTANCE_ROSTER.map(member=>nameSearch(member.name)));
 const isCurrentLongDistance=a=>rosterDivision(a)!=='alumni'&&longDistanceRosterNames.has(nameSearch(a.name));
 let filter={q:'',grade:'all',gender:'all',metric:'pb5000'};
@@ -617,10 +617,14 @@ function renderAthletes(){
  const matches=athletes().filter(row=>nameSearch(row.name)===nameSearch(name));
  const known=athlete(name)||(matches.length===1?matches[0]:null);
  const canonical=known?.name||name;
+ const rosterScroll=params.get('rosterScroll');
+ const backToRoster=rosterScroll!==null&&/^\d+$/.test(rosterScroll)
+   ? '#athletes?'+new URLSearchParams({returnScroll:rosterScroll})
+   : '#athletes';
  const records=athleteResultRows(canonical);
  const honors=athleteEkidenHonors(canonical);
  const raceEntries=athleteRaceEntries(canonical,records);
- return `<section class="wrap section"><a class="btn btn-sm" href="#athletes">← ${E(t('navAthletes'))}</a> ${known?watchStar(canonical,t,E):''} ${watchLink}
+ return `<section class="wrap section"><a class="btn btn-sm" href="${E(backToRoster)}">← ${E(t('navAthletes'))}</a> ${known?watchStar(canonical,t,E):''} ${watchLink}
  ${known||records.length||honors.length?profileDetail(canonical,records,raceEntries,params.has('growth')?'5000m':undefined):`<p role="status">${E(t(dataLoaded?'empty':'loading'))}</p>`}
  ${known||records.length||honors.length?renderAthleteMedia(canonical)+renderAthleteDiaries(officialAthleteName(canonical)):''}
  ${renderAthleteHonors(honors)}
@@ -1204,6 +1208,13 @@ document.addEventListener('click',event=>{
  button.closest('.home-ob-ticker').classList.toggle('is-paused',paused);
 });
 document.addEventListener('click',e=>{
+ const profileLink=e.target.closest('a[data-roster-profile]');
+ if(profileLink&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+   const destination=new URL(profileLink.href);
+   const params=new URLSearchParams(destination.hash.split('?')[1]);
+   params.set('rosterScroll',String(Math.max(0,Math.round(window.scrollY))));
+   profileLink.hash='athletes?'+params;
+ }
  const feedbackLink=e.target.closest('a[href="#feedback-form"]');
  if(feedbackLink&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
   e.preventDefault();
