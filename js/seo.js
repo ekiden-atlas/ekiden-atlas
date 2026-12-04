@@ -1,0 +1,108 @@
+import {t,language,languageTag} from './i18n.js';
+
+export const SITE_ORIGIN = 'https://ekiden-atlas.github.io';
+
+const LOCALES = {ja:'ja_JP',zh:'zh_CN','zh-Hant':'zh_TW'};
+const ARCHIVE = {
+  archive:['navArchive','archiveDesc','/archive/'],
+  'archive/ekiden':['navEkiden','archiveDesc','/archive/'],
+  ekiden:['navEkiden','archiveDesc','/archive/'],
+  'archive/school':['schoolRecords','archiveDesc','/archive/school/'],
+  'archive/alltime':['allTime','archiveDesc','/archive/alltime/'],
+  history:['allTime','archiveDesc','/archive/alltime/'],
+  'archive/charts':['archiveCharts','archiveChartsDesc','/archive/charts/']
+};
+const PAGES = {
+  athletes:['navAthletes','metaAthletesDescription','/athletes/'],
+  results:['navResults','resultsDesc','/results/'],
+  schedule:['navSchedule','scheduleDescription','/schedule/'],
+  guide:['navGuide','guideIntro','/guide/'],
+  submissions:['submissionTitle','submissionIntro','/submissions/'],
+  fans:['fanTitle','fanIntro','/fans/'],
+  privacy:['privacyTitle','privacyIntro','/privacy/'],
+  terms:['termsTitle','termsIntro','/terms/'],
+  security:['securityTitle','securityIntro','/security/'],
+  admin:['navAdmin','metaAdminDescription','/admin/']
+};
+
+function withQuery(pathname, params, keys){
+  const query = new URLSearchParams();
+  for(const key of keys){
+    const value = params.get(key);
+    if(value) query.set(key, value);
+  }
+  const text = query.toString();
+  return text ? `${pathname}?${text}` : pathname;
+}
+
+export function describeRoute(head, params=new URLSearchParams(), extras={}){
+  const name = params.get('name')?.trim() || '';
+  let title = `EKIDEN ATLAS | ${t('site')}`;
+  let description = t('metaDescription');
+  let pathname = '/';
+  let robots = 'index,follow';
+  if(head==='athletes' && name){
+    title = `${name} | EKIDEN ATLAS`;
+    description = t('metaAthleteDescription',{name});
+    pathname = withQuery('/athletes/', params, ['name']);
+  }else if(ARCHIVE[head]){
+    const [titleKey, descriptionKey, path] = ARCHIVE[head];
+    title = `${t(titleKey)} | EKIDEN ATLAS`;
+    description = t(descriptionKey);
+    pathname = path;
+  }else if(PAGES[head]){
+    const [titleKey, descriptionKey, path] = PAGES[head];
+    title = extras.meetTitle && head==='schedule' ? `${extras.meetTitle} | EKIDEN ATLAS` : `${t(titleKey)} | EKIDEN ATLAS`;
+    description = t(descriptionKey);
+    pathname = head==='schedule' ? withQuery(path, params, ['meet']) : path;
+    if(head==='admin') robots = 'noindex,nofollow';
+  }
+  return {title, description, pathname, robots, canonical:SITE_ORIGIN+pathname};
+}
+
+function meta(selector, create){
+  let element = document.head.querySelector(selector);
+  if(!element){
+    element = create();
+    document.head.appendChild(element);
+  }
+  return element;
+}
+function named(name, content){
+  const element = meta(`meta[name="${name}"]`, ()=>{
+    const node = document.createElement('meta');
+    node.setAttribute('name', name);
+    return node;
+  });
+  element.setAttribute('content', content);
+}
+function property(name, content){
+  const element = meta(`meta[property="${name}"]`, ()=>{
+    const node = document.createElement('meta');
+    node.setAttribute('property', name);
+    return node;
+  });
+  element.setAttribute('content', content);
+}
+
+export function applyRouteMeta(head, params, extras){
+  const metaInfo = describeRoute(head, params, extras);
+  if(typeof document==='undefined' || !document.head) return metaInfo;
+  document.documentElement.lang = languageTag();
+  document.title = metaInfo.title;
+  named('description', metaInfo.description);
+  named('robots', metaInfo.robots);
+  property('og:title', metaInfo.title);
+  property('og:description', metaInfo.description);
+  property('og:url', metaInfo.canonical);
+  property('og:locale', LOCALES[language()] || 'ja_JP');
+  named('twitter:title', metaInfo.title);
+  named('twitter:description', metaInfo.description);
+  const canonical = meta('link[rel="canonical"]', ()=>{
+    const node = document.createElement('link');
+    node.rel = 'canonical';
+    return node;
+  });
+  canonical.href = metaInfo.canonical;
+  return metaInfo;
+}

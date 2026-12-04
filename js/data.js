@@ -1,33 +1,60 @@
 import {meetLabel,recordLabel} from './record-names.js';
-import {HONDA_SCHOOL_RESULTS} from '../data/honda-school-results.js';
-import {SASAKI_SCHOOL_RESULTS} from '../data/sasaki-school-results.js';
-import {ATHLETE_PRINT_PROFILES} from '../data/athlete-print-profiles.js';
-import {VERIFIED_ALLTIME_TIES} from '../data/alltime-ranking-ties.js';
-import {RACE_DATE_CORRECTIONS_2026,ADDITIONAL_RESULTS_2026} from '../data/race-date-audit-2026.js';
-import {HISTORICAL_EKIDEN,HAKONE_SECTION_RECORDS} from '../data/ekiden-official-history.js';
-import {AOHARU_SCHOOL_RESULTS} from '../data/aoharu-school-results.js';
-import {EARLIER_ATHLETE_RESULTS,EARLIER_ATHLETE_CORRECTIONS,EARLIER_ATHLETE_PBS,EARLIER_SPECIALTY_PBS} from '../data/earlier-athlete-results.js';
 import {OFFICIAL_CLUB_ROSTER} from '../data/official-club-roster.js';
-import {ROSTER_AUDITED_RESULTS,ROSTER_RESULT_CORRECTIONS} from '../data/roster-race-audit.js';
-import {RESULT_CORRECTIONS,KUDO_UNIVERSITY_RESULTS} from '../data/result-verifications.js';
-import {SCHOOL_RESULTS} from '../data/school-results.js';
-import {EKIDEN_RECORD_HONORS} from '../data/ekiden-honors.js';
-import {VERIFIED_WORLD_RANKINGS} from '../data/world-ranking-snapshot.js';
-import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,SUPABASE_SDK} from './config.js';
+import {createSupabase} from './supabase-sdk.js';
 import {ROSTER} from '../data/roster.js';
 import {RECENT_EKIDEN} from '../data/recent-ekiden.js';
 import {VERIFIED_5000M,VERIFIED_SCHOOL_SOURCE,VERIFIED_STUDENT_SOURCE} from '../data/verified.js';
+let catalog=null;
+let catalogPromise=null;
 let supabasePromise;
+const derivedCache=new Map();
+let derivedGeneration=0;
+function invalidateDerived(){derivedGeneration++;derivedCache.clear();}
+function memo(name,compute){
+  const hit=derivedCache.get(name);
+  if(hit&&hit.generation===derivedGeneration)return hit.value;
+  const value=compute();
+  derivedCache.set(name,{generation:derivedGeneration,value});
+  return value;
+}
+const rowsOf=(key)=>catalog?.[key]??[];
+export function isCatalogReady(){return catalog!==null;}
+export function ensureCatalog(){
+  if(!catalogPromise){
+    catalogPromise=import('./data-catalog.js').then(mod=>{
+      catalog=mod;
+      printProfilesByName=new Map(mod.ATHLETE_PRINT_PROFILES.map(([name,middle_school,high_school,height_cm,weight_kg,birthday,home_prefecture])=>[
+        nameSearch(name),{middle_school,high_school,height_cm,weight_kg,birthday,home_prefecture}
+      ]));
+      invalidateDerived();
+      return mod;
+    }).catch(error=>{catalogPromise=null;throw error;});
+  }
+  return catalogPromise;
+}
 export function getDb(){
-  if(!supabasePromise)supabasePromise=Promise.race([import(SUPABASE_SDK),new Promise((_,reject)=>setTimeout(()=>reject(new Error('SDK network timeout')),6000))]).then(m=>m.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})).catch(e=>{supabasePromise=null;throw e;});
+  if(!supabasePromise)supabasePromise=createSupabase().then(client=>{state.supabaseSdk='ready';return client;}).catch(error=>{supabasePromise=null;state.supabaseSdk='failed';throw error;});
   return supabasePromise;
 }
-export const state={profiles:[],rankings:[],legacyEdits:[],managed:[],managedReady:false,submissionsReady:false,dbOnline:false,official:null,officialOnline:false};
+export function serviceIssueKey(fallback){
+  return state.supabaseSdk==='failed'?'supabaseUnavailable':fallback;
+}
+const stateData={profiles:[],rankings:[],legacyEdits:[],managed:[],managedReady:false,submissionsReady:false,dbOnline:false,official:null,officialOnline:false,supabaseSdk:'unknown'};
+const derivedKeys=new Set(['profiles','rankings','legacyEdits','managed','official']);
+export const state=new Proxy(stateData,{
+  get:(obj,prop)=>obj[prop],
+  set(obj,prop,value){
+    obj[prop]=value;
+    if(derivedKeys.has(prop))invalidateDerived();
+    return true;
+  }
+});
 export const managedContentFields='id,kind,record_key,payload,source_url,is_deleted,created_at,updated_at';
 export function rememberManagedContent(row){
  const index=state.managed.findIndex(item=>item.kind===row.kind&&item.record_key===row.record_key);
  if(index<0)state.managed.push(row);
  else if(state.managed[index].updated_at<=row.updated_at)state.managed[index]=row;
+ invalidateDerived();
 }
 async function safeSelect(db,table,columns,order){
  const rows=[];
@@ -66,9 +93,7 @@ export async function loadData(){
   return state;
 }
 export const nameSearch=name=>String(name??'').normalize('NFC').replace(/\s/g,'').toLowerCase();
-const printProfilesByName=new Map(ATHLETE_PRINT_PROFILES.map(([name,middle_school,high_school,height_cm,weight_kg,birthday,home_prefecture])=>[
- nameSearch(name),{middle_school,high_school,height_cm,weight_kg,birthday,home_prefecture}
-]));
+let printProfilesByName=new Map();
 const officialByName=new Map(OFFICIAL_CLUB_ROSTER.map(row=>[nameSearch(row.name),row]));
 export const officialAthleteName=name=>officialByName.get(nameSearch(name))?.name??name;
 function basicProfile(name){
@@ -85,7 +110,8 @@ function applyManaged(kind,records,keyFn,edits=state.managed){
     }
   });return [...items.values()];
 }
-export function athletes(){
+export function athletes(){return memo('athletes',computeAthletes);}
+function computeAthletes(){
  const extras=state.official?.athleteProfiles||[];
  const extraByName=new Map(extras.map(x=>[x.name,x]));
  const baseline=[...ROSTER.map(x=>({...x,...extraByName.get(x.name)})),
@@ -101,7 +127,7 @@ export function athletes(){
    rosterNames.add(key);
  }
  for(const row of baseline){
-   const verified=EARLIER_ATHLETE_PBS[row.name];
+   const verified=catalog?.EARLIER_ATHLETE_PBS?.[row.name];
    if(verified)Object.assign(row,verified,{_pbSources:{...row._pbSources,...verified._pbSources}});
  }
  const profiles=state.profiles.filter(x=>!rosterNames.has(nameSearch(x.athlete_name)))
@@ -155,10 +181,11 @@ export function athletes(){
 }
 export function athlete(name){return athletes().find(x=>x.name===name)||null;}
 export const worldRankKey=x=>x._recordKey||[x.athlete_name,x.event_name,x.ranking_date].join(':');
-export function worldRankings(name){
+export function worldRankings(name){return memo('world:'+(name||''),()=>computeWorldRankings(name));}
+function computeWorldRankings(name){
  // Earlier drafts used undated keys. Resolve those against the matching dated snapshot.
  const byKey=new Map(state.rankings.map(row=>[worldRankKey(row),row]));
- for(const snapshot of VERIFIED_WORLD_RANKINGS){
+ for(const snapshot of rowsOf('VERIFIED_WORLD_RANKINGS')){
    const key=worldRankKey(snapshot);
    byKey.set(key,{...byKey.get(key),...snapshot});
  }
@@ -204,17 +231,19 @@ export const ekidenKey=row=>row._recordKey||row._legacyKey||'race:'+row.race+':'
 export const alltimeKey=row=>row._recordKey||row._legacyKey||'rank:'+row.gender+':'+row.event+':'+row.rank+':'+row.athlete;
 const legacySchoolKey=row=>'school:'+row.gender+':'+row.event;
 export const schoolKey=row=>row._recordKey||row._legacyKey||legacySchoolKey(row);
-export function ekiden(){
+export function ekiden(){return memo('ekiden',computeEkiden);}
+function computeEkiden(){
  const old=state.official?
  [...(state.official.hakone||[]).map(x=>({...x,race:'hak'})),...(state.official.otherEkiden||[]).map(x=>({...x,race:x.type}))]:RECENT_EKIDEN;
  const existing=new Set(old.map(row=>`race:${row.race}:${row.year}`));
- const historical=HISTORICAL_EKIDEN.filter(row=>!existing.has(ekidenKey(row)));
+ const historical=rowsOf('HISTORICAL_EKIDEN').filter(row=>!existing.has(ekidenKey(row)));
  let rows=legacyPatch('ekiden',[...old,...historical],ekidenKey);
  rows=applyManaged('ekiden',rows,ekidenKey);
  return rows.filter(x=>x?.year && ['hak','izu','zen','other'].includes(x.race)).map(x=>({...x,legs:typeof x.legs_text==='string'?parseLegs(x.legs_text):x.legs||[]})).sort((a,b)=>b.year-a.year||['hak','izu','zen','other'].indexOf(a.race)-['hak','izu','zen','other'].indexOf(b.race));
 }
 function parseLegs(s){return s.split('\n').map(line=>line.split(/[｜|]/).map(x=>x.trim())).filter(x=>x.length>=4).map(([leg,name,km,time,rank])=>({leg:Number(leg),name,km:km||null,time,rank:rank?Number(rank):null}));}
-export function schoolRecords(){
+export function schoolRecords(){return memo('school',computeSchoolRecords);}
+function computeSchoolRecords(){
  const snapshot=state.official?.school||[];
  const counts=new Map();
  for(const row of snapshot){
@@ -227,18 +256,20 @@ export function schoolRecords(){
  });
  return applyManaged('school_record',legacyPatch('school_record',rows,legacySchoolKey),schoolKey);
 }
-export function alltimeRankings(){
+export function alltimeRankings(){return memo('alltime',computeAlltimeRankings);}
+function computeAlltimeRankings(){
  const snapshot=state.official?.rankings||[];
  const known=new Set(snapshot.map(row=>[row.gender,row.event,nameSearch(row.athlete)].join(':')));
  const rows=[...snapshot];
- for(const row of VERIFIED_ALLTIME_TIES){
+ for(const row of rowsOf('VERIFIED_ALLTIME_TIES')){
    if(known.has([row.gender,row.event,nameSearch(row.athlete)].join(':')))continue;
    const tie=rows.findLastIndex(item=>item.gender===row.gender&&item.event===row.event&&Number(item.rank)===row.rank);
    rows.splice(tie<0?rows.length:tie+1,0,row);
  }
  return applyManaged('alltime_rank',legacyPatch('alltime_rank',rows,alltimeKey),alltimeKey);
 }
-export function comparisonRankings(){
+export function comparisonRankings(){return memo('comparison',computeComparisonRankings);}
+function computeComparisonRankings(){
  const rows=Object.entries(VERIFIED_5000M).flatMap(([name,row])=>[
    {id:name+':school',name,scope:'schoolRankLabel',rank:row.schoolAllTime,asOf:row.asOf,source:VERIFIED_SCHOOL_SOURCE},
    {id:name+':student',name,scope:'studentSeasonLabel',rank:row.studentSeason,asOf:row.asOf,source:VERIFIED_STUDENT_SOURCE}
@@ -258,17 +289,19 @@ export function resultGrade(row){
  const maxGrade={primarySchool:6,student:4,highSchool:3,middleSchool:3}[row.status];
  return Number(value)<=maxGrade?value:'';
 }
-export function personalResults(){
- const rows=new Map([...SCHOOL_RESULTS,...HONDA_SCHOOL_RESULTS,...SASAKI_SCHOOL_RESULTS,...KUDO_UNIVERSITY_RESULTS,...ROSTER_AUDITED_RESULTS,...EARLIER_ATHLETE_RESULTS,...ADDITIONAL_RESULTS_2026,...AOHARU_SCHOOL_RESULTS].map(row=>[row.id,row]));
+export function personalResults(){return memo('results',computePersonalResults);}
+function computePersonalResults(){
+ if(!catalog)return [];
+ const rows=new Map([...catalog.SCHOOL_RESULTS,...catalog.HONDA_SCHOOL_RESULTS,...catalog.SASAKI_SCHOOL_RESULTS,...catalog.KUDO_UNIVERSITY_RESULTS,...catalog.ROSTER_AUDITED_RESULTS,...catalog.EARLIER_ATHLETE_RESULTS,...catalog.ADDITIONAL_RESULTS_2026,...catalog.AOHARU_SCHOOL_RESULTS].map(row=>[row.id,row]));
  const legacy=new Map();
  for(const row of state.official?.results||[]){
-   rows.set(row.id,{...row,...RESULT_CORRECTIONS[row.id],...ROSTER_RESULT_CORRECTIONS[row.id],...EARLIER_ATHLETE_CORRECTIONS[row.id]});
+   rows.set(row.id,{...row,...catalog.RESULT_CORRECTIONS[row.id],...catalog.ROSTER_RESULT_CORRECTIONS[row.id],...catalog.EARLIER_ATHLETE_CORRECTIONS[row.id]});
    if(/^(?:workbook-|selected-|ob2026-)/.test(row.id)){
      const key=legacyResultKey(row);
      legacy.set(key,[...(legacy.get(key)||[]),row.id]);
    }
  }
- for(const [id,correction] of Object.entries(RACE_DATE_CORRECTIONS_2026)){
+ for(const [id,correction] of Object.entries(catalog.RACE_DATE_CORRECTIONS_2026)){
    const row=rows.get(id);
    if(Number(row?.year)===2026)rows.set(id,{...row,...correction});
  }
@@ -337,12 +370,14 @@ export function personalResults(){
    .filter(x=>x.id&&x.name&&(x.event||x.verification==='userProvided'))
    .sort((a,b)=>Number(b.year)-Number(a.year)||String(b.date||'').localeCompare(String(a.date||'')));
 }
-export function specialtyPbs(name){
- return applyManaged('specialty_pb',[...(state.official?.specialtyPb||[]),...EARLIER_SPECIALTY_PBS],x=>x.id)
+export function specialtyPbs(name){return memo('specialty:'+(name||''),()=>computeSpecialtyPbs(name));}
+function computeSpecialtyPbs(name){
+ return applyManaged('specialty_pb',[...(state.official?.specialtyPb||[]),...rowsOf('EARLIER_SPECIALTY_PBS')],x=>x.id)
    .filter(x=>!name||nameSearch(x.name)===nameSearch(name));
 }
-export function sectionRecords(){
- const records=new Map(HAKONE_SECTION_RECORDS.map(row=>[row.id,row]));
+export function sectionRecords(){return memo('sections',computeSectionRecords);}
+function computeSectionRecords(){
+ const records=new Map(rowsOf('HAKONE_SECTION_RECORDS').map(row=>[row.id,row]));
  for(const row of state.official?.sectionRecords||[])records.set(row.id,row);
  return applyManaged('section_record',[...records.values()],x=>x.id);
 }
@@ -350,7 +385,7 @@ export function legHonors(race,leg){
  if(!leg.name||!leg.time||!race.source)return [];
  const sameLeg=row=>row.race===race.race&&Number(row.year)===Number(race.year)&&
    Number(row.leg)===Number(leg.leg)&&nameSearch(row.name)===nameSearch(leg.name)&&row.time===leg.time;
- const record=EKIDEN_RECORD_HONORS.find(sameLeg);
+ const record=rowsOf('EKIDEN_RECORD_HONORS').find(sameLeg);
  const japaneseBest=sectionRecords().find(row=>row.scope==='japanese'&&sameLeg(row));
  const honors=[];
  if(Number(leg.rank)===1){

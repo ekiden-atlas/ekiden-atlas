@@ -521,5 +521,10 @@ export default {
   "adminInvalidUrl": "來源必須是 HTTPS 鏈接。",
   "adminFailed": "操作未成功；檢查 RLS、登入和資料庫設置。",
   "footerData": "資料快照 2026-11-18 · 早稻田跑步資料獨立整理",
-  "copyright": "資料屬於事實信息；網站的原創排版與解釋由本站製作。"
+  "copyright": "資料屬於事實信息；網站的原創排版與解釋由本站製作。",
+  "metaDescription": "早稻田長跑與大學驛傳的獨立資料庫。收錄選手個人最佳成績、比賽成績和歷代紀錄，並附來源。",
+  "metaAthletesDescription": "早稻田大學競走部長距離組選手一覽。列出個人最佳成績，並連結到官方選手介紹。",
+  "metaAthleteDescription": "{name}的個人最佳成績、比賽成績和驛傳出場紀錄。EKIDEN ATLAS 附來源收錄。",
+  "metaAdminDescription": "EKIDEN ATLAS 管理頁面。需要已授權的 Google 帳號。",
+  "supabaseUnavailable": "暫時無法連接共享資料庫，投稿、登入和管理功能無法使用。已收錄的紀錄仍可瀏覽。"
 };

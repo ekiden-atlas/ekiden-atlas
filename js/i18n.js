@@ -341,6 +341,11 @@ adminTypeComparison:"选手排名快照",
 adminTypeSpecialtyPb:"专项 PB",
 adminTypeSectionRecord:"驿传区间纪录",
 site:'早稻田长跑档案',
+metaDescription:'早稻田长跑与大学驿传的独立数据库。收录选手个人最好成绩、比赛成绩和历代纪录，并附来源。',
+metaAthletesDescription:'早稻田大学竞走部长距离组选手一览。列出个人最好成绩，并链接到官方选手介绍。',
+metaAthleteDescription:'{name}的个人最好成绩、比赛成绩和驿传出场记录。EKIDEN ATLAS 附来源收录。',
+metaAdminDescription:'EKIDEN ATLAS 管理页面。需要已授权的 Google 账号。',
+supabaseUnavailable:'暂时无法连接共享数据库，投稿、登录和管理功能不可用。已收录的记录仍可浏览。',
 navHome:'首页',navAthletes:'选手',navEkiden:'驿传战绩',navHistory:'历史排名',navGuide:'数据说明',navAdmin:'管理后台',
 langLabel:'界面语言',login:'管理员登录',logout:'退出登录',
 homeObNotice:'选手一览的 OB 栏目前只展示 2026 年毕业的选手。查找往届 OB 的 2024、2025 年赛果，请到「成绩列表」按年份或姓名查找。',
@@ -770,6 +775,11 @@ adminTypeComparison:"選手の順位記録",
 adminTypeSpecialtyPb:"専門種目のPB",
 adminTypeSectionRecord:"駅伝の区間記録",
 site:'早稲田長距離アーカイブ',
+metaDescription:'早稲田の長距離競技と大学駅伝の独立系データベース。選手の自己ベスト、大会結果、歴代記録を出典とともに掲載。',
+metaAthletesDescription:'早稲田大学競走部長距離ブロックの選手一覧。自己ベストと公式プロフィールへのリンクを出典付きで掲載。',
+metaAthleteDescription:'{name}の自己ベスト、競技結果、駅伝の出場記録。EKIDEN ATLAS に出典付きで掲載。',
+metaAdminDescription:'EKIDEN ATLAS の管理画面です。許可された Google アカウントが必要です。',
+supabaseUnavailable:'共有データベースに接続できないため、投稿・ログイン・管理は使えません。掲載済みの記録は引き続き閲覧できます。',
 navHome:'ホーム',navAthletes:'選手一覧',navEkiden:'駅伝成績',navHistory:'歴史・ランキング',navGuide:'データの見方',navAdmin:'管理画面',
 langLabel:'表示言語',login:'管理者ログイン',logout:'ログアウト',
 heroTitle:'早稲田長距離アーカイブ',
@@ -822,8 +832,6 @@ export function setLanguage(value){
   locale=value;
   localStorage.setItem('ekidenAtlasLang',value);
   document.documentElement.lang=languageTag();
-  if(value==="zh-Hant") document.title="EKIDEN ATLAS | "+t("site");
-  else document.title="EKIDEN ATLAS | 早稲田長距離アーカイブ";
 }
 export function t(key, params={}){const path=key.split('.');let value=path.reduce((o,k)=>o?.[k],DICTS[locale]); if(value===undefined)value=path.reduce((o,k)=>o?.[k],DICTS.zh);if(typeof value==='string')return value.replace(/\{(\w+)\}/g,(_,k)=>String(params[k]??''));return value??key;}
 export function translateStatic(root=document){root.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});root.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder)});root.querySelectorAll('[data-i18n-aria-label]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAriaLabel))});}

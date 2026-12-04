@@ -4,7 +4,8 @@ import {KINDS,KIND_LABELS} from './admin-content-types.js';
 import {bindFeedbackInbox} from './feedback.js';
 import {raceFields,bindRelayLegs,racePayload} from './admin-result-forms.js';
 import {meetLabel,recordLabel} from './record-names.js';
-import {getDb,checkAdmin,state,loadData,managedContentFields,rememberManagedContent,athletes,ekiden,schoolRecords,alltimeRankings,personalResults,specialtyPbs,sectionRecords,worldRankings,worldRankKey,comparisonRankings,ekidenKey,alltimeKey,schoolKey} from './data.js';
+import {getDb,checkAdmin,serviceIssueKey,state,loadData,managedContentFields,rememberManagedContent,athletes,ekiden,schoolRecords,alltimeRankings,personalResults,specialtyPbs,sectionRecords,worldRankings,worldRankKey,comparisonRankings,ekidenKey,alltimeKey,schoolKey} from './data.js';
+import {routeParams} from './route.js';
 let adminRoot=null,context=null,adminDb=null;
 let tab='managed',current=null,prefill=null,submission=null,draftKind='result';
 const longDistanceSources=new Set(OFFICIAL_LONG_DISTANCE_ROSTER.map(member=>member.source_url));
@@ -23,7 +24,7 @@ export async function renderAdminPage(root,ctx){adminRoot=root;context=ctx;
      <a class="btn" href="#submissions">${E(t('submissionTitle'))}</a>`;
      return;
    }
-   const params=new URLSearchParams(location.hash.split('?')[1]);
+   const params=routeParams();
    const from=params.get('from');
    const returnToProfile=from?.startsWith('#athletes?')&&new URLSearchParams(from.slice(10)).has('name')?from:'';
    const submissionId=params.get('submission');
@@ -93,7 +94,7 @@ export async function renderAdminPage(root,ctx){adminRoot=root;context=ctx;
    if(params.get('action')==='delete')root.querySelector('#admin-delete:not(:disabled)')?.focus();
    else if(returnToProfile)root.querySelector('#admin-content-form input')?.focus();
  }catch{
-   if(adminRoot===root)root.textContent=t('adminFailed');
+   if(adminRoot===root)root.textContent=t(serviceIssueKey('adminFailed'));
  }
 }
 function tabsMarkup(){const {t,E}=context;const items=[['managed','adminTabManaged'],['rankings','adminTabRankings'],['audit','adminTabAudit']];return `<div class="admin-tabs" role="tablist">${items.map(([id,key])=>`<button role="tab" type="button" data-tab="${id}" aria-selected="${String(tab===id)}" class="${tab===id?'active':''}">${E(t(key))}</button>`).join('')}</div>`;}
