@@ -37,21 +37,21 @@ function toast(s){const x=document.querySelector('#toast');x.textContent=s;x.hid
 function pageIntro(k,desc){return `<header class="page-intro"><div class="wrap"><span class="eyebrow">EKIDEN ATLAS · DATA</span><h1>${E(t(k))}</h1><p>${E(t(desc))}</p></div></header>`;}
 function yearOption(years){return [...new Set(years)].filter(Boolean).sort((a,b)=>b-a).map(y=>`<option value="${E(y)}">${E(y)}</option>`).join('');}
 const clubDiary='https://waseda-ac.jp/diary/';
-const featuredDiaryIds=new Set([1699,1698,1695,1693,1689,1688,1687,1685,1670,1666]);
 function renderDiaryList(entries,labels){
  return `<ul class="official-link-list">${entries.map(([date,author,id])=>`<li>
  <time datetime="${E(date)}">${E(date)}</time> · ${sourceLink(clubDiary+'detail/'+id,labels?author:t('clubDiaryRead',{date}))}</li>`).join('')}</ul>`;
 }
 function renderClubDiary(home=false){
  const latestDates=new Set([...new Set(CLUB_DIARIES.map(([date])=>date))].sort().reverse().slice(0,5));
- const entries=home
-   ? CLUB_DIARIES.filter(([date])=>latestDates.has(date)).sort(([a],[b])=>b.localeCompare(a))
-   : CLUB_DIARIES.filter(([, ,id])=>featuredDiaryIds.has(id));
+ const entries=CLUB_DIARIES.filter(([date])=>latestDates.has(date)).sort(([a],[b])=>b.localeCompare(a));
+ const relatedHref=home?'#guide?diary=1':'/#home?diary=1';
+ const relatedLabel=home?'clubDiaryInGuide':'clubDiaryOnHome';
  return `<section class="section club-diary" aria-labelledby="club-diary-title">
- <div class="section-head"><div><h2 id="club-diary-title">${E(t('clubDiaryTitle'))}</h2>
+ <div class="section-head"><div><h2 id="club-diary-title" tabindex="-1">${E(t('clubDiaryTitle'))}</h2>
  <p>${E(t('clubDiaryDesc'))}</p></div></div>
  <div class="card">${renderDiaryList(entries,true)}
- ${sourceLink(clubDiary+'category/1',t('clubDiaryAll'))}</div></section>`;
+ <div class="official-link-list"><a href="${relatedHref}">${E(t(relatedLabel))}</a>
+ ${sourceLink(clubDiary+'category/1',t('clubDiaryAll'))}</div></div></section>`;
 }
 function renderAthleteDiaries(name){
  const entries=CLUB_DIARIES.filter(([,author])=>nameSearch(author)===nameSearch(name))
@@ -1066,6 +1066,10 @@ async function render(){try{cancelForumRender();preferPathUrl();detachAdmin();ca
  if(routeParams().has('official')){
    document.querySelector('#official-links-title').scrollIntoView();
  }
+}if((current==='home'||current==='guide')&&params.has('diary')){
+ const heading=app.querySelector('#club-diary-title');
+ heading.focus({preventScroll:true});
+ heading.scrollIntoView({block:'start',behavior:'instant'});
 }if(current==='admin'){app.innerHTML=`<section class="wrap section" id="admin-root"><p>${E(t('adminLoading'))}</p></section>`;await renderAdminPage(document.querySelector('#admin-root'),{t,E,sourceLink,toast});return;}
 if(current==='athletes'){
  const gender=document.querySelector('#filter-gender');
@@ -1150,7 +1154,8 @@ window.addEventListener('hashchange',event=>{
  const previousRoute=oldHash.split('?')[0];
  const params=new URLSearchParams(newHash.split('?')[1]);
  const hasScrollTarget=params.has('resultRow')||params.has('returnScroll')||
-   (route==='#guide'&&params.has('official'));
+   (route==='#guide'&&params.has('official'))||
+   (['#home','#guide'].includes(route)&&params.has('diary'));
  const athleteProfile=hash=>hash.split('?')[0]==='#athletes'&&new URLSearchParams(hash.split('?')[1]).has('name');
  render();
  if(!hasScrollTarget&&(route!==previousRoute||athleteProfile(newHash)||athleteProfile(oldHash)||

@@ -334,6 +334,8 @@ export default {
   "clubDiaryTitle": "競走部官方日誌",
   "clubDiaryDesc": "早稻田大學競走部近期發布的長距離隊員日誌。",
   "clubDiaryAll": "查看官方日誌目錄",
+  "clubDiaryInGuide": "在資料說明中查看日誌",
+  "clubDiaryOnHome": "在首頁查看日誌",
   "clubDiaryArchive": "{year} 年日誌（{count} 篇）",
   "clubDiaryRead": "閱讀 {date} 的日誌原文",
   "allOfficialLinks": "查看全部官方渠道",
