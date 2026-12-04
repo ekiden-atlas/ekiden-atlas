@@ -174,14 +174,74 @@ assert.match(readFileSync(join(dir,'dist/schedule/index.html'),'utf8'), /大会�
 assert.match(readFileSync(join(dir,'dist/admin/index.html'),'utf8'), /noindex,nofollow/);
 const sitemap=readFileSync(join(dir,'dist/sitemap.xml'),'utf8');
 assert.match(readFileSync(join(dir,'dist/forum/index.html'),'utf8'), /交流スペース \| EKIDEN ATLAS/);
-assert.match(readFileSync(join(dir,'dist/ekiden/hak/index.html'),'utf8'), /箱根駅伝：コースと高低差 \| EKIDEN ATLAS/);
-assert.match(readFileSync(join(dir,'dist/ekiden/hak/index.html'),'utf8'), /rel="canonical" href="https:\/\/ekiden-atlas\.github\.io\/ekiden\/hak\/"/);
+const hakPage=readFileSync(join(dir,'dist/ekiden/hak/index.html'),'utf8');
+assert.match(hakPage, /箱根駅伝：コースと高低差 \| EKIDEN ATLAS/);
+assert.match(hakPage, /rel="canonical" href="https:\/\/ekiden-atlas\.github\.io\/ekiden\/hak\/"/);
+assert.match(hakPage, /<base href="\/">/);
+assert.match(hakPage, /href="style\.css\?v=/);
+assert.match(hakPage, /src="js\/app\.js\?v=/);
 assert.match(readFileSync(join(dir,'dist/ekiden/izu/index.html'),'utf8'), /出雲駅伝：コースと高低差 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/ekiden/zen/index.html'),'utf8'), /全日本大学駅伝：コースと高低差 \| EKIDEN ATLAS/);
+assert.match(readFileSync(join(dir,'dist/js/app.js'),'utf8'), /base:'\.'/);
+for(const shell of ['results','archive','archive/school','archive/alltime','archive/charts','archive/ekiden','guide','submissions','fans','privacy','terms','security','ekiden','history']){
+ const html=readFileSync(join(dir,'dist',shell,'index.html'),'utf8');
+ assert.match(html, /<base href="\/">/, shell);
+ assert.match(html, /src="js\/app\.js\?v=/, shell);
+}
+assert.match(readFileSync(join(dir,'dist/ekiden/index.html'),'utf8'), /rel="canonical" href="https:\/\/ekiden-atlas\.github\.io\/archive\/"/);
+assert.match(readFileSync(join(dir,'dist/history/index.html'),'utf8'), /rel="canonical" href="https:\/\/ekiden-atlas\.github\.io\/archive\/alltime\/"/);
+const notFound=readFileSync(join(dir,'dist/404.html'),'utf8');
+assert.match(notFound, /<base href="\/">/);
+assert.match(notFound, /noindex,nofollow/);
+assert.match(notFound, /src="js\/app\.js\?v=/);
+assert.doesNotMatch(readFileSync(join(dir,'dist/index.html'),'utf8'), /<base /);
 for(const path of ['https://ekiden-atlas.github.io/','https://ekiden-atlas.github.io/athletes/','https://ekiden-atlas.github.io/schedule/','https://ekiden-atlas.github.io/archive/school/','https://ekiden-atlas.github.io/privacy/','https://ekiden-atlas.github.io/forum/','https://ekiden-atlas.github.io/ekiden/hak/','https://ekiden-atlas.github.io/ekiden/izu/','https://ekiden-atlas.github.io/ekiden/zen/']){
  assert.ok(sitemap.includes(`<loc>${path}</loc>`), path);
 }
 assert.doesNotMatch(sitemap, /\/admin\//);
+assert.doesNotMatch(sitemap, /404\.html/);
+assert.doesNotMatch(sitemap, /\/history\//);
+const listing=readFileSync(join(dir,'pages-artifact-listing.txt'),'utf8');
+for(const file of ['404.html','forum/index.html','ekiden/hak/index.html','ekiden/izu/index.html','ekiden/zen/index.html','history/index.html','js/app.js','style.css']){
+ assert.match(listing, new RegExp(`OK  ${file.replaceAll('/','\\/')}`), file);
+}
+const {pathForToken,preferPathUrl,routeHead,routeParams,routeToken}=await import('../js/route.js');
+function at(url){
+ globalThis.location={pathname:url.pathname||'/',search:url.search||'',hash:url.hash||''};
+ globalThis.history={url:null,state:null,replaceState(state,_title,next){this.state=state;this.url=next;}};
+}
+at({hash:'#forum'});
+assert.equal(routeToken(),'forum');
+assert.equal(pathForToken('forum'),'/forum/');
+preferPathUrl();
+assert.equal(history.url,null);
+at({pathname:'/ekiden/hak/',hash:'#forum'});
+assert.equal(routeToken(),'forum');
+preferPathUrl();
+assert.equal(history.url,'/forum/');
+at({pathname:'/athletes/',hash:'#forum/11111111-2222-4333-8444-555555555555'});
+preferPathUrl();
+assert.equal(history.url,'/forum/11111111-2222-4333-8444-555555555555/');
+at({pathname:'/forum/11111111-2222-4333-8444-555555555555/'});
+assert.equal(routeHead(),'forum/11111111-2222-4333-8444-555555555555');
+at({pathname:'/athletes/',search:'?name=%E5%B1%B1%E7%94%B0'});
+assert.equal(routeParams().get('name'),'山田');
+at({pathname:'/ekiden/hak/',hash:'#ekiden/izu?leg=2'});
+preferPathUrl();
+assert.equal(history.url,'/ekiden/izu/?leg=2');
+at({pathname:'/history/'});
+assert.equal(routeToken(),'history');
+assert.equal(pathForToken('history'),'/archive/alltime/');
+at({pathname:'/ekiden/'});
+assert.equal(routeToken(),'ekiden');
+assert.equal(pathForToken('ekiden'),'/archive/');
+at({pathname:'/archive/ekiden/'});
+assert.equal(routeToken(),'archive/ekiden');
+at({pathname:'/no-such-page/'});
+assert.equal(routeToken(),'home');
+at({pathname:'/forum/',hash:'#home'});
+preferPathUrl();
+assert.equal(history.url,'/');
 const robots=readFileSync(join(dir,'dist/robots.txt'),'utf8');
 assert.match(robots, /Disallow: \/admin\//);
 assert.match(robots, /Sitemap: https:\/\/ekiden-atlas\.github\.io\/sitemap\.xml/);

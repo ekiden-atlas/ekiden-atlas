@@ -2,24 +2,29 @@ name: Deploy EKIDEN ATLAS (privacy-friendly)
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
   schedule:
     - cron: '0 22 * * *' # 07:00 JST daily; refresh original structured facts without publishing the repo name
+# Checkout stays read-only. Pages write and the OIDC token are granted only to
+# the deploy job, which does not run on pull requests.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      actions: write
+      pages: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Generate sanitized fact-only archive
         env:
           SOURCE_RECORDS_URL: ${{ secrets.SOURCE_RECORDS_URL }}
@@ -31,10 +36,40 @@ jobs:
         env:
           CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN || '77937e705be14f56ae66f236802cc5a2' }}
         run: node scripts/build-site.mjs
+      - name: Show Pages artifact listing
+        run: cat pages-artifact-listing.txt
+      # enablement must stay false. This step only reads Pages configuration.
+      # It does not switch the repository source away from the main branch.
       - uses: actions/configure-pages@v5
+        with:
+          enablement: false
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-artifact-listing
+          path: pages-artifact-listing.txt
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-dist
+          path: dist
+          retention-days: 14
+          if-no-files-found: error
+          include-hidden-files: true
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

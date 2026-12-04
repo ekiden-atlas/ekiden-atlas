@@ -1,4 +1,5 @@
 dist/
+pages-artifact-listing.txt
 .DS_Store
 .env
 .env.*
