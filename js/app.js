@@ -1012,7 +1012,7 @@ function renderGuide(){const keys=['PB','Leg','Student','World','Team','Source']
 async function render(){detachAdmin();canManageProfileResults=false;const path=decodeURIComponent((location.hash.slice(1).split('?')[0]||'home'));const tab=archiveTab(path);const current=tab?'archive':['home','athletes','results','schedule','guide','admin','submissions','fans','privacy','terms','security'].includes(path)?path:'home';document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===current));document.querySelector('#mobile-nav').hidden=true;document.querySelector('#menu-btn').setAttribute('aria-expanded','false');translateStatic(document);document.querySelectorAll('[data-submission-link]').forEach(link=>{link.hidden=!state.submissionsReady;});if(!dataLoaded&&['results','archive','schedule','submissions'].includes(current)){app.innerHTML=`<p class="wrap section" role="status">${E(t('historyBusy'))}</p>`;return;}if(['privacy','terms','security'].includes(current)){
  app.innerHTML=pageIntro(current+'Title',current+'Intro')+`<article class="wrap section">
  <div class="card">${t(current+'Body').split('|').map(text=>`<p>${E(text)}</p>`).join('')}
- <p><a class="btn btn-sm" href="#submissions">${E(t('submissionTitle'))}</a></p></div></article>`;
+ <p><a class="btn btn-sm" href="#submissions">${E(t('submissionTitle'))}</a> <button class="btn btn-sm" type="button" data-open-feedback>${E(t('footerContact'))}</button></p></div></article>`;
  return;
 }if(current==='fans'){
  const review=new URLSearchParams(location.hash.split('?')[1]).has('review');
@@ -1176,6 +1176,12 @@ document.addEventListener('click',e=>{
    const expanded=list.classList.toggle('is-expanded');
    button.setAttribute('aria-expanded',String(expanded));
    button.textContent=t(expanded?'athleteMediaLess':'athleteMediaMore');
+   return;
+ }
+ if(button?.hasAttribute('data-open-feedback')){
+   const field=document.querySelector('#feedback-form textarea');
+   field.focus({preventScroll:true});
+   field.scrollIntoView({block:'center',behavior:'instant'});
    return;
  }
  const id=button?.id;
