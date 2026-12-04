@@ -239,5 +239,30 @@ for(const id of ['hak','izu','zen']){
  assert.equal(sum,courseTotals[id]);
  assert.ok(course.legs.every(leg=>typeof leg.approximate==='boolean'&&leg.path.length>1));
  assert.ok(course.legs.some(leg=>leg.approximate));
+ const textLangs=['zh','ja','zh-Hant'];
+ const simplifiedOnly=/[驿传鸟滨云门长东车贝见话论调质费边达进这为时后发过从经对县铁艺庄历馆场转条记录赛势权头发丰选电个让带冲压变队尔开复]/;
+ for(const lang of textLangs)assert.ok(typeof course.name?.[lang]==='string'&&course.name[lang].trim(),`${id} name ${lang}`);
+ assert.notEqual(course.name.ja,course.name.zh,`${id} name ja`);
+ assert.notEqual(course.name['zh-Hant'],course.name.zh,`${id} name zh-Hant`);
+ for(const caveat of course.caveats){
+  for(const lang of textLangs)assert.ok(typeof caveat?.[lang]==='string'&&caveat[lang].trim(),`${id} caveat ${lang}`);
+  assert.doesNotMatch(caveat.ja,simplifiedOnly,`${id} caveat ja`);
+  assert.doesNotMatch(caveat['zh-Hant'],simplifiedOnly,`${id} caveat zh-Hant`);
+  assert.match(caveat.ja,/[ぁ-ん]/,`${id} caveat ja`);
+ }
+ for(const leg of course.legs){
+  assert.equal(typeof leg.desc,'object',`${id} leg ${leg.leg}`);
+  for(const lang of textLangs){
+   const text=leg.desc[lang];
+   assert.equal(typeof text,'string',`${id} leg ${leg.leg} ${lang}`);
+   assert.ok(text.trim(),`${id} leg ${leg.leg} ${lang} empty`);
+  }
+  assert.notEqual(leg.desc.ja,leg.desc.zh,`${id} leg ${leg.leg} ja copy`);
+  assert.notEqual(leg.desc['zh-Hant'],leg.desc.zh,`${id} leg ${leg.leg} zh-Hant copy`);
+  assert.notEqual(leg.desc.ja,leg.desc['zh-Hant'],`${id} leg ${leg.leg} ja/zh-Hant`);
+  assert.doesNotMatch(leg.desc.ja,simplifiedOnly,`${id} leg ${leg.leg} ja simplified`);
+  assert.doesNotMatch(leg.desc['zh-Hant'],simplifiedOnly,`${id} leg ${leg.leg} zh-Hant simplified`);
+  assert.match(leg.desc.ja,/[ぁ-ん]/,`${id} leg ${leg.leg} ja`);
+ }
 }
-console.log('PASS: ekiden course files, official distances and leg counts.');
+console.log('PASS: ekiden course files, official distances, leg counts and localized leg text.');

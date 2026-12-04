@@ -1,9 +1,34 @@
+import {language} from './i18n.js';
 // Ekiden course page module (vanilla ESM). Renders {hak|izu|zen} from data/ekiden-course-<id>.json.
 // Usage: const m=await import('./ekiden-course.js'); await m.renderEkidenCourse(el,{id:'hak',t,lang,base:'.'}); ... m.destroyEkidenCourse();
 const COLORS=['#c0392b','#e67e22','#c9a227','#2e8b57','#1f7a8c','#5b4bb7','#9b3f9b','#d6336c','#7a5230','#34495e'];
+const STATION_ZH={
+  '大手町':'大手町','鶴見':'鹤见','戸塚':'户塚','平塚':'平塚','小田原':'小田原','芦ノ湖':'芦之湖',
+  '出雲大社正面鳥居前':'出云大社正门鸟居前',
+  '出雲市役所・JAしまね前':'出云市政府、JA 岛根前',
+  'ゆめタウン斐川前':'Youme Town 斐川购物中心前',
+  'JAラピタひらた店前':'JA Lapita 平田店前',
+  '鳶巣コミュニティセンター前':'鸢巢社区中心前',
+  '島根ワイナリー前':'岛根葡萄酒庄前',
+  '出雲ドーム前':'出云巨蛋前',
+  '熱田神宮西門前':'热田神宫西门前',
+  'ファーストカーゴ前':'First Cargo 前',
+  'BLUEGRASS ゴルフアカデミー前':'BLUEGRASS 高尔夫学院前',
+  '霞ケ浦緑地前':'霞浦绿地前',
+  'ファミリーマート鈴鹿林崎町店前':'全家便利店铃鹿林崎町店前',
+  'ザ・ビッグエクストラ津河芸店前':'The Big Extra 津河艺店前',
+  'ベイスクエア津ラッツ':'津 LATS 购物中心',
+  'JAみえなか前':'JA Mienaka 前',
+  '伊勢神宮内宮宇治橋前':'伊势神宫内宫宇治桥前',
+};
 const LEAFLET_JS='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
 const LEAFLET_CSS='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+export function courseText(value, lang){
+  if(typeof value==='string'||value==null)return value??'';
+  const key=lang||language();
+  return value[key]||value.zh||'';
+}
 function courseDataUrl(id, base='.'){
   const version=new URL(import.meta.url).search;
   const root=new URL('../', import.meta.url);
@@ -26,6 +51,7 @@ export function destroyEkidenCourse(){
   current=null;
   st.abort.abort();
   clearTimeout(st.timer);
+  st.mapResize?.disconnect();
   const map=st.map;
   st.map=null;
   st.pin=null;
@@ -39,11 +65,13 @@ export function destroyEkidenCourse(){
   }
   st.root.replaceChildren();
 }
-export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
+export async function renderEkidenCourse(root,{id,t,base='.',lang}={}){
   destroyEkidenCourse();
+  const textLang=lang||language();
+  const tx=value=>courseText(value,textLang);
   const abort=new AbortController();const sig={signal:abort.signal};
   const st={root,abort,map:null,timer:0,day:1,sel:null,layers:{},pin:null,stations:null};current=st;
-  const tr=(k,v={})=>{let s=(t&&t(k,v))||k;if(s===k&&FALLBACK[k])s=FALLBACK[k];return s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??'')};
+  const tr=(k,v={})=>{let s=(t&&t(k,v))||k;if(s===k){const pack=FALLBACK[textLang]||FALLBACK.zh;s=pack[k]||FALLBACK.zh[k]||k}return s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??'')};
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let data;
   try{
@@ -58,18 +86,18 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
   const LEGS=data.legs,col=n=>COLORS[(n-1)%10],byLeg=n=>LEGS.find(l=>l.leg===n),hasDays=!!data.days;
   const dayLegs=()=>hasDays?LEGS.filter(l=>l.day===st.day):LEGS;
   root.innerHTML=`<div class="ec wrap">
-   <nav class="ec-crumb" aria-label="breadcrumb"><a href="#home">${E(tr('ecBack'))}</a> › <a href="#home">${E(tr('ecCrumbIntro'))}</a> › <span aria-current="page">${E(data.name)}</span></nav>
-   <header class="ec-head"><span class="season-month">${E(data.edition)}</span><h1 tabindex="-1">${E(tr('ecTitle',{race:data.name}))}</h1>
+   <nav class="ec-crumb" aria-label="${E(tr('ecBreadcrumb'))}"><a href="#home">${E(tr('ecBack'))}</a> › <a href="#home">${E(tr('ecCrumbIntro'))}</a> › <span aria-current="page">${E(tx(data.name))}</span></nav>
+   <header class="ec-head"><span class="season-month">${E(data.edition)}</span><h1 tabindex="-1">${E(tr('ecTitle',{race:tx(data.name)}))}</h1>
    <p lang="ja" class="ec-ja">${E(data.nameJa)}</p><p>${E(tr('ecLead',{legs:LEGS.length,km:data.totalKm.toFixed(1)}))}</p></header>
    <div class="ec-controls">${hasDays?`<div class="ec-days" role="group"><button type="button" data-day="1" aria-pressed="true">${E(tr('ecDay1'))}<small>${E(tr('ecDay1Date'))}</small></button><button type="button" data-day="2" aria-pressed="false">${E(tr('ecDay2'))}<small>${E(tr('ecDay2Date'))}</small></button></div>`:''}
    <div class="ec-chips" role="group"></div></div>
-   <div class="ec-grid"><section class="ec-mapbox"><div class="ec-map" role="application" aria-label="${E(data.name)}"></div><div class="ec-msg" hidden></div></section><aside class="ec-panel" aria-live="polite"></aside></div>
+   <div class="ec-grid"><section class="ec-mapbox"><div class="ec-map" role="application" aria-label="${E(tx(data.name))}"></div><div class="ec-msg" hidden></div></section><aside class="ec-panel" aria-live="polite"></aside></div>
    <section class="ec-profile"><div class="ec-profile-head"><div class="ec-profile-titles"><h2 class="ec-prof-title"></h2><p class="ec-prof-sub"></p></div><button type="button" class="ec-prof-full" aria-pressed="true">${E(tr('ecFull'))}</button></div><div class="ec-prof-stats" hidden></div><div class="ec-svgwrap"><svg class="ec-svg" role="img" preserveAspectRatio="none"></svg><div class="ec-tip" hidden></div></div></section>
    <section class="ec-sources"><h2>${E(tr('ecSources'))}</h2><ul>
     <li><a href="${E(data.official)}" target="_blank" rel="noopener">${E(tr('ecOfficial'))}</a>（${E(data.nameJa)}）</li>
-    ${data.caveats.map(c=>`<li>${E(c)}</li>`).join('')}
+    ${data.caveats.map(c=>`<li>${E(tx(c))}</li>`).join('')}
     <li>© OpenStreetMap contributors · OSRM · 国土地理院</li></ul></section>
-   <p class="ec-credit">© OpenStreetMap contributors, elevation from 国土地理院, distances from the official sites.</p></div>`;
+   <p class="ec-credit">${E(tr('ecCredit'))}</p></div>`;
   const $=s=>root.querySelector(s);
   const svg=$('.ec-svg');
   function msg(s){const m=$('.ec-msg');m.textContent=s;m.hidden=!s}
@@ -79,17 +107,24 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
   function refresh(){chips();drawMap();drawProfile();panel();fit()}
   $('.ec-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.leg===st.sel?null:+b.dataset.leg)},sig);
   root.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>setDay(+b.dataset.day),sig));
+  function routeLabel(from,to){
+    const original=`<div class="route"><strong>${E(from)}</strong><span class="arr">→</span><strong>${E(to)}</strong></div>`;
+    if(textLang!=='zh')return original;
+    const fromZh=STATION_ZH[from]??from,toZh=STATION_ZH[to]??to;
+    if(fromZh===from&&toZh===to)return original;
+    return `${original}<p class="ec-route-zh">${E(fromZh)} → ${E(toZh)}</p>`;
+  }
   function panel(){
     const p=$('.ec-panel');const ls=dayLegs();
     if(!st.sel){const tot=ls.reduce((a,l)=>a+l.km,0);
-      p.innerHTML=`<h2>${E(hasDays?(st.day===1?tr('ecDay1'):tr('ecDay2')):tr('ecOverview'))}</h2><div class="route"><strong>${E(ls[0].from)}</strong><span class="arr">→</span><strong>${E(ls.at(-1).to)}</strong></div>
+      p.innerHTML=`<h2>${E(hasDays?(st.day===1?tr('ecDay1'):tr('ecDay2')):tr('ecOverview'))}</h2>${routeLabel(ls[0].from,ls.at(-1).to)}
       <div class="ec-stats"><div><small>${E(tr('ecTotal'))}</small><strong>${tot.toFixed(1)} km</strong></div><div><small>${E(tr('ecLegs'))}</small><strong>${ls.length}</strong></div><div><small>${E(tr('ecMaxE'))}</small><strong>${Math.max(...ls.map(l=>l.maxE))} m</strong></div></div><p class="hint">${E(tr('ecHint'))}</p>`;return}
     const l=byLeg(st.sel),r=l.record;
     p.innerHTML=`<div class="ec-panel-top"><span class="tag-leg" style="--c:${col(l.leg)}">${E(tr('ecLeg',{leg:l.leg}))}</span><button type="button" class="ec-close">${E(tr('ecClose'))}</button></div><h2>${E(tr('ecLeg',{leg:l.leg}))}</h2>
-     <div class="route"><strong>${E(l.from)}</strong><span class="arr">→</span><strong>${E(l.to)}</strong></div>
+     ${routeLabel(l.from,l.to)}
      <div class="ec-stats"><div><small>${E(tr('ecDist'))}</small><strong>${l.km.toFixed(1)} km</strong></div><div><small>${E(tr('ecGain'))}</small><strong>${l.gain} m</strong></div><div><small>${E(tr('ecLoss'))}</small><strong>${l.loss} m</strong></div></div>
      ${l.approximate?`<p class="ec-approx">${E(tr('ecApprox'))}</p>`:''}
-     <p>${E(l.desc)}</p>
+     <p class="ec-desc">${E(tx(l.desc))}</p>
      ${r?`<div class="rec"><strong>${E(tr('ecRecord'))}</strong>　${E(r[3])}　${E(r[2])}（${E(r[1])}，${E(r[0])}）<br><small>${E(tr('ecRecordSince',{since:r[4]}))}</small></div>`:''}
      ${l.waseda.length?`<h3>${E(tr('ecWaseda'))}</h3><table><thead><tr><th>${E(tr('ecYear'))}</th><th>${E(tr('ecRunner'))}</th><th>${E(tr('ecTime'))}</th><th>${E(tr('ecRank'))}</th></tr></thead><tbody>${l.waseda.map(w=>`<tr><td>${w.year}</td><td>${E(w.name)}</td><td class="mono">${E(w.time)}</td><td>${w.rank==null?'—':E(tr('ecRankN',{n:w.rank}))}</td></tr>`).join('')}</tbody></table>`:''}`;
   }
@@ -97,14 +132,42 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
     let L;try{L=await loadLeaflet()}catch{if(current===st){msg(tr('ecMapFail'));$('.ec-map').classList.add('ec-map--off')}return}
     if(current!==st)return;
     const map=L.map($('.ec-map'),{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:!RM,markerZoomAnimation:false});st.map=map;map.fitBounds(L.latLngBounds(LEGS.flatMap(l=>l.path)),{animate:false});
-    let ok=0,err=0;const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-    tl.on('tileload',()=>{ok++;msg('')});tl.on('tileerror',()=>{err++;if(!ok&&err>=3)msg(tr('ecTileFail'))});
-    st.timer=setTimeout(()=>{if(!ok)msg(tr('ecTileFail'))},6000);
+    const basemaps=[
+      ['https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}],
+      ['https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,minNativeZoom:5,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>'}],
+    ];
+    function loadBasemap(index){
+      const [url,options]=basemaps[index];
+      const tiles=L.tileLayer(url,options);
+      let loaded=0;
+      function unavailable(){
+        clearTimeout(st.timer);
+        if(current!==st||loaded||!map.hasLayer(tiles))return;
+        if(index+1<basemaps.length){
+          tiles.off();
+          tiles.remove();
+          loadBasemap(index+1);
+        }else msg(tr('ecTileFail'));
+      }
+      tiles.on('loading',()=>{
+        loaded=0;
+        clearTimeout(st.timer);
+        st.timer=setTimeout(unavailable,6000);
+      });
+      tiles.on('tileload',()=>{loaded++;msg('')});
+      tiles.on('load',unavailable);
+      tiles.addTo(map);
+    }
+    loadBasemap(0);
     st.stations=L.layerGroup().addTo(map);
     for(const l of LEGS){const pl=L.polyline(l.path,{color:col(l.leg),weight:5,opacity:.9,lineCap:'round'}).addTo(map);const hit=L.polyline(l.path,{weight:22,opacity:0}).addTo(map);
       for(const x of [pl,hit])x.on('click',()=>select(st.sel===l.leg?null:l.leg));pl.bindTooltip(`${tr('ecLeg',{leg:l.leg})} ${l.from}→${l.to} ${l.km.toFixed(1)}km`,{sticky:true});st.layers[l.leg]={pl,hit}}
     st.pin=L.marker(LEGS[0].path[0],{icon:L.divIcon({className:'',html:'<div class="ec-pin"></div>',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,keyboard:false,opacity:0}).addTo(map);
     drawMap();fit();
+    // The desktop map stretches to match the results panel, which can resize
+    // after a leg selection or font load without a window resize.
+    st.mapResize=new ResizeObserver(()=>map.invalidateSize({animate:false}));
+    st.mapResize.observe(map.getContainer());
   }
   function drawMap(){
     const L=window.L,map=st.map;if(!map||current!==st)return;
@@ -113,7 +176,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
     st.stations.clearLayers();const ls=dayLegs();const pts=[[ls[0].path[0],ls[0].from],...ls.map(l=>[l.path.at(-1),l.to])];
     pts.forEach(([p,name],i)=>L.circleMarker(p,{radius:6,color:'#59162c',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(st.stations).bindTooltip(name,{permanent:true,direction:i%2?'top':'bottom',className:'ec-station',offset:[0,i%2?-6:6]}));
   }
-  function fit(){if(!st.map||current!==st)return;const pts=st.sel?byLeg(st.sel).path:dayLegs().flatMap(l=>l.path);try{st.map.fitBounds(window.L.latLngBounds(pts),{padding:[28,28],animate:!RM})}catch{}}
+  function fit(){if(!st.map||current!==st)return;const pts=st.sel?byLeg(st.sel).path:dayLegs().flatMap(l=>l.path);try{st.map.invalidateSize({animate:false});st.map.fitBounds(window.L.latLngBounds(pts),{padding:[28,28],animate:!RM})}catch{}}
   let geo=null;const NS='';
   function sampleLabel(n){const v=Math.round(n*10)/10;return Number.isInteger(v)?String(v):v.toFixed(1)}
   function altLabel(v,step){
@@ -236,4 +299,8 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang='zh'}={}){
   await initMap();
   st.api={select,setDay,hover,leave};return st.api;
 }
-const FALLBACK={ecCrumbIntro:'三大Ekiden赛事介绍',ecTitle:'{race}：全程路线与海拔',ecLead:'共{legs}个区间、全长{km}km。点击地图上的路线或区间按钮，查看距离与早稻田近年成绩；在海拔图上滑动，地图上的圆点会同步移动。',ecDay1:'往路 第1—5区',ecDay2:'复路 第6—10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}区',ecTotal:'合计距离',ecLegs:'区间数',ecMaxE:'最高海拔(采样)',ecDist:'距离（官方）',ecGain:'采样累计上升',ecLoss:'采样累计下降',ecRecord:'区间纪录',ecRecordSince:'官方统计范围 {since}',ecWaseda:'早稻田近年成绩',ecYear:'年',ecRunner:'选手',ecTime:'时间',ecRank:'区间名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'点击地图上的线段或上方的区间按钮，查看该区间的详细信息。',ecSources:'数据来源与精度',ecMapFail:'地图库（Leaflet）未能加载。请检查网络后刷新；海拔图和区间资料仍可使用。',ecTileFail:'地图底图暂时无法加载。路线仍会显示在空白底图上，海拔图可正常使用。',ecTop:'国道1号最高点 约874m（采样 {e}m）',ecApprox:'路线为近似',ecOverview:'全程概览',ecOfficial:'官方网站',ecBack:'返回首页',ecFull:'全程',ecStartE:'起点海拔',ecEndE:'终点海拔',ecClose:'关闭'};
+const FALLBACK={
+zh:{ecCrumbIntro:'三大Ekiden赛事介绍',ecTitle:'{race}：全程路线与海拔',ecLead:'共{legs}个区间、全长{km}km。点击地图上的路线或区间按钮，查看距离与早稻田近年成绩；在海拔图上滑动，地图上的圆点会同步移动。',ecDay1:'往路 第1—5区',ecDay2:'复路 第6—10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}区',ecTotal:'合计距离',ecLegs:'区间数',ecMaxE:'最高海拔(采样)',ecDist:'距离（官方）',ecGain:'采样累计上升',ecLoss:'采样累计下降',ecRecord:'区间纪录',ecRecordSince:'官方统计范围 {since}',ecWaseda:'早稻田近年成绩',ecYear:'年',ecRunner:'选手',ecTime:'时间',ecRank:'区间名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'点击地图上的线段或上方的区间按钮，查看该区间的详细信息。',ecSources:'数据来源与精度',ecMapFail:'地图库（Leaflet）未能加载。请检查网络后刷新；海拔图和区间资料仍可使用。',ecTileFail:'地图底图暂时无法加载。路线仍会显示在空白底图上，海拔图可正常使用。',ecTop:'国道1号最高点 约874m（采样 {e}m）',ecApprox:'路线为近似：线形按道路拟合，长度与官方距离相差超过3%',ecOverview:'全程概览',ecOfficial:'官方网站',ecBack:'返回首页',ecFull:'全程',ecStartE:'起点海拔',ecEndE:'终点海拔',ecClose:'关闭'},
+ja:{ecCrumbIntro:'三大駅伝ガイド',ecTitle:'{race}：コースと高低差',ecLead:'全{legs}区間・{km}km。地図のコースや区間ボタンを押すと距離と早稲田の近年の成績を表示。高低差グラフをなぞると地図上の点が連動します。',ecDay1:'往路 1〜5区',ecDay2:'復路 6〜10区',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'{leg}区',ecTotal:'合計距離',ecLegs:'区間数',ecMaxE:'最高標高(推定)',ecDist:'距離（公式）',ecGain:'累積上り(推定)',ecLoss:'累積下り(推定)',ecRecord:'区間記録',ecRecordSince:'公式集計 {since}',ecWaseda:'早稲田の近年の成績',ecYear:'年',ecRunner:'選手',ecTime:'記録',ecRank:'区間順位',ecRankN:'{n}位',ecProfile:'高低差',ecHint:'地図のコースか区間ボタンを押すと詳細を表示します。',ecSources:'データの出典と精度',ecMapFail:'地図ライブラリ（Leaflet）を読み込めませんでした。高低差と区間情報は引き続き利用できます。',ecTileFail:'地図タイルを読み込めません。コースは白地図上に表示され、高低差グラフは利用できます。',ecTop:'国道1号最高地点 約874m（推定 {e}m）',ecApprox:'ルートは近似：道路に沿った線形で、公式距離との差が3%を超えます',ecOverview:'全体',ecOfficial:'公式サイト',ecBack:'トップへ',ecFull:'全区間',ecStartE:'始点標高',ecEndE:'終点標高',ecClose:'閉じる'},
+'zh-Hant':{ecCrumbIntro:'三大Ekiden賽事介紹',ecTitle:'{race}：全程路線與海拔',ecLead:'共{legs}個區間、全長{km}km。點擊地圖上的路線或區間按鈕，查看距離與早稻田近年成績；在海拔圖上滑動，地圖上的圓點會同步移動。',ecDay1:'往路 第1—5區',ecDay2:'復路 第6—10區',ecDay1Date:'1月2日',ecDay2Date:'1月3日',ecLeg:'第{leg}區',ecTotal:'合計距離',ecLegs:'區間數',ecMaxE:'最高海拔(採樣)',ecDist:'距離（官方）',ecGain:'採樣累計上升',ecLoss:'採樣累計下降',ecRecord:'區間紀錄',ecRecordSince:'官方統計範圍 {since}',ecWaseda:'早稻田近年成績',ecYear:'年',ecRunner:'選手',ecTime:'時間',ecRank:'區間名次',ecRankN:'{n}位',ecProfile:'海拔剖面',ecHint:'點擊地圖上的線段或上方的區間按鈕，查看該區間的詳細資訊。',ecSources:'資料來源與精度',ecMapFail:'地圖庫（Leaflet）未能載入。請檢查網路後重新整理；海拔圖和區間資料仍可使用。',ecTileFail:'地圖底圖暫時無法載入。路線仍會顯示在空白底圖上，海拔圖可正常使用。',ecTop:'國道1號最高點 約874m（採樣 {e}m）',ecApprox:'路線為近似：線形按道路擬合，長度與官方距離相差超過3%',ecOverview:'全程概覽',ecOfficial:'官方網站',ecBack:'返回首頁',ecFull:'全程',ecStartE:'起點海拔',ecEndE:'終點海拔',ecClose:'關閉'}
+};
