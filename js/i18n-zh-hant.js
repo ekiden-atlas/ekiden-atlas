@@ -13,7 +13,7 @@ export default {
   "footerFeedbackLink": "回饋表單",
   "footerAboutOr": "或",
   "footerAboutMid": "聯絡。",
-  "footerCiteBefore": "引用與資料使用請以電子郵件聯絡。詳情請參閱 ",
+  "footerCiteBefore": "引用請註明 EKIDEN ATLAS、對應頁面連結及原始出處。批次引用或使用資料，請先以電子郵件聯絡。詳情請參閱 ",
   "footerCiteAfter": "。",
   "feedbackTitle": "使用回饋",
   "fanTitle": "交流區",
