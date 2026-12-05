@@ -1,7 +1,7 @@
 import {EKIDEN_COURSES} from '../data/ekiden-courses.js';
 import {HAKONE_GUIDE_SOURCE} from '../data/hakone-2027-athlete-guide.js';
 import {athleteGuide,matchesAthleteSearch} from './athlete-search.js';
-import {renderAthleteGrowth,selectAthleteGrowthResult,renderEkidenRankChart} from './analysis-charts.js';
+import {profileGrowthEvents,renderAthleteGrowth,selectAthleteGrowthResult,renderEkidenRankChart} from './analysis-charts.js';
 import {renderWatchPage,watchStar,toggleWatched,setCompared,setWatchEvent} from './athlete-watch.js';
 import {CLUB_DIARIES} from '../data/club-diaries.js';
 import {forumBoardLink} from './forum-link.js';
@@ -21,7 +21,7 @@ import {ensureCatalog,getDb,isCatalogReady,loadData,serviceIssueKey,state,athlet
 import {meetLabel,meetEnglishLabel,recordLabel} from './record-names.js';
 import {DATA_SNAPSHOT} from '../data/roster.js';
 import {renderAdminPage,detachAdmin} from './admin.js';
-import {renderRecruitRoster} from './admin-recruits.js';
+import {loadPrivateAthletes} from './admin-recruits.js';
 const app=document.querySelector('#app');
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validUrl=(v,allowHttp=false)=>{try{const u=new URL(String(v));return (u.protocol==='https:'||(allowHttp&&u.protocol==='http:'))&&!u.username&&!u.password&&!/(?:^|\.)(github\.com|github\.io|githubusercontent\.com)$/.test(u.hostname)?u.href:null;}catch{return null;}};
@@ -343,6 +343,7 @@ function renderHome(){
 }
 const rosterDivision=a=>a.graduation_year?'alumni':a.officialGrade==='大学院'?'graduate':String(a.grade??'');
 function rosterDivisionLabel(a){
+ if(a.privateSlot)return t('privateRecruitLabel');
  const division=rosterDivision(a);
  return division==='alumni'?t('alumniGraduationYear',{year:a.graduation_year}):division==='graduate'?t('graduateStudent'):gradeName(a.grade);
 }
@@ -350,7 +351,7 @@ const blocks={'短距離':'blockSprint','中距離':'blockMiddle','長距離':'b
 function halfPreview(row,showSource=true){
  return row?`<span class="subline">${E(t('halfPreview',{time:row.time}))} ${showSource?sourceLink(row.source):''}</span>`:'';
 }
-function athleteRows(rows){return rows.map(a=>`<tr><td><a data-roster-profile href="#athletes?name=${encodeURIComponent(a.name)}">${E(officialAthleteName(a.name))}</a>${ekidenRoleBadge(a.name)} ${watchStar(a.name,t,E)}<span class="subline">${blocks[a.block]?`${E(t(blocks[a.block]))} · `:''}${E(rosterDivisionLabel(a))} · ${E(t({女:'female',男:'male'}[a.gender]||'notRecorded'))}</span></td><td class="mono">${E(a.pb1500||'—')}</td><td class="mono">${E(a.pb5000||'—')}</td><td class="mono">${E(a.pb10000||'—')}</td><td class="mono">${E(a.pbHalf||'—')}${halfPreview(a._halfPreview,false)}</td><td>${sourceLink(a.clubSource,t('officialAthleteProfile'))||'—'}</td></tr>`).join('');}
+function athleteRows(rows){return rows.map(a=>`<tr><td><a data-roster-profile href="#athletes?${a.privateSlot?'recruit='+a.privateSlot:'name='+encodeURIComponent(a.name)}">${E(a.privateSlot?a.name:officialAthleteName(a.name))}</a>${a.privateSlot?'':ekidenRoleBadge(a.name)+' '+watchStar(a.name,t,E)}<span class="subline">${blocks[a.block]?`${E(t(blocks[a.block]))} · `:''}${E(rosterDivisionLabel(a))} · ${E(t({女:'female',男:'male'}[a.gender]||'notRecorded'))}</span></td><td class="mono">${E(a.pb1500||'—')}</td><td class="mono">${E(a.pb5000||'—')}</td><td class="mono">${E(a.pb10000||'—')}</td><td class="mono">${E(a.pbHalf||'—')}${halfPreview(a._halfPreview,false)}</td><td>${sourceLink(a.clubSource,t('officialAthleteProfile'))||'—'}</td></tr>`).join('');}
 const longDistanceRosterNames=new Set(OFFICIAL_LONG_DISTANCE_ROSTER.map(member=>nameSearch(member.name)));
 const isCurrentLongDistance=a=>rosterDivision(a)!=='alumni'&&longDistanceRosterNames.has(nameSearch(a.name));
 let filter={q:'',grade:'all',gender:'all',metric:'pb5000'};
@@ -361,7 +362,10 @@ function renderAthleteTable(){
  const rows=athletes().filter(a=>(!query||matchesAthleteSearch(a.name,query))&&
    (filter.grade==='all'||rosterDivision(a)===filter.grade)&&(filter.gender==='all'||a.gender===filter.gender));
  rows.sort((a,b)=>parseTime(a[filter.metric])-parseTime(b[filter.metric]));
- const students=rows.filter(isCurrentLongDistance);
+ const privateRows=(studentBody.privateAthletes||[]).filter(a=>filter.grade==='all'&&filter.gender!=='女'&&
+   (!query||nameSearch(a.name+' '+a.high_school).includes(nameSearch(query))));
+ const students=[...rows.filter(isCurrentLongDistance),...privateRows]
+   .sort((a,b)=>parseTime(a[filter.metric])-parseTime(b[filter.metric]));
  const alumni=rows.filter(a=>rosterDivision(a)==='alumni'&&String(a.graduation_year)===DATA_SNAPSHOT.slice(0,4));
  for(const [prefix,body,entries] of [['athlete',studentBody,students],['ob',document.querySelector('#ob-rows'),alumni]]){
    document.querySelector(`#${prefix}-section`).hidden=!entries.length;
@@ -449,9 +453,9 @@ function ekidenRoleBadge(name,withSource=false){
  const label=t(role);
  return ` <span class="tag">${withSource?sourceLink(ekidenLeadershipSource,label):E(label)}</span>`;
 }
-function profileDetail(name,records,raceEntries,requestedEvent){
- const a=athlete(name)||{name};
- const reading=a.reading||athleteGuide(name)?.[1];
+function profileDetail(name,records,raceEntries,requestedEvent,privateAthlete){
+ const a=privateAthlete||athlete(name)||{name};
+ const reading=privateAthlete?'':a.reading||athleteGuide(name)?.[1];
  const hometownKey=a.hometown?.trim()?'hometown':'home_prefecture';
  const basics=[['middleSchoolProfile','middle_school'],['school','high_school'],['birthday','birthday'],...(a.affiliation?[['athleteAffiliation','affiliation']]:[]),['birthplace','birthplace'],['hometown',hometownKey],['height','height_cm','cm'],['weight','weight_kg','kg']];
  const mainEvent=recordLabel(a.mainEvent);
@@ -460,11 +464,11 @@ function profileDetail(name,records,raceEntries,requestedEvent){
  for(const [event,key] of standard){
    if(a[key])metrics.set(event,{event,time:a[key],source:a._pbSources?.[key],preview:key==='pbHalf'?a._halfPreview:null});
  }
- const specialty=[...specialtyPbs(name),...records.filter(row=>row.pb&&recordLabel(row.event)==='マラソン')];
+ const specialty=privateAthlete?privateAthlete.privateBests:[...specialtyPbs(name),...records.filter(row=>row.pb&&recordLabel(row.event)==='マラソン')];
  for(const row of specialty){
    const event=recordLabel(row.event);
    const seconds=parseTime(row.time);
-   if(!event||!Number.isFinite(seconds)||seconds<=0)continue;
+   if(!event||!Number.isFinite(seconds)||seconds<=0||privateAthlete&&!profileGrowthEvents.includes(event))continue;
    const previous=metrics.get(event);
    if(!previous||seconds<parseTime(previous.time)){
      metrics.set(event,{event,time:row.time,source:row.source});
@@ -496,15 +500,15 @@ function profileDetail(name,records,raceEntries,requestedEvent){
  const field=a.pb5000?'pb5000':a.pb10000?'pb10000':'pb1500';
  const valid=athletes().filter(row=>row.gender===a.gender&&Number.isFinite(parseTime(row[field])))
    .sort((x,y)=>parseTime(x[field])-parseTime(y[field]));
- const pos=valid.findIndex(row=>row.name===name)+1;
- const ranks=worldRankings(name);
- const comparison=verifiedContext(name);
+ const pos=privateAthlete?0:valid.findIndex(row=>row.name===name)+1;
+ const ranks=privateAthlete?[]:worldRankings(name);
+ const comparison=privateAthlete?'':verifiedContext(name);
  const basicRows=[
    ...basics.map(([label,key,unit])=>[label,a[key]&&[a[key],unit].filter(Boolean).join(' '),a._profileSources?.[key]]),
    ['graduated',a.graduation_year,a.graduation_source],
-   ['dataUpdated',a.updated_at?.slice(0,10)||DATA_SNAPSHOT,a.source_url]
+   ['dataUpdated',a.updated_at?.slice(0,10)||(privateAthlete?'':DATA_SNAPSHOT),a.source_url]
  ];
- return `<header class="athlete-profile-heading"><h1>${E(officialAthleteName(name))}${ekidenRoleBadge(a.name,true)}</h1>
+ return `<header class="athlete-profile-heading"><h1>${E(privateAthlete?name:officialAthleteName(name))}${privateAthlete?'':ekidenRoleBadge(a.name,true)}</h1>
  ${reading?`<p class="athlete-reading"><span lang="ja">${E(reading)}</span></p>`:''}
  <p>${E([rosterDivisionLabel(a),a.gender?t({女:'female',男:'male'}[a.gender]||'notRecorded'):'',blocks[a.block]?t(blocks[a.block]):'',mainEvent].filter(Boolean).join(' · '))} ${sourceLink(a.clubSource)}</p></header>
  <div class="athlete-profile-panels">
@@ -512,7 +516,7 @@ function profileDetail(name,records,raceEntries,requestedEvent){
  <h2 id="athlete-basics-title">${E(t('athleteBasicsTitle'))}</h2>
  <dl>${basicRows.filter(([,value])=>value).map(([label,value,source])=>`<div><dt>${E(t(label))}</dt>
  <dd>${E(value)} ${sourceLink(source)}</dd></div>`).join('')}</dl>
- ${renderAthleteSocialLinks(name)}
+ ${privateAthlete?'':renderAthleteSocialLinks(name)}
  </section>
  <section class="detail-panel athlete-overview" aria-labelledby="athlete-overview-title">
  <h2 id="athlete-overview-title">${E(t('athleteOverviewTitle'))}</h2>
@@ -529,7 +533,7 @@ function profileDetail(name,records,raceEntries,requestedEvent){
  <span>${E(t('rankingPoints'))} <b>${E(row.ranking_points??'—')}</b></span>
  <small>${E(t('rankingDate'))} ${E(row.ranking_date)} · ${sourceLink(row.source_url,t('worldRankingSource'))} ${sourceLink(row.asia_source_url,t('asiaRankingSource'))}</small></div>`).join('')}</section>`:''}
  ${recentCard||ekidenCard?`<div class="athlete-overview-results">${recentCard}${ekidenCard}</div>`:''}
- ${renderAthleteHighlights(name,records)}
+ ${privateAthlete?'':renderAthleteHighlights(name,records)}
  ${comparison||pos||ranks.length?`<details class="overview-profile-details"><summary>${E(t('athleteOverviewDetails'))}</summary>
  ${comparison}${pos?`<p>${E(t('athleteMetric'))} · ${E(t('internalTag',{rank:pos,total:valid.length}))}</p><p>${E(t('internalSort'))}</p>`:''}
  ${ranks.length?`<p>${E(t('globalNote'))} ${E(t('termWorldDesc'))}</p>`:''}
@@ -609,9 +613,32 @@ function renderAthleteEkiden(entries){
  return `<section class="section"><h2>${E(t('navEkiden'))}</h2>${table(best)}
  ${remaining.length?`<details class="athlete-ekiden-more"><summary>${E(t('athleteEkidenMore',{count:remaining.length}))}</summary>${table(remaining)}</details>`:''}</section>`;
 }
+let watchingRosterAuth=false;
+function loadRosterPrivateAthletes(db,slot){
+ if(!watchingRosterAuth){
+   db.auth.onAuthStateChange(event=>{
+     if(event==='SIGNED_OUT'&&routeHead()==='athletes')queueMicrotask(render);
+   });
+   watchingRosterAuth=true;
+ }
+ return loadPrivateAthletes(db,slot);
+}
+function privateAthleteProfile(a,back){
+ const headers=['date','meet','event','resultMark','rank','affiliation','source'];
+ return `<a class="btn btn-sm" href="${E(back)}">← ${E(t('navAthletes'))}</a>
+ ${profileDetail(a.name,a.chartRecords,[],undefined,a)}
+ <section class="section"><h2>${E(t('athleteResults'))}</h2>
+ ${a.records.length?`<div class="table-wrap"><table class="data-table">
+ <thead><tr>${headers.map(key=>`<th scope="col">${E(t(key))}</th>`).join('')}</tr></thead>
+ <tbody>${[...a.records].sort((a,b)=>b.originalDate.localeCompare(a.originalDate)).map(row=>`<tr>
+ ${[row.originalDate,row.meet,row.event,row.time,row.rank,row.affiliation].map((value,i)=>`<td${i===3?' class="mono"':''}>${E(value)}</td>`).join('')}
+ <td>${E(row.source?row.check.replace(' · '+row.source,''):row.check)} ${sourceLink(row.source)}</td></tr>`).join('')}</tbody>
+ </table></div>`:`<p>${E(t('empty'))}</p>`}</section>`;
+}
 function renderAthletes(){
  const params=routeParams();
  if(params.has('watch'))return `<section id="athlete-watch" class="wrap section">${renderWatchPage({t,E,sourceLink,raceName})}</section>`;
+ if(params.has('recruit'))return `<section class="wrap section" id="private-athlete"><p role="status">${E(t('loading'))}</p></section>`;
  const name=params.get('name');
  const watchLink=`<a class="btn btn-sm" href="#athletes?watch=1">${E(t('watchTitle'))} →</a>`;
  if(name){
@@ -633,7 +660,7 @@ function renderAthletes(){
  ${known||records.length||honors.length?`<section class="section"><h2>${E(t('athleteResults'))}</h2><p class="muted">${E(t('athleteResultsCoverage'))}</p>${resultPanel(records,false)}</section>`:''}
  </section>`;
  }
- return pageIntro('navTitleAthletes','athletesDesc')+`<div class="wrap section"><div class="filterbar"><label class="field">${E(t('search'))}<input id="filter-q" type="search" value="${E(filter.q)}" placeholder="${E(t('searchPlace'))}"></label><label class="field">${E(t('filterRosterDivision'))}<select id="filter-grade"><option value="all">${E(t('all'))}</option>${[1,2,3,4].map(n=>`<option value="${n}" ${filter.grade===String(n)?'selected':''}>${E(gradeName(n))}</option>`).join('')}<option value="graduate" ${filter.grade==='graduate'?'selected':''}>${E(t('graduateStudent'))}</option><option value="alumni" ${filter.grade==='alumni'?'selected':''}>${E(t('alumni'))}</option></select></label><label class="field">${E(t('filterGender'))}<select id="filter-gender"><option value="all">${E(t('all'))}</option><option value="男">${E(t('male'))}</option><option value="女">${E(t('female'))}</option></select></label><label class="field">${E(t('filterEvent'))}<select id="filter-metric">${[['pb5000','5000m'],['pb10000','10000m'],['pb1500','1500m'],['pbHalf','ハーフマラソン']].map(([v,l])=>`<option value="${v}" ${filter.metric===v?'selected':''}>${l}</option>`).join('')}</select></label></div><p>${E(t('athleteRosterBasis'))} ${sourceLink(OFFICIAL_LONG_DISTANCE_SOURCE)}</p>${rosterSection('athlete','currentClubAthletes')}${rosterSection('ob','alumni')}<p id="athlete-empty" role="status" hidden></p><div id="empty-roster-actions"></div><section id="recruit-roster" class="roster-section" aria-labelledby="recruit-roster-title" hidden></section><div class="note">${E(t('sourceFallback'))} · ${E(t('rankDisclosure'))}</div></div>`;}
+ return pageIntro('navTitleAthletes','athletesDesc')+`<div class="wrap section"><div class="filterbar"><label class="field">${E(t('search'))}<input id="filter-q" type="search" value="${E(filter.q)}" placeholder="${E(t('searchPlace'))}"></label><label class="field">${E(t('filterRosterDivision'))}<select id="filter-grade"><option value="all">${E(t('all'))}</option>${[1,2,3,4].map(n=>`<option value="${n}" ${filter.grade===String(n)?'selected':''}>${E(gradeName(n))}</option>`).join('')}<option value="graduate" ${filter.grade==='graduate'?'selected':''}>${E(t('graduateStudent'))}</option><option value="alumni" ${filter.grade==='alumni'?'selected':''}>${E(t('alumni'))}</option></select></label><label class="field">${E(t('filterGender'))}<select id="filter-gender"><option value="all">${E(t('all'))}</option><option value="男">${E(t('male'))}</option><option value="女">${E(t('female'))}</option></select></label><label class="field">${E(t('filterEvent'))}<select id="filter-metric">${[['pb5000','5000m'],['pb10000','10000m'],['pb1500','1500m'],['pbHalf','ハーフマラソン']].map(([v,l])=>`<option value="${v}" ${filter.metric===v?'selected':''}>${l}</option>`).join('')}</select></label></div><p>${E(t('athleteRosterBasis'))} ${sourceLink(OFFICIAL_LONG_DISTANCE_SOURCE)}</p>${rosterSection('athlete','currentClubAthletes')}${rosterSection('ob','alumni')}<p id="athlete-empty" role="status" hidden></p><div id="empty-roster-actions"></div><div class="note">${E(t('sourceFallback'))} · ${E(t('rankDisclosure'))}</div></div>`;}
 function renderSectionRecords(){
  const records=sectionRecords().filter(row=>raceFilters.race==='all'||row.race===raceFilters.race);
  if(!records.length)return '';
@@ -1074,7 +1101,7 @@ async function render(){try{cancelForumRender();preferPathUrl();detachAdmin();ca
  app.innerHTML=pageIntro('submissionTitle','submissionIntro')+`<section class="wrap section" id="submission-root"><p role="status">${E(t('loading'))}</p></section>`;
  await renderSubmissions(document.querySelector('#submission-root'),{t,E,sourceLink,toast});
  return;
-}const isRoster=current==='athletes'&&!params.has('name')&&!params.has('watch');
+}const isRoster=current==='athletes'&&!params.has('name')&&!params.has('watch')&&!params.has('recruit');
  const rosterTop=isRoster
    ? (app.querySelector('#filter-grade')?window.scrollY:params.get('returnScroll')??history.state?.atlasRosterScroll)
    : null;
@@ -1093,8 +1120,26 @@ if(current==='athletes'){
  if(gender){
    gender.value=filter.gender;
    renderAthleteTable();
-   const recruits=app.querySelector('#recruit-roster');
-   getDb().then(db=>renderRecruitRoster(recruits,db,{t,E})).catch(()=>{});
+   const body=app.querySelector('#athlete-rows');
+   getDb().then(db=>loadRosterPrivateAthletes(db)).then(rows=>{
+     if(!rows.length||!body.isConnected)return;
+     body.privateAthletes=rows;
+     renderAthleteTable();
+     if(rosterTop!=null&&Number.isFinite(Number(rosterTop)))window.scrollTo({top:Number(rosterTop),behavior:'instant'});
+   }).catch(()=>{});
+ }
+ else if(params.has('recruit')){
+   const root=app.querySelector('#private-athlete');
+   if(root){
+     const top=params.get('rosterScroll');
+     const back=top&&/^\d+$/.test(top)?'#athletes?returnScroll='+top:'#athletes';
+     const unavailable=()=>{if(root.isConnected)root.innerHTML=`<a class="btn btn-sm" href="#athletes">← ${E(t('navAthletes'))}</a><p role="status">${E(t('empty'))}</p>`;};
+     getDb().then(db=>loadRosterPrivateAthletes(db,params.get('recruit'))).then(([a])=>{
+       if(!root.isConnected)return;
+       if(!a){unavailable();return;}
+       root.innerHTML=privateAthleteProfile(a,back);
+     }).catch(unavailable);
+   }
  }
  else if(dataLoaded){
    restoreResultView();
@@ -1187,7 +1232,7 @@ window.addEventListener('hashchange',event=>{
  const previousRoute=oldHash.split('?')[0];
  const params=new URLSearchParams(newHash.split('?')[1]);
  const rosterReturn=routeHead()==='athletes'&&!routeParams().has('name')&&
-   !routeParams().has('watch')&&Number.isFinite(history.state?.atlasRosterScroll);
+   !routeParams().has('watch')&&!routeParams().has('recruit')&&Number.isFinite(history.state?.atlasRosterScroll);
  const hasScrollTarget=rosterReturn||params.has('resultRow')||params.has('returnScroll')||
    (route==='#guide'&&params.has('official'))||
    (['#home','#guide'].includes(route)&&params.has('diary'));

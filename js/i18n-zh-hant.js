@@ -596,6 +596,7 @@ export default {
   "adminTabManaged": "內容編輯",
   "adminTabRankings": "世界排名",
   "adminTabAudit": "操作記錄",
+  "privateRecruitLabel": "2027 年新生 · 僅管理員可見",
   "adminTabRecruits": "2027 年新生籌備",
   "adminRecruitEdit": "編輯新生草稿",
   "adminRecruitIntro": "此處僅限管理員。每位新生可儲存姓名、出身高中、成績和來源筆記。",

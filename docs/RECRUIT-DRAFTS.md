@@ -1,6 +1,6 @@
 # 2027 intake drafts
 
-The Atlas admin page has four draft slots for the 2027 intake. Each holds a name, school, and notes for marks and source links. Drafts are separate from the public roster and results. The frontend fetches them only from the admin tab. There is no publication action.
+The 2027 intake has four private slots for names, schools, results and sources. Atlas admins see these entries in the standard roster and can open individual profiles. Both views fetch the records only after the existing admin authorization check. The draft editing tab has been removed.
 
 ## Migration review
 
@@ -10,8 +10,8 @@ Before applying to production, verify the following in the test environment.
 
 - Signed-out users cannot read or write draft rows via the API.
 - Signed-in users without the Atlas admin grant cannot see or write rows.
-- A signed-in Atlas admin can save a slot, reload it, and edit it.
-- The public roster and search do not display any draft.
+- A signed-in Atlas admin can see populated slots in the roster and open their results.
+- The roster, search and direct profile links reveal no private entries to guests or ordinary members.
 - Saving to a slot outside 1–4 fails.
 
 Production changes require owner review and approval. Store only draft data needed for the archive.
@@ -24,4 +24,4 @@ Revoke client access while retaining saved drafts for later recovery.
 REVOKE SELECT, INSERT, UPDATE ON public.wsd_atlas_recruit_drafts FROM authenticated;
 ```
 
-Revert the frontend change to remove the tab. To re-enable a retained table after review, restore the three grants with the RLS policy in place.
+Revert the private roster integration to remove the roster entries and profile routes. To re-enable a retained table after review, restore the three grants with the RLS policy in place.
