@@ -27,6 +27,7 @@ export async function renderAdminPage(root,ctx){adminRoot=root;context=ctx;
      return;
    }
    const params=routeParams();
+   if(params.has('recruits'))tab='recruits';
    const from=params.get('from');
    const returnToProfile=from?.startsWith('#athletes?')&&new URLSearchParams(from.slice(10)).has('name')?from:'';
    const submissionId=params.get('submission');
