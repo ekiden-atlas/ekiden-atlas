@@ -18,6 +18,7 @@ const world='U20世界陸上競技選手権大会（リマ）';
 
 // The support blog lists meets and marks, but generally omits finishing positions.
 const races=[
+ ['2025-03-29','5000m','13:59.73','モーリー・プラント・ミート','決勝',16,'https://worldathletics.org/competition/calendar-results/results/7216747?eventId=10229609'],
  ['2022-05-14','800m','2:01.95',east,'オープン決勝',2,east2022Results+'#page=27','primary','2022-05-15'],
  ['2022-05-13','1500m','4:10.97',east,'予選1組・決勝進出',3,east2022Results+'#page=11'],
  ['2022-05-13','1500m','4:06.22',east,'決勝',6,east2022Results+'#page=11'],
@@ -66,7 +67,7 @@ const races=[
 export const SASAKI_SCHOOL_RESULTS=races.map(([date,event,time,meet,stage='',rank=null,source=blog,verification=source===blog?'cited':'primary',idDate=date])=>{
  const year=Number(date.slice(0,4));
  return {id:`sasaki-school-${idDate}-${event}-${time.replace(/[:.]/g,'-')}`,name:'佐々木 哲',
-   year,date,gradeAtRace:year-2021,status:'highSchool',unit:'佐久長聖高等学校',meet,event,time,stage,rank,source,
+   year,date,gradeAtRace:Math.min(year-2021,3),status:'highSchool',unit:'佐久長聖高等学校',meet,event,time,stage,rank,source,
    verification};
 });
 
