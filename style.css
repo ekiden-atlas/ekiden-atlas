@@ -427,6 +427,7 @@ html[lang="zh-Hant"] .footer-identity {
 .team-table th[scope="row"] { text-align: start; }
 .team-table small { display: block; }
 .team-table .mono { white-space: nowrap; }
+#team-print[hidden] { display: none; }
 .team-credit { font-size: .85rem; }
 
 @media print {
