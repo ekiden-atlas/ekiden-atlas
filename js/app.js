@@ -1073,7 +1073,11 @@ async function render(){try{cancelForumRender();preferPathUrl();detachAdmin();ca
  app.innerHTML=pageIntro('submissionTitle','submissionIntro')+`<section class="wrap section" id="submission-root"><p role="status">${E(t('loading'))}</p></section>`;
  await renderSubmissions(document.querySelector('#submission-root'),{t,E,sourceLink,toast});
  return;
-}if(current==='home')app.innerHTML=renderHome();if(current==='athletes')app.innerHTML=renderAthletes();if(current==='schedule')app.innerHTML=renderSchedule();if(current==='results'){app.innerHTML=renderResults();restoreResultView();updateResults();}applyArchiveRoute(tab);if(current==='archive')app.innerHTML=renderArchive(tab);if(current==='guide'){
+}const isRoster=current==='athletes'&&!params.has('name')&&!params.has('watch');
+ const rosterTop=isRoster
+   ? (app.querySelector('#filter-grade')?window.scrollY:params.get('returnScroll')??history.state?.atlasRosterScroll)
+   : null;
+ if(current==='home')app.innerHTML=renderHome();if(current==='athletes')app.innerHTML=renderAthletes();if(current==='schedule')app.innerHTML=renderSchedule();if(current==='results'){app.innerHTML=renderResults();restoreResultView();updateResults();}applyArchiveRoute(tab);if(current==='archive')app.innerHTML=renderArchive(tab);if(current==='guide'){
  app.innerHTML=renderGuide();
  if(routeParams().has('official')){
    document.querySelector('#official-links-title').scrollIntoView();
@@ -1100,7 +1104,11 @@ if(current==='athletes'){
    }
  }
 }
-scrollToSubmissionOrigin();
+if(isRoster&&rosterTop!=null&&Number.isFinite(Number(rosterTop))&&Number(rosterTop)>=0){
+ window.scrollTo({top:Number(rosterTop),behavior:'instant'});
+}else{
+ scrollToSubmissionOrigin();
+}
 if(current==='archive'){
  if(tab==='ekiden'){
    document.querySelector('#race-type').value=raceFilters.race;
@@ -1172,7 +1180,9 @@ window.addEventListener('hashchange',event=>{
  const route=newHash.split('?')[0];
  const previousRoute=oldHash.split('?')[0];
  const params=new URLSearchParams(newHash.split('?')[1]);
- const hasScrollTarget=params.has('resultRow')||params.has('returnScroll')||
+ const rosterReturn=routeHead()==='athletes'&&!routeParams().has('name')&&
+   !routeParams().has('watch')&&Number.isFinite(history.state?.atlasRosterScroll);
+ const hasScrollTarget=rosterReturn||params.has('resultRow')||params.has('returnScroll')||
    (route==='#guide'&&params.has('official'))||
    (['#home','#guide'].includes(route)&&params.has('diary'));
  const athleteProfile=hash=>hash.split('?')[0]==='#athletes'&&new URLSearchParams(hash.split('?')[1]).has('name');
@@ -1227,7 +1237,9 @@ document.addEventListener('click',e=>{
  if(profileLink&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
    const destination=new URL(profileLink.href);
    const params=new URLSearchParams(destination.hash.split('?')[1]);
-   params.set('rosterScroll',String(Math.max(0,Math.round(window.scrollY))));
+   const top=Math.max(0,Math.round(window.scrollY));
+   history.replaceState({...history.state,atlasRosterScroll:top},'');
+   params.set('rosterScroll',String(top));
    profileLink.hash='athletes?'+params;
  }
  const feedbackLink=e.target.closest('a[href="#feedback-form"]');
