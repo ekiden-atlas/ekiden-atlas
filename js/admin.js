@@ -1,3 +1,4 @@
+import {matchesAthleteSearch} from './athlete-search.js';
 import {renderRecruitDrafts} from './admin-recruits.js';
 import {submissionBadgeMarkup,watchSubmissionBadge} from './submission-badge.js';
 import {OFFICIAL_LONG_DISTANCE_ROSTER} from '../data/official-club-roster.js';
@@ -149,15 +150,57 @@ function managedPane(){
  const savedRows=state.managed.filter(row=>row.kind===kind);
  const resultsByKey=kind==='result'?new Map(templates.map(row=>[row.key,row.payload])):null;
  const previousList=area.querySelector('[data-saved-kind]');
+ const baseQuery=previousList?.dataset.savedKind===kind?area.querySelector('#admin-base-search')?.value||'':'';
  const listScroll=previousList?.dataset.savedKind===kind?previousList.scrollTop:0;
 area.innerHTML=`${!deployed?`<div class="notice"><strong>${E(t('adminMigration'))}</strong><p>${E(t('adminMigrationHelp'))}</p></div>`:''}<div class="split"><div><div class="card-top"><h3>${E(t('adminEditedRecords'))}</h3><button id="admin-new" class="btn btn-sm" type="button" ${deployed?'':'disabled'}>${E(t('adminCreate'))}</button></div><div class="admin-list" data-saved-kind="${E(kind)}">${savedRows.map(row=>`<button type="button" data-edit-kind="${E(row.kind)}" data-edit-key="${E(row.record_key)}" aria-pressed="${row===chosen}">${E(savedRecordLabel(row,resultsByKey?.get(row.record_key)))}${row.is_deleted?' · '+E(t('adminDeleted')):''}</button>`).join('')||`<p class="empty">${E(t('empty'))}</p>`}</div>${officialProfiles.length?`<h3>${E(t('adminOfficialRoster'))} · ${officialProfiles.length}</h3>
- <div class="admin-list">${officialProfiles.map(profile=>`<button type="button" data-profile-key="${E(profile.key)}">${E(profile.label)} · ${E(profile.payload.block)}</button>`).join('')}</div>`:''}</div><div><form id="admin-content-form" class="admin-form"><label class="field">${E(t('adminSelectType'))}<select name="kind" required ${chosen?'disabled':''}>${KINDS.map(k=>`<option value="${k}" ${value.kind===k?'selected':''}>${E(t(KIND_LABELS[k]||'adminSelectType'))}</option>`).join('')}</select></label>${!chosen?`<label class="field">${E(t('adminUseBase'))}<select id="admin-base-chooser"><option value="">${E(t('adminPickBase'))}</option>${templates.map((r,i)=>`<option value="${i}" ${r.key===prefill?.key?'selected':''}>${E(r.label)}</option>`).join('')}</select></label>`:''}${structured?'':`<label class="field">${E(t('adminKey'))}<input name="record_key" value="${E(value.record_key)}" required minlength="2" maxlength="180" ${chosen?'readonly':''}></label>`}<label class="field">${E(t(structured?'adminOfficialSource':'adminSource'))}<input name="source_url" type="url" required pattern="${kind==='result'?'https?':'https'}://.*" value="${E(value.source_url)}" placeholder="https://…"></label>${structured?raceFields(kind,payload,context):`<label class="field">${E(t('adminPayload'))}<textarea name="payload" required spellcheck="false">${E(JSON.stringify(value.payload,null,2))}</textarea></label>`}<div class="admin-actions"><button class="btn btn-primary" type="submit" ${deployed?'':'disabled'}>${E(t(kind==='result'?'adminPublishResult':'adminSave'))}</button><button class="btn btn-danger" type="button" id="admin-delete" ${deployed&&(chosen||prefill?.source)&&!value.is_deleted?'':'disabled'}>${E(t('adminDelete'))}</button><button class="btn" type="button" id="admin-restore" ${deployed&&chosen&&value.is_deleted?'':'disabled'}>${E(t('adminRestore'))}</button><button class="btn" type="button" id="admin-cancel">${E(t('adminCancel'))}</button></div><p id="admin-form-msg" role="status"></p></form></div></div>`;
+ <div class="admin-list">${officialProfiles.map(profile=>`<button type="button" data-profile-key="${E(profile.key)}">${E(profile.label)} · ${E(profile.payload.block)}</button>`).join('')}</div>`:''}</div><div><form id="admin-content-form" class="admin-form"><label class="field">${E(t('adminSelectType'))}<select name="kind" required ${chosen?'disabled':''}>${KINDS.map(k=>`<option value="${k}" ${value.kind===k?'selected':''}>${E(t(KIND_LABELS[k]||'adminSelectType'))}</option>`).join('')}</select></label>${!chosen?`<label class="field">${E(t('adminSearchBase'))}<input id="admin-base-search" type="search" value="${E(baseQuery)}" placeholder="${E(t('adminSearchBaseHint'))}" aria-controls="admin-base-chooser"></label><label class="field">${E(t('adminUseBase'))}<select id="admin-base-chooser" aria-describedby="admin-base-count"></select></label><small id="admin-base-count" role="status"></small>`:''}${structured?'':`<label class="field">${E(t('adminKey'))}<input name="record_key" value="${E(value.record_key)}" required minlength="2" maxlength="180" ${chosen?'readonly':''}></label>`}<label class="field">${E(t(structured?'adminOfficialSource':'adminSource'))}<input name="source_url" type="url" required pattern="${kind==='result'?'https?':'https'}://.*" value="${E(value.source_url)}" placeholder="https://…"></label>${structured?raceFields(kind,payload,context):`<label class="field">${E(t('adminPayload'))}<textarea name="payload" required spellcheck="false">${E(JSON.stringify(value.payload,null,2))}</textarea></label>`}<div class="admin-actions"><button class="btn btn-primary" type="submit" ${deployed?'':'disabled'}>${E(t(kind==='result'?'adminPublishResult':'adminSave'))}</button><button class="btn btn-danger" type="button" id="admin-delete" ${deployed&&(chosen||prefill?.source)&&!value.is_deleted?'':'disabled'}>${E(t('adminDelete'))}</button><button class="btn" type="button" id="admin-restore" ${deployed&&chosen&&value.is_deleted?'':'disabled'}>${E(t('adminRestore'))}</button><button class="btn" type="button" id="admin-cancel">${E(t('adminCancel'))}</button></div><p id="admin-form-msg" role="status"></p></form></div></div>`;
 area.querySelector('[data-saved-kind]').scrollTop=listScroll;
 area.querySelector('#admin-new')?.addEventListener('click',()=>{current=null;prefill=null;managedPane();});
 area.querySelector('select[name=kind]')?.addEventListener('change',e=>{draftKind=e.target.value;current=null;prefill=null;managedPane();});
-area.querySelector('#admin-base-chooser')?.addEventListener('change',e=>{const item=e.target.value===''?null:templates[Number(e.target.value)];
-if(structured){prefill=item;managedPane();return;}
-if(!item)return;const form=area.querySelector('#admin-content-form');form.querySelector('[name=record_key]').value=item.key;form.querySelector('[name=payload]').value=JSON.stringify(item.payload,null,2);form.querySelector('[name=source_url]').value=item.source;});
+const search=area.querySelector('#admin-base-search');
+const chooser=area.querySelector('#admin-base-chooser');
+if(search&&chooser){
+ const limit=30;
+ const normalize=value=>value.normalize('NFKC').toLowerCase();
+ const indexed=templates.map((item,index)=>({item,index,label:normalize(item.label)}));
+ const refreshChoices=()=>{
+   const terms=normalize(search.value).trim().split(/\s+/).filter(Boolean);
+   const selected=chooser.value||String(templates.indexOf(prefill));
+   const matches=indexed.filter(({item,label})=>terms.every(term=>label.includes(term)||
+      matchesAthleteSearch(item.payload.name||'',term)));
+   const visible=matches.slice(0,limit);
+   const active=indexed[Number(selected)];
+   if(active&&!visible.includes(active)){
+     visible.unshift(active);
+     if(visible.length>limit)visible.pop();
+   }
+   chooser.innerHTML=`<option value="">${E(t(structured?'adminManualBase':'adminPickBase'))}</option>
+   ${visible.map(({item,index})=>`<option value="${index}">${E(item.label)}</option>`).join('')}`;
+   chooser.value=active?selected:'';
+   area.querySelector('#admin-base-count').textContent=matches.length>limit
+     ? t('adminBaseLimited',{limit,count:matches.length})
+     : t('adminBaseMatches',{count:matches.length});
+ };
+ search.addEventListener('input',refreshChoices);
+ search.addEventListener('keydown',event=>{
+   if(event.key==='Enter'){event.preventDefault();chooser.focus();}
+ });
+ refreshChoices();
+ chooser.addEventListener('change',()=>{
+   const item=chooser.value===''?null:templates[Number(chooser.value)];
+   if(structured){
+     prefill=item;
+     managedPane();
+     area.querySelector('#admin-base-chooser')?.focus({preventScroll:true});
+     return;
+   }
+   if(!item)return;
+   const form=area.querySelector('#admin-content-form');
+   form.querySelector('[name=record_key]').value=item.key;
+   form.querySelector('[name=payload]').value=JSON.stringify(item.payload,null,2);
+   form.querySelector('[name=source_url]').value=item.source;
+ });
+}
 area.querySelectorAll('[data-profile-key]').forEach(button=>button.onclick=()=>{
  const profile=officialProfiles.find(row=>row.key===button.dataset.profileKey);
  const saved=savedRows.find(row=>row.record_key===profile.key);
