@@ -21,7 +21,7 @@ import {ensureCatalog,getDb,isCatalogReady,loadData,serviceIssueKey,state,athlet
 import {meetLabel,meetEnglishLabel,recordLabel} from './record-names.js';
 import {DATA_SNAPSHOT} from '../data/roster.js';
 import {renderAdminPage,detachAdmin} from './admin.js';
-import {bindRecruitResultsEditor,loadPrivateAthletes} from './admin-recruits.js';
+import {bindRecruitResultsEditor,loadPrivateAthletes,recruitResultForDisplay} from './admin-recruits.js';
 const app=document.querySelector('#app');
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validUrl=(v,allowHttp=false)=>{try{const u=new URL(String(v));return (u.protocol==='https:'||(allowHttp&&u.protocol==='http:'))&&!u.username&&!u.password&&!/(?:^|\.)(github\.com|github\.io|githubusercontent\.com)$/.test(u.hostname)?u.href:null;}catch{return null;}};
@@ -623,7 +623,7 @@ function loadRosterPrivateAthletes(db,slot){
  return loadPrivateAthletes(db,slot);
 }
 function privateAthleteProfile(a,back){
- const headers=['date','meet','event','resultMark','rank','affiliation','source'];
+ const headers=['date','meet','event','resultMark','rank','resultStatus','source'];
  const years=new Map();
  for(const row of [...a.records].sort((a,b)=>b.originalDate.replaceAll('.','-').localeCompare(a.originalDate.replaceAll('.','-')))){
    const year=row.originalDate.slice(0,4);
@@ -639,9 +639,14 @@ function privateAthleteProfile(a,back){
  <div data-recruit-editor></div><p role="status" data-recruit-status></p>
  ${a.records.length?`<div class="table-wrap"><table class="data-table">
  <thead><tr>${headers.map(key=>`<th scope="col">${E(t(key))}</th>`).join('')}</tr></thead>
- <tbody>${[...years].map(([year,rows])=>resultGroupHeading(year,rows.length,headers.length)+rows.map(row=>`<tr>
- ${[row.originalDate,row.meet,row.event,row.time,row.rank,row.affiliation].map((value,i)=>`<td${i===3?' class="mono"':''}>${E(value)}</td>`).join('')}
- <td>${E(row.source?row.check.replace(' · '+row.source,''):row.check)} ${sourceLink(row.source)} <button type="button" class="btn btn-sm" data-recruit-action="${row.lineIndex}" aria-label="${E(t('recruitEditResult')+' · '+row.meet+' · '+row.originalDate+' · '+row.event)}">${E(t('recruitEditResult'))}</button></td></tr>`).join('')).join('')}</tbody>
+ <tbody>${[...years].map(([year,rows])=>resultGroupHeading(year,rows.length,headers.length)+rows.map(row=>{
+   const event=recordLabel(row.event);
+   const pb=row.verification==='primary'&&profileGrowthEvents.includes(event)&&
+     a.privateBests.some(best=>recordLabel(best.event)===event&&best.time===row.time);
+   const result=recruitResultForDisplay(row,{t,gradeName,pb});
+   return `<tr>${resultCells(result)}<td>${sourceLink(row.source)||'—'}
+   <div class="admin-actions"><button type="button" data-recruit-action="${row.lineIndex}" aria-label="${E(t('profileResultEdit')+' · '+row.meet+' · '+row.originalDate+' · '+row.event)}">${E(t('profileResultEdit'))}</button></div></td></tr>`;
+ }).join('')).join('')}</tbody>
  </table></div>`:`<p>${E(t('empty'))}</p>`}</section>`;
 }
 function renderAthletes(){
@@ -888,6 +893,12 @@ function resultPanel(records,showAthlete,name=''){
  <button id="result-prev" class="btn" type="button" disabled>${E(t('previousPage'))}</button>
  <button id="result-next" class="btn" type="button" disabled>${E(t('nextPage'))}</button></div>`;
 }
+function resultCells(r){
+ return `<td>${E(r.date||r.year||'—')}</td><td>${E(meetLabel(r.meet))}${meetEnglishLine(r.meet,r.meetEn)}<span class="subline">${E([r.location,r.unit].filter(Boolean).map(recordLabel).join(' · '))}</span></td>
+ <td>${E(r.event?recordLabel(r.event):'—')}<span class="subline">${E(recordLabel(r.stage))}</span></td><td class="mono">${E(r.time||'—')}${r.pb?' · PB':''}${r.markNote?`<span class="subline">${E(r.markNote)}</span>`:''}</td>
+ <td>${E(({冠军:'1',亚军:'2',季军:'3'})[r.rank]??r.rank??'—')}${r.japaneseRank?`<span class="subline">${E(t('japaneseResultRank',{rank:r.japaneseRank}))}</span>`:''}</td>
+ <td>${E(r.division||resultDivision(r))}</td>`;
+}
 function resultGroupHeading(label,count,colspan){
  return `<tr class="result-group-heading"><td colspan="${colspan}"><strong>${E(label)}</strong> · ${count}</td></tr>`;
 }
@@ -931,10 +942,7 @@ function updateResults(reset=false){
  currentGroup=key;
  return heading+`<tr data-result-row="${E(r.id)}">
  ${isProfile?'':`<td><a href="#athletes?name=${encodeURIComponent(r.name)}">${E(officialAthleteName(r.name))}</a></td>`}
- <td>${E(r.date||r.year||'—')}</td><td>${E(meetLabel(r.meet))}${meetEnglishLine(r.meet,r.meetEn)}<span class="subline">${E([r.location,r.unit].filter(Boolean).map(recordLabel).join(' · '))}</span></td>
- <td>${E(r.event?recordLabel(r.event):'—')}<span class="subline">${E(recordLabel(r.stage))}</span></td><td class="mono">${E(r.time||'—')}${r.pb?' · PB':''}</td>
- <td>${E(({冠军:'1',亚军:'2',季军:'3'})[r.rank]??r.rank??'—')}${r.japaneseRank?`<span class="subline">${E(t('japaneseResultRank',{rank:r.japaneseRank}))}</span>`:''}</td>
- <td>${E(resultDivision(r))}</td>
+ ${resultCells(r)}
  <td>${r._managed?E(t('resultManaged')):r.verification==='legacyEdit'?E(t('resultLegacyEdit')):r.verification==='contemporaryRecord'?E(t('resultContemporaryRecord')):r.verification==='userProvided'?E(t('resultUserProvided')):r.provisional?E(t('resultProvisional')):''}
  <span class="subline">${E(String(r._updatedAt||r.updated_at||state.official?.meta?.fetched||DATA_SNAPSHOT).slice(0,10))}</span>
  ${sourceLink(r.source)}${canManage?`<div class="admin-actions"><a href="${E(adminLink(r.id,'edit'))}">${E(t('profileResultEdit'))}</a><a href="${E(adminLink(r.id,'delete'))}">${E(t('profileResultDelete'))}</a></div>`:''}${state.submissionsReady&&!canManage?`<div><a href="${E(submissionLink(r.id))}">${E(t('submissionCorrection'))}</a></div>${state.resultRemovalsReady?`<div><a href="${E(submissionLink(r.id,true))}">${E(t('submissionRemoval'))}</a></div>`: ''}`:''}</td></tr>`;}).join('')||`<tr><td colspan="${colspan}">${E(t(records.length||state.officialOnline?'empty':'historyFailed'))}</td></tr>`;

@@ -175,3 +175,28 @@ export function bindRecruitResultsEditor(root,db,athlete,{t,E,toast,reload}){
    };
  });
 }
+
+// Translate the imported spreadsheet fields into the regular result columns.
+export function recruitResultForDisplay(row,{t,gradeName,pb}){
+ const affiliation=row.affiliation.normalize('NFKC');
+ const [,school,year]=/\(([^()]*)[・·]([^()]*)\)\s*$/.exec(affiliation)||[];
+ const grades={一:1,二:2,三:3,'1':1,'2':2,'3':3};
+ const academicYear=/(初|中学|高|高校)([一二三123])(?:年(?:生|級|级)?)?/.exec(year||'');
+ const status=academicYear&&(academicYear[1].startsWith('高')?'highSchool':'middleSchool');
+ const endGrade=/至(?:初|中学|高|高校)([一二三123])/.exec(year||'');
+ const startGrade=academicYear&&gradeName(grades[academicYear[2]]);
+ const division=endGrade&&status?t('schoolResultGrade',{school:t(status),grade:startGrade+'–'+gradeName(grades[endGrade[1]])}):'';
+ const rankText=row.rank.normalize('NFKC');
+ const finishRank=/(?:^|[\s;组組])(?:区[间間]|小組|小组|初一組|初一组|全国)?第\s*(\d+)(?:名|位)?(?=$|[\s;])/.exec(rankText)?.[1];
+ const rank=finishRank||
+   (/^\d+$/.test(rankText)?rankText:({'冠军':1,'亚军':2,'季军':3})[rankText]);
+ const heat=/第?(\d+)[组組]/.exec(rankText)?.[1];
+ const stages=[/決勝|决赛/.test(rankText)?t('recruitFinal'):'',heat?t('recruitHeat',{heat}):''].filter(Boolean);
+ if(/^\d+区/.test(row.event)&&rank)stages.push(t('recruitLegRank'));
+ const originalRecord=/(?:区[间間]新(?:纪录|紀錄|記録)|大会(?:纪录|紀錄|記録)|[^；;]+県(?:中学|高校)(?:纪录|紀錄|記録))/.exec(rankText)?.[0];
+ const markNote=originalRecord?.startsWith('区')?t('legNewRecord'):
+   originalRecord?.startsWith('大会')?t('recruitMeetRecord'):
+   originalRecord?.replace(/纪录|紀錄|記録/,t('recruitRecordSuffix'));
+ return {date:row.date||row.originalDate,meet:row.meet,event:row.event,unit:school||(year?'':affiliation),
+   time:row.time,pb,rank,stage:stages.join(' · '),status,grade:academicYear&&grades[academicYear[2]],division,markNote};
+}
