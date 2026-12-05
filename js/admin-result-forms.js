@@ -5,7 +5,7 @@ const statuses={student:'student',OB:'alumni',highSchool:'highSchool',middleScho
 export function raceFields(kind,payload,{t,E}){
  const field=(name,label,value='',attributes='')=>
    `<label class="field">${E(t(label))}<input name="${name}" value="${E(value)}" ${attributes}></label>`;
- if(kind==='athlete')return `${field('name','profile',payload.name,payload.name?'readonly':'required maxlength="120"')}
+ if(kind==='athlete')return `${field('name','adminAthlete',payload.name,payload.name?'readonly':'required maxlength="120"')}
  ${field('mainEvent','event',payload.mainEvent,'maxlength="80"')}
  ${field('middle_school','middleSchoolProfile',payload.middle_school,'maxlength="120"')}
  ${field('home_prefecture','homePrefecture',payload.home_prefecture,'maxlength="30"')}
@@ -24,7 +24,7 @@ export function raceFields(kind,payload,{t,E}){
  const date=field('date','date',payload.date||payload.year,'required inputmode="numeric" placeholder="YYYY-MM-DD"');
  if(kind==='result')return `${date}
  ${field('meet','meet',payload.meet,'required maxlength="240"')}
- ${field('name','profile',payload.name,'required maxlength="120" list="admin-athlete-options"')}${names}
+ ${field('name','adminAthlete',payload.name,'required maxlength="120" list="admin-athlete-options"')}${names}
  ${field('event','event',payload.event,'required maxlength="80" list="admin-event-options"')}
  <datalist id="admin-event-options">${options([...personalResults().map(row=>row.event),
  '100m','200m','400m','800m','1500m','5000m','10000m','100mH','110mH','400mH','3000mSC',
@@ -38,7 +38,7 @@ export function raceFields(kind,payload,{t,E}){
  <label><input name="pb" type="checkbox" ${payload.pb?'checked':''}> PB</label>`;
  const leg=(row={},index='')=>`<fieldset class="admin-race-leg" data-leg-index="${index}">
  ${field('leg','section',row.leg,'required type="number" min="1" max="99"')}
- ${field('runner','profile',row.name,'maxlength="120" list="admin-athlete-options"')}
+ ${field('runner','adminAthlete',row.name,'maxlength="120" list="admin-athlete-options"')}
  ${field('split','resultMark',row.time,'maxlength="30"')}
  ${field('km','adminLegDistance',row.km,'maxlength="20"')}
  ${field('legRank','legRank',row.rank,'type="number" min="1"')}
