@@ -258,6 +258,7 @@
   line-height: 1;
 }
 .footer-identity {
+  min-width: 0;
   --footer-serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif;
 }
 html[lang="zh-CN"] .footer-identity {
@@ -307,7 +308,7 @@ html[lang="zh-Hant"] .footer-identity {
   font-size: .8125rem;
   line-height: 1.8;
   line-break: strict;
-  word-break: keep-all;
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 .site-footer .disclaimer { margin-bottom: 1.15rem; }
@@ -352,8 +353,9 @@ html[lang="zh-Hant"] .footer-identity {
   letter-spacing: .08em;
   white-space: nowrap;
 }
-.footer-contact a { font-size: .8125rem; white-space: nowrap; }
+.footer-contact a { font-size: .8125rem; max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 620px) {
+  .footer-cols { grid-template-columns: minmax(0, 1fr); }
   .site-footer .footer-credit { column-gap: .5rem; }
   .footer-credit strong { font-size: 1.45rem; }
 }
