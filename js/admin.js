@@ -1,3 +1,4 @@
+import {renderRecruitDrafts} from './admin-recruits.js';
 import {submissionBadgeMarkup,watchSubmissionBadge} from './submission-badge.js';
 import {OFFICIAL_LONG_DISTANCE_ROSTER} from '../data/official-club-roster.js';
 import {KINDS,KIND_LABELS} from './admin-content-types.js';
@@ -97,8 +98,14 @@ export async function renderAdminPage(root,ctx){adminRoot=root;context=ctx;
    if(adminRoot===root)root.textContent=t(serviceIssueKey('adminFailed'));
  }
 }
-function tabsMarkup(){const {t,E}=context;const items=[['managed','adminTabManaged'],['rankings','adminTabRankings'],['audit','adminTabAudit']];return `<div class="admin-tabs" role="tablist">${items.map(([id,key])=>`<button role="tab" type="button" data-tab="${id}" aria-selected="${String(tab===id)}" class="${tab===id?'active':''}">${E(t(key))}</button>`).join('')}</div>`;}
-function showWork(){if(!adminRoot)return;const {t,E}=context;const root=adminRoot.querySelector('#admin-work');root.innerHTML=`<div class="notice">${E(t('adminSyncNotice'))}</div>${tabsMarkup()}<div id="admin-panel"></div>`;root.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{tab=btn.dataset.tab;showWork();}));if(tab==='managed')managedPane();if(tab==='rankings')rankPane();if(tab==='audit')auditPane();}
+function tabsMarkup(){const {t,E}=context;const items=[['managed','adminTabManaged'],['rankings','adminTabRankings'],['audit','adminTabAudit'],['recruits','adminTabRecruits']];return `<div class="admin-tabs" role="tablist">${items.map(([id,key])=>`<button role="tab" type="button" data-tab="${id}" aria-selected="${String(tab===id)}" class="${tab===id?'active':''}">${E(t(key))}</button>`).join('')}</div>`;}
+function showWork(){if(!adminRoot)return;const {t,E}=context;const root=adminRoot.querySelector('#admin-work');root.innerHTML=`<div class="notice">${E(t('adminSyncNotice'))}</div>${tabsMarkup()}<div id="admin-panel"></div>`;root.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{tab=btn.dataset.tab;showWork();}));if(tab==='managed')managedPane();if(tab==='rankings')rankPane();if(tab==='audit')auditPane();if(tab==='recruits'){
+ const panel=root.querySelector('#admin-panel');
+ panel.textContent=t('loading');
+ renderRecruitDrafts(panel,adminDb,context).catch(()=>{
+   if(panel.isConnected)panel.textContent=t('adminRecruitUnavailable');
+ });
+}}
 function selectedRecord(){return state.managed.find(x=>x.kind===current?.kind&&x.record_key===current?.record_key);}
 function sourceChoices(kind){
  const entry=(key,label,payload,source='')=>({key,label,payload,source:source||''});
