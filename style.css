@@ -450,7 +450,9 @@ html[lang="zh-Hant"] .footer-identity {
 .home-ob-ticker{background:#f5e9ed;color:var(--wine);border-bottom:1px solid var(--line)}
 .home-ob-ticker-inner{display:flex;align-items:center;gap:12px;padding-block:7px}
 .home-ob-ticker-window{flex:1;min-width:0;overflow:hidden}
-.home-ob-ticker-track{display:flex;width:max-content;animation:home-ob-scroll 26s linear infinite;font-size:.85rem}
+.home-ob-ticker-track{display:flex;width:max-content;animation:home-ob-scroll 26s linear infinite;font-size:.8rem;font-family:"Songti SC",STSong,SimSun,"Noto Serif SC",serif}
+html[lang="zh-Hant"] .home-ob-ticker-track{font-family:"Songti TC",PMingLiU,"Noto Serif TC",serif}
+html[lang="ja"] .home-ob-ticker-track{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 .home-ob-ticker-track span{padding-inline-end:4rem;white-space:nowrap}
 .home-ob-ticker.is-paused .home-ob-ticker-track{animation-play-state:paused}
 .home-ob-ticker button{color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;min-width:32px;min-height:32px}
