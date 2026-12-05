@@ -751,7 +751,7 @@ function renderTeamSummary(params){
  <option value="calendar"${calendar?' selected':''}>${E(t('teamCalendar'))}</option></select></label>
  <label class="field">${E(t('years'))}<select id="team-season">${options(seasons,season)}</select></label>
  <label class="field">${E(t('teamMonth'))}<select id="team-month">${options(months,cutoff)}</select></label>
- <button type="button" class="btn" id="team-print">${E(t('teamPrint'))}</button></div>
+ <button type="button" class="btn" id="team-print" hidden>${E(t('teamPrint'))}</button></div>
  <p>${E(t(growth?'growthTeamScope':'teamScope'))}</p>
  ${!growth&&language()==='zh'?`<p class="note">${E(t('teamSeasonExplanation'))}
  <a href="#results?season=2025&amp;period=academic&amp;month=2026-03">${E(t('teamKudoSeasonLink'))}</a></p>`:''}
