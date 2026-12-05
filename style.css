@@ -815,3 +815,5 @@ html[lang="ja"] .home-ob-ticker-track{font-family:"Hiragino Mincho ProN","Yu Min
    does not appear and then jump down when the page renders (layout shift).
    Rendered pages have no min-height, so the footer looks the same once loaded. */
 #app:empty,#app:has(> .loading:first-child),#app:has(> p.section[role="status"]:first-child){min-height:100vh}
+
+.admin-actions button[data-recruit-action]{appearance:none;border:0;background:none;padding:0;color:var(--wine);font:inherit;text-decoration:underline;cursor:pointer}
