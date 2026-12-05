@@ -19,7 +19,7 @@ export const VERIFIED_ROSTER_PROFILES = {
   "高舘 友杜":{"grade":1,"high_school":"千葉県立船橋東高等学校","_pbSources":{"pb1500":"https://waseda-ac.jp/team/member/detail/386","pb5000":"https://waseda-ac.jp/team/member/detail/386"},"pb1500":"3:53.3","pb5000":"14:29.29"},
   "新妻 遼己":{"grade":1,"high_school":"西脇工業高等学校","_pbSources":{"pb1500":"https://waseda-ac.jp/team/member/detail/392","pb5000":"https://waseda-ac.jp/team/member/detail/392"},"pb1500":"3:40.83","pb5000":"13:35.33"},
   "本田 桜二郎":{"grade":1,"high_school":"鳥取城北高校","_pbSources":{"pb1500":"https://waseda-ac.jp/team/member/detail/397","pb5000":"https://waseda-ac.jp/team/member/detail/397"},"pb1500":"3:37.53","pb5000":"13:32.61"},
-  "増子 陽太":{"grade":1,"high_school":"学校法人石川高等学校","_pbSources":{"pb1500":"https://waseda-ac.jp/team/member/detail/398","pb5000":"https://waseda-ac.jp/team/member/detail/398"},"pb1500":"3:45.00","pb5000":"13:20.35"},
+  "増子 陽太":{"grade":1,"high_school":"学校法人石川高等学校","_pbSources":{"pb1500":"https://worldathletics.org/athletes/japan/youta-mashiko-15050329","pb5000":"https://waseda-ac.jp/team/member/detail/398"},"pb1500":"3:45.72","pb5000":"13:20.35"},
   "若狭 奏汰":{"grade":1,"high_school":"滋賀県立草津東高等学校","_pbSources":{"pb5000":"https://waseda-ac.jp/team/member/detail/400","pb10000":"https://waseda-ac.jp/team/member/detail/400"},"pb5000":"14:29.39","pb10000":"30:20.59","pb1500":""},
   "和田 寛":{"grade":1,"high_school":"西武学園文理高等学校","_pbSources":{"pb1500":"https://waseda-ac.jp/team/member/detail/401","pb5000":"https://waseda-ac.jp/team/member/detail/401"},"pb1500":"3:56.24","pb5000":"14:22.16"}
 };
