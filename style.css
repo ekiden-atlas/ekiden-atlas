@@ -454,6 +454,13 @@ html[lang="zh-Hant"] .footer-identity {
 html[lang="zh-Hant"] .home-ob-ticker-track{font-family:"Songti TC",PMingLiU,"Noto Serif TC",serif}
 html[lang="ja"] .home-ob-ticker-track{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 .home-ob-ticker-track span{padding-inline-end:4rem;white-space:nowrap}
+@media (max-width:620px){
+ .home-ob-ticker-track{
+  font-size:.75rem;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+ }
+}
 .home-ob-ticker.is-paused .home-ob-ticker-track{animation-play-state:paused}
 .home-ob-ticker button{color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;min-width:32px;min-height:32px}
 @keyframes home-ob-scroll{to{transform:translateX(-50%)}}
