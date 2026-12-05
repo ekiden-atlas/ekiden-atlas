@@ -21,7 +21,7 @@ import {ensureCatalog,getDb,isCatalogReady,loadData,serviceIssueKey,state,athlet
 import {meetLabel,meetEnglishLabel,recordLabel} from './record-names.js';
 import {DATA_SNAPSHOT} from '../data/roster.js';
 import {renderAdminPage,detachAdmin} from './admin.js';
-import {loadPrivateAthletes} from './admin-recruits.js';
+import {bindRecruitResultsEditor,loadPrivateAthletes} from './admin-recruits.js';
 const app=document.querySelector('#app');
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validUrl=(v,allowHttp=false)=>{try{const u=new URL(String(v));return (u.protocol==='https:'||(allowHttp&&u.protocol==='http:'))&&!u.username&&!u.password&&!/(?:^|\.)(github\.com|github\.io|githubusercontent\.com)$/.test(u.hostname)?u.href:null;}catch{return null;}};
@@ -624,15 +624,19 @@ function loadRosterPrivateAthletes(db,slot){
  return loadPrivateAthletes(db,slot);
 }
 function privateAthleteProfile(a,back){
- const headers=['date','meet','event','resultMark','rank','affiliation','source'];
+ const headers=['date','meet','event','resultMark','rank','affiliation','source','recruitEditResult'];
  return `<a class="btn btn-sm" href="${E(back)}">← ${E(t('navAthletes'))}</a>
  ${profileDetail(a.name,a.chartRecords,[],undefined,a)}
  <section class="section"><h2>${E(t('athleteResults'))}</h2>
+ <div class="actions">
+ <button class="btn btn-sm" type="button" data-recruit-action="add">${E(t('recruitAddResult'))}</button>
+ <button class="btn btn-sm" type="button" data-recruit-action="import">${E(t('recruitImport'))}</button></div>
+ <div data-recruit-editor></div><p role="status" data-recruit-status></p>
  ${a.records.length?`<div class="table-wrap"><table class="data-table">
  <thead><tr>${headers.map(key=>`<th scope="col">${E(t(key))}</th>`).join('')}</tr></thead>
  <tbody>${[...a.records].sort((a,b)=>b.originalDate.localeCompare(a.originalDate)).map(row=>`<tr>
  ${[row.originalDate,row.meet,row.event,row.time,row.rank,row.affiliation].map((value,i)=>`<td${i===3?' class="mono"':''}>${E(value)}</td>`).join('')}
- <td>${E(row.source?row.check.replace(' · '+row.source,''):row.check)} ${sourceLink(row.source)}</td></tr>`).join('')}</tbody>
+ <td>${E(row.source?row.check.replace(' · '+row.source,''):row.check)} ${sourceLink(row.source)}</td><td><button type="button" class="btn btn-sm" data-recruit-action="${row.lineIndex}" aria-label="${E(t('recruitEditResult')+' · '+row.meet+' · '+row.originalDate+' · '+row.event)}">${E(t('recruitEditResult'))}</button></td></tr>`).join('')}</tbody>
  </table></div>`:`<p>${E(t('empty'))}</p>`}</section>`;
 }
 function renderAthletes(){
@@ -1134,10 +1138,12 @@ if(current==='athletes'){
      const top=params.get('rosterScroll');
      const back=top&&/^\d+$/.test(top)?'#athletes?returnScroll='+top:'#athletes';
      const unavailable=()=>{if(root.isConnected)root.innerHTML=`<a class="btn btn-sm" href="#athletes">← ${E(t('navAthletes'))}</a><p role="status">${E(t('empty'))}</p>`;};
-     getDb().then(db=>loadRosterPrivateAthletes(db,params.get('recruit'))).then(([a])=>{
+     getDb().then(async db=>{
+       const [a]=await loadRosterPrivateAthletes(db,params.get('recruit'));
        if(!root.isConnected)return;
        if(!a){unavailable();return;}
        root.innerHTML=privateAthleteProfile(a,back);
+       bindRecruitResultsEditor(root,db,a,{t,E,toast,reload:render});
      }).catch(unavailable);
    }
  }

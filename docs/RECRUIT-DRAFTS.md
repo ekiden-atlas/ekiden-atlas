@@ -1,6 +1,6 @@
 # 2027 intake drafts
 
-The 2027 intake has four private slots for names, schools, results and sources. Atlas admins see these entries in the standard roster and can open individual profiles. Both views fetch the records only after the existing admin authorization check. The draft editing tab has been removed.
+The 2027 intake has four private slots for names, schools, results and sources. Atlas admins see these entries in the standard roster and can open individual profiles. Both views fetch the records only after the existing admin authorization check. Admins can edit individual results or paste tab-separated spreadsheet rows from the private profile. Writes use the existing RLS policy and reject stale versions.
 
 ## Migration review
 
