@@ -364,8 +364,7 @@ function renderAthleteTable(){
  rows.sort((a,b)=>parseTime(a[filter.metric])-parseTime(b[filter.metric]));
  const privateRows=(studentBody.privateAthletes||[]).filter(a=>filter.grade==='all'&&filter.gender!=='女'&&
    (!query||nameSearch(a.name+' '+a.high_school).includes(nameSearch(query))));
- const students=[...rows.filter(isCurrentLongDistance),...privateRows]
-   .sort((a,b)=>parseTime(a[filter.metric])-parseTime(b[filter.metric]));
+ const students=[...rows.filter(isCurrentLongDistance),...privateRows];
  const alumni=rows.filter(a=>rosterDivision(a)==='alumni'&&String(a.graduation_year)===DATA_SNAPSHOT.slice(0,4));
  for(const [prefix,body,entries] of [['athlete',studentBody,students],['ob',document.querySelector('#ob-rows'),alumni]]){
    document.querySelector(`#${prefix}-section`).hidden=!entries.length;
@@ -624,7 +623,13 @@ function loadRosterPrivateAthletes(db,slot){
  return loadPrivateAthletes(db,slot);
 }
 function privateAthleteProfile(a,back){
- const headers=['date','meet','event','resultMark','rank','affiliation','source','recruitEditResult'];
+ const headers=['date','meet','event','resultMark','rank','affiliation','source'];
+ const years=new Map();
+ for(const row of [...a.records].sort((a,b)=>b.originalDate.replaceAll('.','-').localeCompare(a.originalDate.replaceAll('.','-')))){
+   const year=row.originalDate.slice(0,4);
+   if(!years.has(year))years.set(year,[]);
+   years.get(year).push(row);
+ }
  return `<a class="btn btn-sm" href="${E(back)}">← ${E(t('navAthletes'))}</a>
  ${profileDetail(a.name,a.chartRecords,[],undefined,a)}
  <section class="section"><h2>${E(t('athleteResults'))}</h2>
@@ -634,9 +639,9 @@ function privateAthleteProfile(a,back){
  <div data-recruit-editor></div><p role="status" data-recruit-status></p>
  ${a.records.length?`<div class="table-wrap"><table class="data-table">
  <thead><tr>${headers.map(key=>`<th scope="col">${E(t(key))}</th>`).join('')}</tr></thead>
- <tbody>${[...a.records].sort((a,b)=>b.originalDate.localeCompare(a.originalDate)).map(row=>`<tr>
+ <tbody>${[...years].map(([year,rows])=>resultGroupHeading(year,rows.length,headers.length)+rows.map(row=>`<tr>
  ${[row.originalDate,row.meet,row.event,row.time,row.rank,row.affiliation].map((value,i)=>`<td${i===3?' class="mono"':''}>${E(value)}</td>`).join('')}
- <td>${E(row.source?row.check.replace(' · '+row.source,''):row.check)} ${sourceLink(row.source)}</td><td><button type="button" class="btn btn-sm" data-recruit-action="${row.lineIndex}" aria-label="${E(t('recruitEditResult')+' · '+row.meet+' · '+row.originalDate+' · '+row.event)}">${E(t('recruitEditResult'))}</button></td></tr>`).join('')}</tbody>
+ <td>${E(row.source?row.check.replace(' · '+row.source,''):row.check)} ${sourceLink(row.source)} <button type="button" class="btn btn-sm" data-recruit-action="${row.lineIndex}" aria-label="${E(t('recruitEditResult')+' · '+row.meet+' · '+row.originalDate+' · '+row.event)}">${E(t('recruitEditResult'))}</button></td></tr>`).join('')).join('')}</tbody>
  </table></div>`:`<p>${E(t('empty'))}</p>`}</section>`;
 }
 function renderAthletes(){
@@ -883,6 +888,9 @@ function resultPanel(records,showAthlete,name=''){
  <button id="result-prev" class="btn" type="button" disabled>${E(t('previousPage'))}</button>
  <button id="result-next" class="btn" type="button" disabled>${E(t('nextPage'))}</button></div>`;
 }
+function resultGroupHeading(label,count,colspan){
+ return `<tr class="result-group-heading"><td colspan="${colspan}"><strong>${E(label)}</strong> · ${count}</td></tr>`;
+}
 function updateResults(reset=false){
  const root=document.querySelector('#result-rows');
  if(!root)return;
@@ -919,7 +927,7 @@ function updateResults(reset=false){
    result:id,action,from:origin+'&resultRow='+encodeURIComponent(id)
  });
  root.innerHTML=rows.slice(start,start+resultsPageSize).map(({row:r,key})=>{
- const heading=key===currentGroup?'':`<tr class="result-group-heading"><td colspan="${colspan}"><strong>${E(key)}</strong> · ${groups.get(key).length}</td></tr>`;
+ const heading=key===currentGroup?'':resultGroupHeading(key,groups.get(key).length,colspan);
  currentGroup=key;
  return heading+`<tr data-result-row="${E(r.id)}">
  ${isProfile?'':`<td><a href="#athletes?name=${encodeURIComponent(r.name)}">${E(officialAthleteName(r.name))}</a></td>`}
