@@ -1,18 +1,33 @@
 const table='wsd_atlas_recruit_drafts';
 const entryYear=2027;
+const importHeading='【ekiden_4_athletes.xlsx｜私有成绩导入】';
+
+function importedResults(notes){
+ const lines=(notes||'').split('\n');
+ const start=lines.indexOf(importHeading);
+ if(start<0)return [];
+ return lines.slice(start+2).map(line=>line.split('｜'))
+   .filter(cells=>cells.length===7&&/^\d{4}/.test(cells[0]));
+}
+
 
 export async function renderRecruitRoster(root,db,{t,E}){
  const {data:{session}}=await db.auth.getSession();
  if(!session||!root.isConnected)return;
  const {data:allowed,error:authError}=await db.rpc('wsd_atlas_is_google_admin');
  if(authError||allowed!==true||!root.isConnected)return;
- const {data,error}=await db.from(table).select('name,school').eq('entry_year',entryYear).order('slot');
+ const {data,error}=await db.from(table).select('name,school,notes').eq('entry_year',entryYear).order('slot');
  if(error||!data?.length||!root.isConnected)return;
  root.innerHTML=`<div class="section-head"><h2 id="recruit-roster-title">${E(t('adminTabRecruits'))}</h2>
  <a class="btn btn-sm" href="#admin?recruits">${E(t('adminRecruitEdit'))}</a></div>
- <div class="table-wrap"><table class="data-table" aria-labelledby="recruit-roster-title">
- <thead><tr><th scope="col">${E(t('adminRecruitName'))}</th><th scope="col">${E(t('adminRecruitSchool'))}</th></tr></thead>
- <tbody>${data.map(row=>`<tr><td>${E(row.name)}</td><td>${E(row.school||'—')}</td></tr>`).join('')}</tbody></table></div>`;
+ <div class="race-grid">${data.map(row=>{
+   const results=importedResults(row.notes);
+   return `<details class="race-detail"><summary><strong>${E(row.name)}</strong><span>${E(row.school||'—')}</span></summary>
+   <div class="inside">${results.length?`<div class="table-wrap"><table class="data-table" aria-label="${E(row.name)}">
+   <thead><tr>${['date','meet','event','resultMark','rank','affiliation','source'].map(key=>`<th scope="col">${E(t(key))}</th>`).join('')}</tr></thead>
+   <tbody>${results.map(cells=>`<tr>${cells.map((cell,index)=>`<td${index===3?' class="mono"':''}>${E(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+   </table></div>`:`<p>${E(t('empty'))}</p>`}</div></details>`;
+ }).join('')}</div>`;
  root.hidden=false;
 }
 
