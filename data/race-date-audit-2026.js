@@ -5,8 +5,8 @@ import {NITTAI_334} from './competition-schedule.js';
 export const RACE_DATE_CORRECTIONS_2026={
   "annual-14":{"date":"2026-09-06","precision":"日","source":"https://waseda-ac.jp/news/detail/988"},
   "annual-16":{"date":"2026-06-14","precision":"日","source":"https://waseda-ac.jp/news/detail/898"},
-  "annual-165":{"date":"2026-11-07","precision":"日","source":"https://waseda-ac.jp/news/detail/1049"},
-  "annual-166":{"date":"2026-11-07","precision":"日","source":"https://waseda-ac.jp/news/detail/1049"},
+  "annual-165":{"date":"2026-11-07","precision":"日","source":"https://waseda-ac.jp/competition/detail/1073","verification":"primary"},
+  "annual-166":{"date":"2026-11-07","precision":"日","source":"https://waseda-ac.jp/competition/detail/1073","verification":"primary"},
   "annual-22":{"date":"2026-05-24","precision":"日","source":"https://waseda-ac.jp/news/detail/881"},
   "annual-24":{"date":"2026-06-20","precision":"日","source":"https://races.1mile.or.jp/ginzamile/results","time":"3:59.6","verification":"primary"},
   "annual-26":{"date":"2026-03-14","precision":"日","source":"https://www.athletics.com.au/wp-content/uploads/2026/03/2026-Adelaide-International-Results.pdf"},
@@ -105,7 +105,7 @@ const nittai334Results = [
 ].map(([id,name,gradeAtRace,stage,time,rank])=>({
   id:'nittai-334-'+id,name,year:2026,date:'2026-11-28',gradeAtRace,status:'student',
   unit:'早稲田大学',meet:NITTAI_334,event:'5000m',stage,time,rank,
-  source:'https://blog.neet-shikakugets.com/nittaidai-ld-2026-1121',verification:'cited'
+  source:'https://waseda-ac.jp/competition/detail/1079',verification:'primary'
 }));
 
 export const ADDITIONAL_RESULTS_2026=[
