@@ -467,7 +467,7 @@ navHome:'首页',navAthletes:'选手',navEkiden:'驿传战绩',navHistory:'历�
 langLabel:'界面语言',login:'管理员登录',logout:'退出登录',
 homeObNotice:'选手一览的 OB 栏目前只展示 2026 年毕业的选手。查找往届 OB 的 2024、2025 年赛果，请到「成绩列表」按年份或姓名查找。',
 homeObPause:'暂停滚动',
-heroTitle:'从三大驿传认识日本大学长跑',
+heroTitle:'早稻田长距离档案',
 heroDesc:'从出云、全日本和箱根的区间战绩，追踪早稻田选手的赛季分工和历年履历。',
 heroAction:'第一次看驿传',
 homeCourseHeading:'三大驿传路线地图',homeCourseFeatures:'海拔剖面 · 沿途街景',
