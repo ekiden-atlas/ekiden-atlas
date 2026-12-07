@@ -8,6 +8,7 @@ import {EARLIER_ATHLETE_RESULTS,EARLIER_SPECIALTY_PBS} from '../data/earlier-ath
 import {ROSTER} from '../data/roster.js';
 import {OFFICIAL_CLUB_ROSTER} from '../data/official-club-roster.js';
 import {ADDITIONAL_RESULTS_2026} from '../data/race-date-audit-2026.js';
+import {AUTO_IMPORTED_RESULTS} from '../data/auto-imported-results.js';
 import {RECENT_EKIDEN} from '../data/recent-ekiden.js';
 import {ensureCatalog,state,athletes,athlete,ekiden,worldRankings,personalResults,resultGrade,specialtyPbs,sectionRecords,schoolRecords,alltimeRankings,parseTime,formatPace,nameSearch} from '../js/data.js';
 await ensureCatalog();
@@ -83,11 +84,11 @@ assert.equal(new Set(athletes().map(row=>nameSearch(row.name))).size,athletes().
 assert.deepEqual(athletes().filter(row=>row.clubSource).map(row=>row.clubSource).sort(),OFFICIAL_CLUB_ROSTER.map(row=>row.source_url).sort());
 assert.equal(athlete('佐々木 哲').high_school,'佐久長聖高等学校');
 const rows=personalResults();
-assert.equal(rows.length,1749+HONDA_SCHOOL_RESULTS.length+SASAKI_SCHOOL_RESULTS.length+EARLIER_ATHLETE_RESULTS.length+ADDITIONAL_RESULTS_2026.length+AOHARU_SCHOOL_RESULTS.length);
+assert.equal(rows.length,1749+HONDA_SCHOOL_RESULTS.length+SASAKI_SCHOOL_RESULTS.length+EARLIER_ATHLETE_RESULTS.length+ADDITIONAL_RESULTS_2026.length+AOHARU_SCHOOL_RESULTS.length+AUTO_IMPORTED_RESULTS.length);
 assert.equal(new Set(EARLIER_ATHLETE_RESULTS.map(row=>nameSearch(row.name))).size,36);
 assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
 for(const [year,count] of [[2023,599],[2024,388],[2025,299],[2026,245+ADDITIONAL_RESULTS_2026.length]]){
- assert.equal(rows.filter(row=>row.year===year).length,count+HONDA_SCHOOL_RESULTS.filter(row=>row.year===year).length+SASAKI_SCHOOL_RESULTS.filter(row=>row.year===year).length+EARLIER_ATHLETE_RESULTS.filter(row=>row.year===year).length+AOHARU_SCHOOL_RESULTS.filter(row=>row.year===year).length);
+ assert.equal(rows.filter(row=>row.year===year).length,count+HONDA_SCHOOL_RESULTS.filter(row=>row.year===year).length+SASAKI_SCHOOL_RESULTS.filter(row=>row.year===year).length+EARLIER_ATHLETE_RESULTS.filter(row=>row.year===year).length+AOHARU_SCHOOL_RESULTS.filter(row=>row.year===year).length+AUTO_IMPORTED_RESULTS.filter(row=>row.year===year).length);
 }
 assert.deepEqual(rows.filter(row=>nameSearch(row.name)==='佐々木哲'&&row.date==='2026-05-24').map(row=>row.id),['special-0']);
 assert.equal(rows.filter(row=>nameSearch(row.name)==='佐々木哲'&&row.date==='2024-05-24').length,2);

@@ -40,20 +40,27 @@ export async function fetchHtml(url) {
 export async function loadCatalogFactKeys(repoRoot) {
   const keys = new Set(loadAutoResults(repoRoot).map(factKey));
   const catalogPath = path.join(repoRoot, 'js/data-catalog.js');
-  if (!fs.existsSync(catalogPath)) return keys;
-  const catalog = await import(pathToFileURL(catalogPath).href);
-  for (const bucket of [
-    catalog.SCHOOL_RESULTS,
-    catalog.HONDA_SCHOOL_RESULTS,
-    catalog.SASAKI_SCHOOL_RESULTS,
-    catalog.KUDO_UNIVERSITY_RESULTS,
-    catalog.ROSTER_AUDITED_RESULTS,
-    catalog.EARLIER_ATHLETE_RESULTS,
-    catalog.ADDITIONAL_RESULTS_2026,
-    catalog.AOHARU_SCHOOL_RESULTS,
-    catalog.AUTO_IMPORTED_RESULTS
-  ]) {
-    for (const row of bucket || []) keys.add(factKey(row));
+  if (fs.existsSync(catalogPath)) {
+    const catalog = await import(pathToFileURL(catalogPath).href);
+    for (const bucket of [
+      catalog.SCHOOL_RESULTS,
+      catalog.HONDA_SCHOOL_RESULTS,
+      catalog.SASAKI_SCHOOL_RESULTS,
+      catalog.KUDO_UNIVERSITY_RESULTS,
+      catalog.ROSTER_AUDITED_RESULTS,
+      catalog.EARLIER_ATHLETE_RESULTS,
+      catalog.ADDITIONAL_RESULTS_2026,
+      catalog.AOHARU_SCHOOL_RESULTS,
+      catalog.AUTO_IMPORTED_RESULTS
+    ]) {
+      for (const row of bucket || []) keys.add(factKey(row));
+    }
+  }
+  // Legacy / curated personal results live here (e.g. annual-163) and were missed before.
+  const officialPath = path.join(repoRoot, 'data/official-records.json');
+  if (fs.existsSync(officialPath)) {
+    const official = JSON.parse(fs.readFileSync(officialPath, 'utf8'));
+    for (const row of official.results || []) keys.add(factKey(row));
   }
   return keys;
 }
