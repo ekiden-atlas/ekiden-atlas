@@ -3,18 +3,50 @@ on:
   schedule:
     - cron: '23 0 * * *' # 08:23 Hong Kong time
   workflow_dispatch:
-permissions:
-  contents: read
+permissions: {}
+concurrency:
+  group: official-club-diaries
+  cancel-in-progress: false
 jobs:
   check:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: write
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --test tests/check-club-diaries.mjs
-      - run: node scripts/check-club-diaries.mjs
+      - run: node scripts/check-club-diaries.mjs --apply
+      - name: Detect diary additions
+        id: changes
+        run: |
+          if ! git diff --quiet -- data/club-diaries.js; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate diary additions
+        if: steps.changes.outputs.publish == 'true'
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          node tests/data-integrity.mjs
+      - name: Publish verified diary additions
+        if: steps.changes.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/club-diaries.js
+          git commit -m 'Add verified long-distance club diaries'
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
+          # Pushes from GITHUB_TOKEN do not trigger the Pages push workflow.
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+          echo '已写入主分支并触发 Pages 部署。' >> "$GITHUB_STEP_SUMMARY"

@@ -1,5 +1,5 @@
 import {execFile} from 'node:child_process';
-import {appendFile} from 'node:fs/promises';
+import {appendFile, readFile, writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {CLUB_DIARIES} from '../data/club-diaries.js';
@@ -8,6 +8,8 @@ import {OFFICIAL_CLUB_ROSTER} from '../data/official-club-roster.js';
 const official = 'https://waseda-ac.jp';
 const namesMatch = (a, b) => a.replace(/\s/gu, '') === b.replace(/\s/gu, '');
 const diaryUrl = id => official + '/diary/detail/' + id;
+const diaryFile = new URL('../data/club-diaries.js', import.meta.url);
+const listStart = 'export const CLUB_DIARIES=[\n';
 
 export function parseDiaryIndex(html) {
   const articles = [...html.matchAll(/<article\b[^>]*class="c-article c-article--news"[^>]*>([\s\S]*?)<\/article>/g)];
@@ -18,9 +20,15 @@ export function parseDiaryIndex(html) {
     if (!date || !link || !article.includes('>部員日記</a>')) {
       throw new Error('Official diary index contains an unrecognized entry.');
     }
+    const parsedDate = new Date(date + 'T00:00:00Z');
+    const id = Number(link[1]);
+    if (!Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date ||
+        !Number.isSafeInteger(id) || id < 1) {
+      throw new Error('Official diary index contains an invalid date or ID.');
+    }
     const separator = link[2].search(/[:：]/u);
     const author = separator < 0 ? '' : link[2].slice(0, separator).trim();
-    return {date, id: Number(link[1]), author};
+    return {date, id, author};
   });
 }
 
@@ -58,6 +66,16 @@ export async function checkClubDiaries(getPage, known = CLUB_DIARIES, roster = O
   return {candidates, dateChanges};
 }
 
+export function addDiaryRows(text, candidates) {
+  if (candidates.length === 0) return text;
+  if (text.split(listStart).length !== 2) throw new Error('Diary data file has an unexpected format.');
+  const rows = [...candidates]
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
+    .map(({date, id, name}) => `  ${JSON.stringify([date, name, id])},\n`)
+    .join('');
+  return text.replace(listStart, () => listStart + rows);
+}
+
 const run = promisify(execFile);
 async function fetchOfficialPage(url) {
   const {stdout} = await run('curl', ['--fail', '--silent', '--show-error', '--max-time', '20', url]);
@@ -66,6 +84,11 @@ async function fetchOfficialPage(url) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const {candidates, dateChanges} = await checkClubDiaries(fetchOfficialPage);
+  const apply = process.argv.includes('--apply');
+  if (apply && candidates.length) {
+    const text = await readFile(diaryFile, 'utf8');
+    await writeFile(diaryFile, addDiaryRows(text, candidates));
+  }
   const summary = [
     '## 早稻田竞走部 · 长距离组官方日志',
     '',

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {checkClubDiaries, parseDiaryIndex} from '../scripts/check-club-diaries.mjs';
+import {addDiaryRows, checkClubDiaries, parseDiaryIndex} from '../scripts/check-club-diaries.mjs';
 
 const origin = 'https://waseda-ac.jp';
 const article = (id, name) => `<article class="c-article c-article--news">
@@ -34,4 +34,18 @@ test('checks current official block, deduplicates IDs and reports existing date 
 test('fails visibly when the official index format changes', () => {
   assert.throws(() => parseDiaryIndex('<html>Unavailable</html>'), /no recognizable articles/);
   assert.throws(() => parseDiaryIndex(article(10, '長距離選手').replace('datetime', 'data-date')), /unrecognized entry/);
+});
+
+test('adds only verified candidate rows and preserves existing data', async () => {
+  const known = [['2026-12-04', '長距離 選手', 14]];
+  const roster = [member('長距離 選手', '長距離', 1)];
+  const index = article(14, '長距離選手') + article(15, '長距離選手');
+  const getPage = async url => url.endsWith('/category/1') ? index : profile('長距離 選手', '長距離');
+  const {candidates, dateChanges} = await checkClubDiaries(getPage, known, roster);
+  const before = 'export const CLUB_DIARIES=[\n  ["2026-12-04","長距離 選手",14],\n];\n';
+  assert.equal(addDiaryRows(before, candidates),
+    'export const CLUB_DIARIES=[\n  ["2026-12-05","長距離 選手",15],\n  ["2026-12-04","長距離 選手",14],\n];\n');
+  assert.equal(dateChanges.length, 1);
+  const rerun = await checkClubDiaries(getPage, [...known, ['2026-12-05', '長距離 選手', 15]], roster);
+  assert.equal(addDiaryRows(before, rerun.candidates), before);
 });
