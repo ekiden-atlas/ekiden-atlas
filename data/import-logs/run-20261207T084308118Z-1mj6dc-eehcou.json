@@ -4,24 +4,23 @@
   "sourceUrl": "https://waseda-ac.jp/competition/detail/1074",
   "classification": "official",
   "classificationReason": "waseda_competition_detail_default",
-  "status": "applied",
+  "status": "applied_noop",
   "meet": "第11回東大競歩記録会",
   "date": "2026-11-14",
   "counts": {
     "parsed": 3,
-    "added": 2,
+    "added": 0,
     "updated": 0,
-    "skipped": 1,
-    "skippedExistingFact": 1
+    "skipped": 3,
+    "skippedExistingFact": 1,
+    "skippedNonFinish": 2,
+    "removedNonFinish": 2
   },
-  "addedIds": [
-    "auto-waseda-1074-八谷謙太朗-10000mW-DNS-",
-    "auto-waseda-1074-中島橙子-10000mW-DNS-"
-  ],
+  "addedIds": [],
   "rows": [
     {
       "id": "auto-waseda-1074-八谷謙太朗-10000mW-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -37,7 +36,8 @@
         "time": "DNS",
         "rank": null,
         "meet": "第11回東大競歩記録会"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1074-金野真綾-5000mW-23:27.91-3",
@@ -61,7 +61,7 @@
     },
     {
       "id": "auto-waseda-1074-中島橙子-10000mW-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -77,13 +77,15 @@
         "time": "DNS",
         "rank": null,
         "meet": "第11回東大競歩記録会"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     }
   ],
   "reverted": false,
-  "changed": true,
+  "changed": false,
   "notes": [
     "PBs were not derived from this import.",
-    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off.",
+    "Non-finish marks later removed by run-20261207T085433255Z-drop-non-finish (2 row(s)); they are not personal results."
   ]
 }

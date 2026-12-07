@@ -2,6 +2,17 @@
   "version": 1,
   "runs": [
     {
+      "id": "run-20261207T085433255Z-drop-non-finish",
+      "at": "2026-12-07T08:54:33.255Z",
+      "sourceUrl": "",
+      "classification": "official",
+      "status": "removed_non_finish",
+      "added": 0,
+      "updated": 0,
+      "skipped": 21,
+      "reverted": false
+    },
+    {
       "id": "run-20261207T084326716Z-1mj6da-txx7mb",
       "at": "2026-12-07T08:43:26.716Z",
       "sourceUrl": "https://waseda-ac.jp/competition/detail/1057",
@@ -29,9 +40,9 @@
       "sourceUrl": "https://waseda-ac.jp/competition/detail/1062",
       "classification": "official",
       "status": "applied",
-      "added": 8,
+      "added": 2,
       "updated": 0,
-      "skipped": 2,
+      "skipped": 8,
       "reverted": false
     },
     {
@@ -39,10 +50,10 @@
       "at": "2026-12-07T08:43:20.926Z",
       "sourceUrl": "https://waseda-ac.jp/competition/detail/1063",
       "classification": "official",
-      "status": "applied",
-      "added": 3,
+      "status": "applied_noop",
+      "added": 0,
       "updated": 0,
-      "skipped": 0,
+      "skipped": 3,
       "reverted": false
     },
     {
@@ -84,9 +95,9 @@
       "sourceUrl": "https://waseda-ac.jp/competition/detail/1071",
       "classification": "official",
       "status": "applied",
-      "added": 3,
+      "added": 1,
       "updated": 0,
-      "skipped": 0,
+      "skipped": 2,
       "reverted": false
     },
     {
@@ -95,9 +106,9 @@
       "sourceUrl": "https://waseda-ac.jp/competition/detail/1072",
       "classification": "official",
       "status": "applied",
-      "added": 2,
+      "added": 1,
       "updated": 0,
-      "skipped": 0,
+      "skipped": 1,
       "reverted": false
     },
     {
@@ -106,9 +117,9 @@
       "sourceUrl": "https://waseda-ac.jp/competition/detail/1073",
       "classification": "official",
       "status": "applied",
-      "added": 4,
+      "added": 2,
       "updated": 0,
-      "skipped": 0,
+      "skipped": 2,
       "reverted": false
     },
     {
@@ -116,10 +127,10 @@
       "at": "2026-12-07T08:43:08.118Z",
       "sourceUrl": "https://waseda-ac.jp/competition/detail/1074",
       "classification": "official",
-      "status": "applied",
-      "added": 2,
+      "status": "applied_noop",
+      "added": 0,
       "updated": 0,
-      "skipped": 1,
+      "skipped": 3,
       "reverted": false
     },
     {
@@ -149,10 +160,10 @@
       "at": "2026-12-07T08:43:02.526Z",
       "sourceUrl": "https://waseda-ac.jp/competition/detail/1077",
       "classification": "official",
-      "status": "applied",
-      "added": 5,
+      "status": "applied_noop",
+      "added": 0,
       "updated": 0,
-      "skipped": 16,
+      "skipped": 21,
       "reverted": false
     },
     {

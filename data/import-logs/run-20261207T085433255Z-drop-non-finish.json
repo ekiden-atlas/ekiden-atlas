@@ -1,0 +1,363 @@
+{
+  "id": "run-20261207T085433255Z-drop-non-finish",
+  "at": "2026-12-07T08:54:33.255Z",
+  "sourceUrl": "",
+  "classification": "official",
+  "classificationReason": "manual_cleanup",
+  "status": "removed_non_finish",
+  "meet": "",
+  "date": "",
+  "counts": {
+    "parsed": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 21,
+    "skippedNonFinish": 21,
+    "removed": 21
+  },
+  "addedIds": [],
+  "removedIds": [
+    "auto-waseda-1077-小平敦之-ハーフマラソン・大学生男子の部-DNS-",
+    "auto-waseda-1077-増子陽季-ハーフマラソン・大学生男子の部-DNS-",
+    "auto-waseda-1077-斉藤天紀-ハーフマラソン・大学生男子の部-DNS-",
+    "auto-waseda-1077-冨田拓臣-ハーフマラソン・大学生男子の部-DNS-",
+    "auto-waseda-1077-堀野正太-ハーフマラソン・大学生男子の部-DNS-",
+    "auto-waseda-1074-八谷謙太朗-10000mW-DNS-",
+    "auto-waseda-1074-中島橙子-10000mW-DNS-",
+    "auto-waseda-1073-佐藤広人-10000m-DNF-",
+    "auto-waseda-1073-田村るう-5000m-DNS-",
+    "auto-waseda-1072-田村るう-5000m-DNS-",
+    "auto-waseda-1071-伊橋璃矩-100m-DNS-",
+    "auto-waseda-1071-権田浬-400m-DNS-",
+    "auto-waseda-1063-林優太-800m-DQ-",
+    "auto-waseda-1063-地安尚宏-800m-DQ-",
+    "auto-waseda-1063-木村涼太-800m-DQ-",
+    "auto-waseda-1062-青山侑樹-100m-DNS-",
+    "auto-waseda-1062-権田浬-400m-DNS-",
+    "auto-waseda-1062-安心院大渡-400m-DNS-",
+    "auto-waseda-1062-イベル聖羅-100mH-DNS-",
+    "auto-waseda-1062-原田勇吹-100m-DNS-",
+    "auto-waseda-1062-早稲田大学-4&times;100mR-DNS-"
+  ],
+  "removedFromRuns": {
+    "run-20261207T084302525Z-1mj6dc-xvletd": [
+      "auto-waseda-1077-小平敦之-ハーフマラソン・大学生男子の部-DNS-",
+      "auto-waseda-1077-増子陽季-ハーフマラソン・大学生男子の部-DNS-",
+      "auto-waseda-1077-斉藤天紀-ハーフマラソン・大学生男子の部-DNS-",
+      "auto-waseda-1077-冨田拓臣-ハーフマラソン・大学生男子の部-DNS-",
+      "auto-waseda-1077-堀野正太-ハーフマラソン・大学生男子の部-DNS-"
+    ],
+    "run-20261207T084308118Z-1mj6dc-eehcou": [
+      "auto-waseda-1074-八谷謙太朗-10000mW-DNS-",
+      "auto-waseda-1074-中島橙子-10000mW-DNS-"
+    ],
+    "run-20261207T084309863Z-1mj6dc-zipsu1": [
+      "auto-waseda-1073-佐藤広人-10000m-DNF-",
+      "auto-waseda-1073-田村るう-5000m-DNS-"
+    ],
+    "run-20261207T084311790Z-1mj6dc-febbum": [
+      "auto-waseda-1072-田村るう-5000m-DNS-"
+    ],
+    "run-20261207T084313546Z-1mj6dc-y0x9dp": [
+      "auto-waseda-1071-伊橋璃矩-100m-DNS-",
+      "auto-waseda-1071-権田浬-400m-DNS-"
+    ],
+    "run-20261207T084320926Z-1mj6db-y0bd3x": [
+      "auto-waseda-1063-林優太-800m-DQ-",
+      "auto-waseda-1063-地安尚宏-800m-DQ-",
+      "auto-waseda-1063-木村涼太-800m-DQ-"
+    ],
+    "run-20261207T084322868Z-1mj6db-ckwmse": [
+      "auto-waseda-1062-青山侑樹-100m-DNS-",
+      "auto-waseda-1062-権田浬-400m-DNS-",
+      "auto-waseda-1062-安心院大渡-400m-DNS-",
+      "auto-waseda-1062-イベル聖羅-100mH-DNS-",
+      "auto-waseda-1062-原田勇吹-100m-DNS-",
+      "auto-waseda-1062-早稲田大学-4&times;100mR-DNS-"
+    ]
+  },
+  "rows": [
+    {
+      "id": "auto-waseda-1077-小平敦之-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "小平 敦之",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      },
+      "previousImportRunId": "run-20261207T084302525Z-1mj6dc-xvletd"
+    },
+    {
+      "id": "auto-waseda-1077-増子陽季-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "増子 陽季",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      },
+      "previousImportRunId": "run-20261207T084302525Z-1mj6dc-xvletd"
+    },
+    {
+      "id": "auto-waseda-1077-斉藤天紀-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "斉藤 天紀",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      },
+      "previousImportRunId": "run-20261207T084302525Z-1mj6dc-xvletd"
+    },
+    {
+      "id": "auto-waseda-1077-冨田拓臣-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "冨田 拓臣",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      },
+      "previousImportRunId": "run-20261207T084302525Z-1mj6dc-xvletd"
+    },
+    {
+      "id": "auto-waseda-1077-堀野正太-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "堀野 正太",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      },
+      "previousImportRunId": "run-20261207T084302525Z-1mj6dc-xvletd"
+    },
+    {
+      "id": "auto-waseda-1074-八谷謙太朗-10000mW-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "八谷 謙太朗",
+        "date": "2026-11-14",
+        "event": "10000mW",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第11回東大競歩記録会"
+      },
+      "previousImportRunId": "run-20261207T084308118Z-1mj6dc-eehcou"
+    },
+    {
+      "id": "auto-waseda-1074-中島橙子-10000mW-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "中島 橙子",
+        "date": "2026-11-14",
+        "event": "10000mW",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第11回東大競歩記録会"
+      },
+      "previousImportRunId": "run-20261207T084308118Z-1mj6dc-eehcou"
+    },
+    {
+      "id": "auto-waseda-1073-佐藤広人-10000m-DNF-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "佐藤 広人",
+        "date": "2026-11-07",
+        "event": "10000m",
+        "time": "DNF",
+        "rank": null,
+        "meet": "第333回日本体育大学長距離競技会 兼 第26回NITTAIDAI Challenge Games"
+      },
+      "previousImportRunId": "run-20261207T084309863Z-1mj6dc-zipsu1"
+    },
+    {
+      "id": "auto-waseda-1073-田村るう-5000m-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "田村 るう",
+        "date": "2026-11-07",
+        "event": "5000m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第333回日本体育大学長距離競技会 兼 第26回NITTAIDAI Challenge Games"
+      },
+      "previousImportRunId": "run-20261207T084309863Z-1mj6dc-zipsu1"
+    },
+    {
+      "id": "auto-waseda-1072-田村るう-5000m-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "田村 るう",
+        "date": "2026-11-08",
+        "event": "5000m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第4回国士舘大学競技会"
+      },
+      "previousImportRunId": "run-20261207T084311790Z-1mj6dc-febbum"
+    },
+    {
+      "id": "auto-waseda-1071-伊橋璃矩-100m-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "伊橋 璃矩",
+        "date": "2026-11-03",
+        "event": "100m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第17回エコパトラックゲームズ"
+      },
+      "previousImportRunId": "run-20261207T084313546Z-1mj6dc-y0x9dp"
+    },
+    {
+      "id": "auto-waseda-1071-権田浬-400m-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "権田 浬",
+        "date": "2026-11-03",
+        "event": "400m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第17回エコパトラックゲームズ"
+      },
+      "previousImportRunId": "run-20261207T084313546Z-1mj6dc-y0x9dp"
+    },
+    {
+      "id": "auto-waseda-1063-林優太-800m-DQ-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "林 優太",
+        "date": "2026-10-31",
+        "event": "800m",
+        "time": "DQ",
+        "rank": null,
+        "meet": "第6回ALL KEIO陸上祭"
+      },
+      "previousImportRunId": "run-20261207T084320926Z-1mj6db-y0bd3x"
+    },
+    {
+      "id": "auto-waseda-1063-地安尚宏-800m-DQ-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "地安尚宏",
+        "date": "2026-10-31",
+        "event": "800m",
+        "time": "DQ",
+        "rank": null,
+        "meet": "第6回ALL KEIO陸上祭"
+      },
+      "previousImportRunId": "run-20261207T084320926Z-1mj6db-y0bd3x"
+    },
+    {
+      "id": "auto-waseda-1063-木村涼太-800m-DQ-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "木村 涼太",
+        "date": "2026-10-31",
+        "event": "800m",
+        "time": "DQ",
+        "rank": null,
+        "meet": "第6回ALL KEIO陸上祭"
+      },
+      "previousImportRunId": "run-20261207T084320926Z-1mj6db-y0bd3x"
+    },
+    {
+      "id": "auto-waseda-1062-青山侑樹-100m-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "青山 侑樹",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      },
+      "previousImportRunId": "run-20261207T084322868Z-1mj6db-ckwmse"
+    },
+    {
+      "id": "auto-waseda-1062-権田浬-400m-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "権田 浬",
+        "date": "2026-10-31",
+        "event": "400m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      },
+      "previousImportRunId": "run-20261207T084322868Z-1mj6db-ckwmse"
+    },
+    {
+      "id": "auto-waseda-1062-安心院大渡-400m-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "安心院 大渡",
+        "date": "2026-10-31",
+        "event": "400m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      },
+      "previousImportRunId": "run-20261207T084322868Z-1mj6db-ckwmse"
+    },
+    {
+      "id": "auto-waseda-1062-イベル聖羅-100mH-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "イベル 聖羅",
+        "date": "2026-10-31",
+        "event": "100mH",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      },
+      "previousImportRunId": "run-20261207T084322868Z-1mj6db-ckwmse"
+    },
+    {
+      "id": "auto-waseda-1062-原田勇吹-100m-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "原田 勇吹",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      },
+      "previousImportRunId": "run-20261207T084322868Z-1mj6db-ckwmse"
+    },
+    {
+      "id": "auto-waseda-1062-早稲田大学-4&times;100mR-DNS-",
+      "action": "removed_non_finish",
+      "record": {
+        "name": "早稲田大学",
+        "date": "2026-10-31",
+        "event": "4&times;100mR",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      },
+      "previousImportRunId": "run-20261207T084322868Z-1mj6db-ckwmse"
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "DNS/DNF/DQ and other non-finish tokens are not personal results and were removed from AUTO_IMPORTED_RESULTS.",
+    "The importer now skips these rows as skipped_non_finish and never stores them.",
+    "Curated (non-auto) records were not changed. No race-schedule feature was added or modified.",
+    "PBs were not derived from this change.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}
