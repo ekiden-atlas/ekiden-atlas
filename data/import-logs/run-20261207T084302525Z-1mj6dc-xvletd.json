@@ -4,23 +4,19 @@
   "sourceUrl": "https://waseda-ac.jp/competition/detail/1077",
   "classification": "official",
   "classificationReason": "waseda_competition_detail_default",
-  "status": "applied",
+  "status": "applied_noop",
   "meet": "第39回2026上尾シティハーフマラソン",
   "date": "2026-11-22",
   "counts": {
     "parsed": 21,
-    "added": 5,
+    "added": 0,
     "updated": 0,
-    "skipped": 16,
-    "skippedExistingFact": 16
+    "skipped": 21,
+    "skippedExistingFact": 16,
+    "skippedNonFinish": 5,
+    "removedNonFinish": 5
   },
-  "addedIds": [
-    "auto-waseda-1077-小平敦之-ハーフマラソン・大学生男子の部-DNS-",
-    "auto-waseda-1077-増子陽季-ハーフマラソン・大学生男子の部-DNS-",
-    "auto-waseda-1077-斉藤天紀-ハーフマラソン・大学生男子の部-DNS-",
-    "auto-waseda-1077-冨田拓臣-ハーフマラソン・大学生男子の部-DNS-",
-    "auto-waseda-1077-堀野正太-ハーフマラソン・大学生男子の部-DNS-"
-  ],
+  "addedIds": [],
   "rows": [
     {
       "id": "auto-waseda-1077-瀬間元輔-ハーフマラソン・大学生男子の部-1:01:57-",
@@ -344,7 +340,7 @@
     },
     {
       "id": "auto-waseda-1077-小平敦之-ハーフマラソン・大学生男子の部-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -360,11 +356,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "第39回2026上尾シティハーフマラソン"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1077-増子陽季-ハーフマラソン・大学生男子の部-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -380,11 +377,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "第39回2026上尾シティハーフマラソン"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1077-斉藤天紀-ハーフマラソン・大学生男子の部-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -400,11 +398,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "第39回2026上尾シティハーフマラソン"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1077-冨田拓臣-ハーフマラソン・大学生男子の部-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -420,11 +419,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "第39回2026上尾シティハーフマラソン"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1077-堀野正太-ハーフマラソン・大学生男子の部-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -440,13 +440,15 @@
         "time": "DNS",
         "rank": null,
         "meet": "第39回2026上尾シティハーフマラソン"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     }
   ],
   "reverted": false,
-  "changed": true,
+  "changed": false,
   "notes": [
     "PBs were not derived from this import.",
-    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off.",
+    "Non-finish marks later removed by run-20261207T085433255Z-drop-non-finish (5 row(s)); they are not personal results."
   ]
 }

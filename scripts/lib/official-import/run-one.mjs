@@ -6,7 +6,7 @@ import { parseWasedaCompetitionHtml } from './parse-waseda.mjs';
 import { buildRosterIndex, matchAthlete } from './match.mjs';
 import { resultId } from './ids.mjs';
 import { writeRunLog } from './log.mjs';
-import { loadAutoResults, saveAutoResults, mergeImportedRows, factKey } from './apply-results.mjs';
+import { loadAutoResults, saveAutoResults, mergeImportedRows, factKey, isNonFinishMark } from './apply-results.mjs';
 
 export const ALLOWED_HOSTS = new Set(['waseda-ac.jp', 'www.hakone-ekiden.jp', 'hakone-ekiden.jp']);
 
@@ -115,6 +115,7 @@ export async function runOneImport(opts) {
   const prepared = [];
   const rowLogs = [];
   let skippedExistingFact = 0;
+  let skippedNonFinish = 0;
 
   for (const row of parsed.rows) {
     const match = matchAthlete(row.name, rosterIndex);
@@ -144,6 +145,18 @@ export async function runOneImport(opts) {
       importRunId: runId,
       matchConfidence: match.matchConfidence
     };
+    if (isNonFinishMark(record.time)) {
+      skippedNonFinish++;
+      rowLogs.push({
+        id,
+        action: 'skipped_non_finish',
+        matchConfidence: match.matchConfidence,
+        matchNote: match.matchNote,
+        raw: row.raw,
+        record: { name: record.name, date: record.date, event: record.event, time: record.time, rank: record.rank, meet: record.meet }
+      });
+      continue;
+    }
     const key = factKey(record);
     if (existingFactKeys.has(key)) {
       skippedExistingFact++;
@@ -179,7 +192,7 @@ export async function runOneImport(opts) {
   const existing = loadAutoResults(repoRoot);
   const { rows, report } = mergeImportedRows(existing, prepared);
   for (const log of rowLogs) {
-    if (log.action === 'skipped_existing_fact') continue;
+    if (log.action === 'skipped_existing_fact' || log.action === 'skipped_non_finish') continue;
     if (report.added.includes(log.id)) {
       log.action = 'added';
       existingFactKeys.add(factKey({ ...log.record }));
@@ -201,8 +214,9 @@ export async function runOneImport(opts) {
       parsed: parsed.rows.length,
       added: report.added.length,
       updated: report.updated.length,
-      skipped: report.skipped.length + skippedExistingFact,
-      skippedExistingFact
+      skipped: report.skipped.length + skippedExistingFact + skippedNonFinish,
+      skippedExistingFact,
+      skippedNonFinish
     },
     addedIds: report.added,
     rows: rowLogs,

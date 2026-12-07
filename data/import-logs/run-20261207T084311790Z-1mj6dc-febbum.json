@@ -9,14 +9,15 @@
   "date": "2026-11-08",
   "counts": {
     "parsed": 2,
-    "added": 2,
+    "added": 1,
     "updated": 0,
-    "skipped": 0,
-    "skippedExistingFact": 0
+    "skipped": 1,
+    "skippedExistingFact": 0,
+    "skippedNonFinish": 1,
+    "removedNonFinish": 1
   },
   "addedIds": [
-    "auto-waseda-1072-守屋浩睦-やり投-56m89-",
-    "auto-waseda-1072-田村るう-5000m-DNS-"
+    "auto-waseda-1072-守屋浩睦-やり投-56m89-"
   ],
   "rows": [
     {
@@ -41,7 +42,7 @@
     },
     {
       "id": "auto-waseda-1072-田村るう-5000m-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -57,13 +58,15 @@
         "time": "DNS",
         "rank": null,
         "meet": "第4回国士舘大学競技会"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     }
   ],
   "reverted": false,
   "changed": true,
   "notes": [
     "PBs were not derived from this import.",
-    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off.",
+    "Non-finish marks later removed by run-20261207T085433255Z-drop-non-finish (1 row(s)); they are not personal results."
   ]
 }
