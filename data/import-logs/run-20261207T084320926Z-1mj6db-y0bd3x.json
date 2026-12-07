@@ -4,25 +4,23 @@
   "sourceUrl": "https://waseda-ac.jp/competition/detail/1063",
   "classification": "official",
   "classificationReason": "waseda_competition_detail_default",
-  "status": "applied",
+  "status": "applied_noop",
   "meet": "第6回ALL KEIO陸上祭",
   "date": "2026-10-31",
   "counts": {
     "parsed": 3,
-    "added": 3,
+    "added": 0,
     "updated": 0,
-    "skipped": 0,
-    "skippedExistingFact": 0
+    "skipped": 3,
+    "skippedExistingFact": 0,
+    "skippedNonFinish": 3,
+    "removedNonFinish": 3
   },
-  "addedIds": [
-    "auto-waseda-1063-林優太-800m-DQ-",
-    "auto-waseda-1063-地安尚宏-800m-DQ-",
-    "auto-waseda-1063-木村涼太-800m-DQ-"
-  ],
+  "addedIds": [],
   "rows": [
     {
       "id": "auto-waseda-1063-林優太-800m-DQ-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -38,11 +36,12 @@
         "time": "DQ",
         "rank": null,
         "meet": "第6回ALL KEIO陸上祭"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1063-地安尚宏-800m-DQ-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "unmatched",
       "matchNote": "not_on_roster",
       "raw": {
@@ -58,11 +57,12 @@
         "time": "DQ",
         "rank": null,
         "meet": "第6回ALL KEIO陸上祭"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1063-木村涼太-800m-DQ-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -78,13 +78,15 @@
         "time": "DQ",
         "rank": null,
         "meet": "第6回ALL KEIO陸上祭"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     }
   ],
   "reverted": false,
-  "changed": true,
+  "changed": false,
   "notes": [
     "PBs were not derived from this import.",
-    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off.",
+    "Non-finish marks later removed by run-20261207T085433255Z-drop-non-finish (3 row(s)); they are not personal results."
   ]
 }
