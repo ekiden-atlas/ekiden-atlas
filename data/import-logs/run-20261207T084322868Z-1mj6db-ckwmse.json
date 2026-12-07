@@ -9,20 +9,16 @@
   "date": "2026-10-31",
   "counts": {
     "parsed": 10,
-    "added": 8,
+    "added": 2,
     "updated": 0,
-    "skipped": 2,
-    "skippedExistingFact": 0
+    "skipped": 8,
+    "skippedExistingFact": 0,
+    "skippedNonFinish": 6,
+    "removedNonFinish": 6
   },
   "addedIds": [
     "auto-waseda-1062-瀬能斗亜-100m-10.53-4",
-    "auto-waseda-1062-青山侑樹-100m-DNS-",
-    "auto-waseda-1062-瀬能斗亜-100m-10.67-",
-    "auto-waseda-1062-権田浬-400m-DNS-",
-    "auto-waseda-1062-安心院大渡-400m-DNS-",
-    "auto-waseda-1062-イベル聖羅-100mH-DNS-",
-    "auto-waseda-1062-原田勇吹-100m-DNS-",
-    "auto-waseda-1062-早稲田大学-4&times;100mR-DNS-"
+    "auto-waseda-1062-瀬能斗亜-100m-10.67-"
   ],
   "rows": [
     {
@@ -47,7 +43,7 @@
     },
     {
       "id": "auto-waseda-1062-青山侑樹-100m-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -63,7 +59,8 @@
         "time": "DNS",
         "rank": null,
         "meet": "YOKOHAMA GRAND-PRIX ZERO"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1062-瀬能斗亜-100m-10.67-",
@@ -87,7 +84,7 @@
     },
     {
       "id": "auto-waseda-1062-権田浬-400m-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -103,11 +100,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "YOKOHAMA GRAND-PRIX ZERO"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1062-安心院大渡-400m-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -123,11 +121,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "YOKOHAMA GRAND-PRIX ZERO"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1062-イベル聖羅-100mH-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -143,11 +142,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "YOKOHAMA GRAND-PRIX ZERO"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1062-原田勇吹-100m-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -163,11 +163,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "YOKOHAMA GRAND-PRIX ZERO"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1062-原田勇吹-100m-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -183,11 +184,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "YOKOHAMA GRAND-PRIX ZERO"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1062-青山侑樹-100m-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "high",
       "matchNote": "unique_roster_name",
       "raw": {
@@ -203,11 +205,12 @@
         "time": "DNS",
         "rank": null,
         "meet": "YOKOHAMA GRAND-PRIX ZERO"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     },
     {
       "id": "auto-waseda-1062-早稲田大学-4&times;100mR-DNS-",
-      "action": "added",
+      "action": "removed_non_finish",
       "matchConfidence": "unmatched",
       "matchNote": "not_on_roster",
       "raw": {
@@ -223,13 +226,15 @@
         "time": "DNS",
         "rank": null,
         "meet": "YOKOHAMA GRAND-PRIX ZERO"
-      }
+      },
+      "removedInRunId": "run-20261207T085433255Z-drop-non-finish"
     }
   ],
   "reverted": false,
   "changed": true,
   "notes": [
     "PBs were not derived from this import.",
-    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off.",
+    "Non-finish marks later removed by run-20261207T085433255Z-drop-non-finish (6 row(s)); they are not personal results."
   ]
 }
