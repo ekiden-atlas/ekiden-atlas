@@ -1,0 +1,89 @@
+{
+  "id": "run-20261207T084308118Z-1mj6dc-eehcou",
+  "at": "2026-12-07T08:43:08.118Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1074",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "第11回東大競歩記録会",
+  "date": "2026-11-14",
+  "counts": {
+    "parsed": 3,
+    "added": 2,
+    "updated": 0,
+    "skipped": 1,
+    "skippedExistingFact": 1
+  },
+  "addedIds": [
+    "auto-waseda-1074-八谷謙太朗-10000mW-DNS-",
+    "auto-waseda-1074-中島橙子-10000mW-DNS-"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1074-八谷謙太朗-10000mW-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "八谷謙太朗(2)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "1組19ﾚｰﾝ"
+      },
+      "record": {
+        "name": "八谷 謙太朗",
+        "date": "2026-11-14",
+        "event": "10000mW",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第11回東大競歩記録会"
+      }
+    },
+    {
+      "id": "auto-waseda-1074-金野真綾-5000mW-23:27.91-3",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "金野真綾(2)",
+        "time": "23:27.91",
+        "rank": "3着",
+        "laneOrSection": "4ﾚｰﾝ"
+      },
+      "record": {
+        "name": "金野 真綾",
+        "date": "2026-11-14",
+        "event": "5000mW",
+        "time": "23:27.91",
+        "rank": 3,
+        "meet": "第11回東大競歩記録会"
+      }
+    },
+    {
+      "id": "auto-waseda-1074-中島橙子-10000mW-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "中島橙子(3)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "10ﾚｰﾝ"
+      },
+      "record": {
+        "name": "中島 橙子",
+        "date": "2026-11-14",
+        "event": "10000mW",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第11回東大競歩記録会"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}

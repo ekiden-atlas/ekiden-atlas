@@ -1,0 +1,90 @@
+{
+  "id": "run-20261207T084313546Z-1mj6dc-y0x9dp",
+  "at": "2026-12-07T08:43:13.547Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1071",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "第17回エコパトラックゲームズ",
+  "date": "2026-11-03",
+  "counts": {
+    "parsed": 3,
+    "added": 3,
+    "updated": 0,
+    "skipped": 0,
+    "skippedExistingFact": 0
+  },
+  "addedIds": [
+    "auto-waseda-1071-伊橋璃矩-100m-DNS-",
+    "auto-waseda-1071-権田浬-400m-DNS-",
+    "auto-waseda-1071-髙木連麻-400m-50.58-41"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1071-伊橋璃矩-100m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "伊橋璃矩(3)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "1組5ﾚｰﾝ"
+      },
+      "record": {
+        "name": "伊橋 璃矩",
+        "date": "2026-11-03",
+        "event": "100m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第17回エコパトラックゲームズ"
+      }
+    },
+    {
+      "id": "auto-waseda-1071-権田浬-400m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "権田 浬(3)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "4組6ﾚｰﾝ"
+      },
+      "record": {
+        "name": "権田 浬",
+        "date": "2026-11-03",
+        "event": "400m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第17回エコパトラックゲームズ"
+      }
+    },
+    {
+      "id": "auto-waseda-1071-髙木連麻-400m-50.58-41",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "髙木連麻(1)",
+        "time": "50.58",
+        "rank": "4着／全体41位",
+        "laneOrSection": "5組1ﾚｰﾝ"
+      },
+      "record": {
+        "name": "髙木 連麻",
+        "date": "2026-11-03",
+        "event": "400m",
+        "time": "50.58",
+        "rank": 41,
+        "meet": "第17回エコパトラックゲームズ"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}

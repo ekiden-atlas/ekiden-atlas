@@ -1,0 +1,111 @@
+{
+  "id": "run-20261207T084309863Z-1mj6dc-zipsu1",
+  "at": "2026-12-07T08:43:09.863Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1073",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "第333回日本体育大学長距離競技会 兼 第26回NITTAIDAI Challenge Games",
+  "date": "2026-11-07",
+  "counts": {
+    "parsed": 4,
+    "added": 4,
+    "updated": 0,
+    "skipped": 0,
+    "skippedExistingFact": 0
+  },
+  "addedIds": [
+    "auto-waseda-1073-佐藤広人-10000m-DNF-",
+    "auto-waseda-1073-田村るう-5000m-DNS-",
+    "auto-waseda-1073-熊倉花萌-5000m-16:56.82-9",
+    "auto-waseda-1073-始関千華-5000m-16:35.75-7"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1073-佐藤広人-10000m-DNF-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "佐藤広人(3)",
+        "time": "DNF",
+        "rank": "-",
+        "laneOrSection": "2組34ﾚｰﾝ"
+      },
+      "record": {
+        "name": "佐藤 広人",
+        "date": "2026-11-07",
+        "event": "10000m",
+        "time": "DNF",
+        "rank": null,
+        "meet": "第333回日本体育大学長距離競技会 兼 第26回NITTAIDAI Challenge Games"
+      }
+    },
+    {
+      "id": "auto-waseda-1073-田村るう-5000m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "田村るう(1)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "1組2ﾚｰﾝ"
+      },
+      "record": {
+        "name": "田村 るう",
+        "date": "2026-11-07",
+        "event": "5000m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第333回日本体育大学長距離競技会 兼 第26回NITTAIDAI Challenge Games"
+      }
+    },
+    {
+      "id": "auto-waseda-1073-熊倉花萌-5000m-16:56.82-9",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "熊倉花萌(2)",
+        "time": "16:56.82 PB",
+        "rank": "9着",
+        "laneOrSection": "2組8ﾚｰﾝ"
+      },
+      "record": {
+        "name": "熊倉 花萌",
+        "date": "2026-11-07",
+        "event": "5000m",
+        "time": "16:56.82",
+        "rank": 9,
+        "meet": "第333回日本体育大学長距離競技会 兼 第26回NITTAIDAI Challenge Games"
+      }
+    },
+    {
+      "id": "auto-waseda-1073-始関千華-5000m-16:35.75-7",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "始関千華(3)",
+        "time": "16:35.75 PB",
+        "rank": "7着",
+        "laneOrSection": "3組35ﾚｰﾝ"
+      },
+      "record": {
+        "name": "始関 千華",
+        "date": "2026-11-07",
+        "event": "5000m",
+        "time": "16:35.75",
+        "rank": 7,
+        "meet": "第333回日本体育大学長距離競技会 兼 第26回NITTAIDAI Challenge Games"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}
