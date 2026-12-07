@@ -1,0 +1,48 @@
+{
+  "id": "run-20261207T082544582Z-1mj6dc-ldr9u4",
+  "at": "2026-12-07T08:25:44.582Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1076",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "ナイメーヘン 15kmロードレース（2026 /オランダ）Zevenheuvelenloop（Seven Hills Run 15km）",
+  "date": "2026-11-15",
+  "counts": {
+    "parsed": 1,
+    "added": 1,
+    "updated": 0,
+    "skipped": 0,
+    "skippedExistingFact": 0
+  },
+  "addedIds": [
+    "auto-waseda-1076-吉倉ナヤブ直希-15km-44:12-"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1076-吉倉ナヤブ直希-15km-44:12-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "吉倉ナヤブ直希(3)",
+        "time": "44:12",
+        "rank": "19位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "吉倉ナヤブ直希",
+        "date": "2026-11-15",
+        "event": "15km",
+        "time": "44:12",
+        "rank": null,
+        "meet": "ナイメーヘン 15kmロードレース（2026 /オランダ）Zevenheuvelenloop（Seven Hills Run 15km）"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}
