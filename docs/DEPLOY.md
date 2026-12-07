@@ -51,3 +51,7 @@
 仓库 `ekiden-atlas/ekiden-atlas.github.io` → `https://ekiden-atlas.github.io/`（仅示例；请用实际组织名替换）。
 
 Issue #2 已检入可发布的历史快照。缺少 `SOURCE_RECORDS_URL` 时，构建直接使用该快照，档案的范围和审批说明见 [数据迁移记录](ISSUE-2-DATA-AUDIT.md)。
+
+## Official result import
+
+See `docs/OFFICIAL-RESULT-IMPORT.md`. Production Supabase import-log SQL is optional and must not be applied without approval.
