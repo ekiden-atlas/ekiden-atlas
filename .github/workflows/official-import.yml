@@ -1,32 +1,152 @@
-# Operator-triggered official import probe. Does NOT push to main.
-# Uploads a dry-run JSON artifact. Apply happens on a PR branch via the CLI.
-name: Official import probe
+# Official-result auto-import → bot PR → auto-merge after CI → Pages deploy.
+# Never commits directly to main. Never imports 速報. Never scrapes World Athletics.
+#
+# Required secret (repo Settings → Secrets → Actions):
+#   OFFICIAL_IMPORT_TOKEN
+#     Fine-grained PAT (recommended) or classic PAT with:
+#       - Contents: Read and write
+#       - Pull requests: Read and write
+#     Why not GITHUB_TOKEN alone?
+#       Commits made with GITHUB_TOKEN do not start new workflow runs, so the
+#       data PR would never get validate/deploy CI, and auto-merge would stall.
+#     Least privilege: limit the token to this repository only; no admin scopes.
+#
+# Also enable: Settings → Actions → General → "Allow GitHub Actions to create
+# and approve pull requests" (needed for gh pr merge --auto with a PAT as well
+# when branch rules require it).
+name: Official import
 on:
+  schedule:
+    # 08:17 JST daily (staggered from the 07:00 deploy refresh)
+    - cron: '17 23 * * *'
   workflow_dispatch:
     inputs:
       source_url:
-        description: 'Allowlisted official competition URL'
-        required: true
+        description: 'Optional single allowlisted competition URL (skips discovery)'
+        required: false
         type: string
+      dry_run:
+        description: 'If true, fetch/parse only — do not commit or open a PR'
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: official-import
+  cancel-in-progress: false
 jobs:
-  probe:
+  import:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 20
     steps:
+      - name: Check bot token
+        id: token
+        env:
+          OFFICIAL_IMPORT_TOKEN: ${{ secrets.OFFICIAL_IMPORT_TOKEN }}
+        run: |
+          if [ -z "$OFFICIAL_IMPORT_TOKEN" ]; then
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::OFFICIAL_IMPORT_TOKEN is not set. Running dry probe only; cannot open/merge a publish PR."
+          else
+            echo "missing=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        with:
+          # Use the bot PAT when present so the later push can open a CI-triggering PR.
+          token: ${{ secrets.OFFICIAL_IMPORT_TOKEN || github.token }}
+          persist-credentials: true
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+
       - run: npm ci --ignore-scripts
-      - name: Dry-run import
+
+      - name: Run official import batch
+        id: batch
+        env:
+          SOURCE_URL: ${{ inputs.source_url }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          set -e
-          node scripts/import-official-results.mjs --url "${{ inputs.source_url }}" --write-log > import-probe.json || true
-          cat import-probe.json
+          set +e
+          ARGS=(--delay-ms 1500)
+          if [ "${DRY_RUN}" = "true" ] || [ "${{ steps.token.outputs.missing }}" = "true" ]; then
+            ARGS+=(--dry-run --write-log)
+            MODE=dry
+          else
+            ARGS+=(--apply)
+            MODE=apply
+          fi
+          if [ -n "${SOURCE_URL}" ]; then
+            ARGS+=(--url "${SOURCE_URL}" --no-discover)
+          fi
+          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+          node scripts/run-official-import-batch.mjs "${ARGS[@]}" > import-batch.json
+          CODE=$?
+          cat import-batch.json
+          echo "exit_code=${CODE}" >> "$GITHUB_OUTPUT"
+          if [ "$CODE" -eq 10 ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$CODE" -eq 3 ]; then
+            echo "blocked=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$CODE" -ne 0 ]; then
+            exit "$CODE"
+          fi
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: official-import-probe
+          name: official-import-batch
           path: |
-            import-probe.json
+            import-batch.json
             data/import-logs/
+            data/auto-imported-results.js
+
+      - name: Open publish PR when data changed
+        if: steps.batch.outputs.changed == 'true' && steps.token.outputs.missing == 'false' && steps.batch.outputs.mode == 'apply'
+        env:
+          GH_TOKEN: ${{ secrets.OFFICIAL_IMPORT_TOKEN }}
+        run: |
+          set -euo pipefail
+          BRANCH="bot/official-import-$(date -u +%Y%m%dT%H%M%SZ)"
+          ADDED=$(node -e "const j=require('./import-batch.json'); console.log((j.results||[]).reduce((n,r)=>n+((r.counts&&r.counts.added)||0),0))")
+          git config user.name "ekiden-atlas-official-import[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add data/auto-imported-results.js data/import-logs/
+          if git diff --cached --quiet; then
+            echo "No staged changes after apply; stopping."
+            exit 0
+          fi
+          git commit -m "chore(data): official import (+${ADDED} results)"
+          git push -u origin "$BRANCH"
+          PR_URL=$(gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore(data): official import (+${ADDED} results)" \
+            --body "$(cat <<MD
+          ## Automated official import
+
+          Generated by \`.github/workflows/official-import.yml\`.
+
+          - Source: allowlisted Waseda competition pages (and curated Hakone **公式** URLs only)
+          - Skips 速報 / preliminary
+          - Does **not** derive PBs
+          - Does **not** write \`wsd_public_content\`
+          - Audit log: \`data/import-logs/\`
+          - Revert: \`node scripts/revert-official-import.mjs --run <runId>\`
+
+          Auto-merge is requested after required CI is green. Live site updates via the normal Pages deploy on \`main\`.
+          MD
+          )")
+          echo "Opened ${PR_URL}"
+          # Squash auto-merge waits for required checks (validate / deploy build on the PR).
+          gh pr merge --auto --squash "$PR_URL"

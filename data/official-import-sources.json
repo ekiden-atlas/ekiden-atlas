@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "discoverWaseda": true,
+  "discoverLimit": 15,
+  "delayMs": 1500,
+  "sources": [
+    {
+      "url": "https://waseda-ac.jp/competition/detail/1079",
+      "note": "Curated example from competition schedule; fingerprint dedup keeps re-import a no-op when facts already exist",
+      "enabled": true
+    }
+  ],
+  "notes": [
+    "Add Hakone 公式記録 URLs here only (never 速報). Discovery only covers waseda-ac.jp/competition/result.",
+    "World Athletics rankings are out of scope for this pipeline."
+  ]
+}
