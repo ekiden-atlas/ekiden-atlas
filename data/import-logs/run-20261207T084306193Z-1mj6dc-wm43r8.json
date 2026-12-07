@@ -1,0 +1,46 @@
+{
+  "id": "run-20261207T084306193Z-1mj6dc-wm43r8",
+  "at": "2026-12-07T08:43:06.193Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1075",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied_noop",
+  "meet": "第253回東海大学長距離競技会",
+  "date": "2026-11-15",
+  "counts": {
+    "parsed": 1,
+    "added": 0,
+    "updated": 0,
+    "skipped": 1,
+    "skippedExistingFact": 1
+  },
+  "addedIds": [],
+  "rows": [
+    {
+      "id": "auto-waseda-1075-石崎友太朗-3000m-8:41.98-5",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "石崎友太朗(2)",
+        "time": "8:41.98",
+        "rank": "5着",
+        "laneOrSection": "3組7ﾚｰﾝ"
+      },
+      "record": {
+        "name": "石崎 友太朗",
+        "date": "2026-11-15",
+        "event": "3000m",
+        "time": "8:41.98",
+        "rank": 5,
+        "meet": "第253回東海大学長距離競技会"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": false,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}

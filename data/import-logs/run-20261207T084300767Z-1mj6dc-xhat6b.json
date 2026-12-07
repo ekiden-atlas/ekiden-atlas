@@ -1,0 +1,146 @@
+{
+  "id": "run-20261207T084300767Z-1mj6dc-xhat6b",
+  "at": "2026-12-07T08:43:00.767Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1079",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied_noop",
+  "meet": "第334回日本体育大学長距離競技会",
+  "date": "2026-11-28",
+  "counts": {
+    "parsed": 6,
+    "added": 0,
+    "updated": 0,
+    "skipped": 6,
+    "skippedExistingFact": 6
+  },
+  "addedIds": [],
+  "rows": [
+    {
+      "id": "auto-waseda-1079-髙久拓己-5000m-14:50.56-16",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "髙久拓己(1)",
+        "time": "14:50.56",
+        "rank": "16着",
+        "laneOrSection": "12組9ﾚｰﾝ"
+      },
+      "record": {
+        "name": "髙久 拓己",
+        "date": "2026-11-28",
+        "event": "5000m",
+        "time": "14:50.56",
+        "rank": 16,
+        "meet": "第334回日本体育大学長距離競技会"
+      }
+    },
+    {
+      "id": "auto-waseda-1079-神先強志-5000m-14:56.22-24",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "神先強志(2)",
+        "time": "14:56.22",
+        "rank": "24着",
+        "laneOrSection": "12組10ﾚｰﾝ"
+      },
+      "record": {
+        "name": "神先 強志",
+        "date": "2026-11-28",
+        "event": "5000m",
+        "time": "14:56.22",
+        "rank": 24,
+        "meet": "第334回日本体育大学長距離競技会"
+      }
+    },
+    {
+      "id": "auto-waseda-1079-鈴木勇飛-5000m-15:02.89-30",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "鈴木勇飛(1)",
+        "time": "15:02.89",
+        "rank": "30着",
+        "laneOrSection": "15組12ﾚｰﾝ"
+      },
+      "record": {
+        "name": "鈴木 勇飛",
+        "date": "2026-11-28",
+        "event": "5000m",
+        "time": "15:02.89",
+        "rank": 30,
+        "meet": "第334回日本体育大学長距離競技会"
+      }
+    },
+    {
+      "id": "auto-waseda-1079-高舘友杜-5000m-14:32.88-13",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "高舘友杜(1)",
+        "time": "14:32.88",
+        "rank": "13着",
+        "laneOrSection": "17組31ﾚｰﾝ"
+      },
+      "record": {
+        "name": "高舘 友杜",
+        "date": "2026-11-28",
+        "event": "5000m",
+        "time": "14:32.88",
+        "rank": 13,
+        "meet": "第334回日本体育大学長距離競技会"
+      }
+    },
+    {
+      "id": "auto-waseda-1079-熊倉花萌-5000m-17:05.85-9",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "熊倉花萌(2)",
+        "time": "17:05.85",
+        "rank": "9着",
+        "laneOrSection": "2組23ﾚｰﾝ"
+      },
+      "record": {
+        "name": "熊倉 花萌",
+        "date": "2026-11-28",
+        "event": "5000m",
+        "time": "17:05.85",
+        "rank": 9,
+        "meet": "第334回日本体育大学長距離競技会"
+      }
+    },
+    {
+      "id": "auto-waseda-1079-始関千華-5000m-16:58.17-27",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "始関千華(3)",
+        "time": "16:58.17",
+        "rank": "27着",
+        "laneOrSection": "3組37ﾚｰﾝ"
+      },
+      "record": {
+        "name": "始関 千華",
+        "date": "2026-11-28",
+        "event": "5000m",
+        "time": "16:58.17",
+        "rank": 27,
+        "meet": "第334回日本体育大学長距離競技会"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": false,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}

@@ -1,0 +1,452 @@
+{
+  "id": "run-20261207T084302525Z-1mj6dc-xvletd",
+  "at": "2026-12-07T08:43:02.526Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1077",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "第39回2026上尾シティハーフマラソン",
+  "date": "2026-11-22",
+  "counts": {
+    "parsed": 21,
+    "added": 5,
+    "updated": 0,
+    "skipped": 16,
+    "skippedExistingFact": 16
+  },
+  "addedIds": [
+    "auto-waseda-1077-小平敦之-ハーフマラソン・大学生男子の部-DNS-",
+    "auto-waseda-1077-増子陽季-ハーフマラソン・大学生男子の部-DNS-",
+    "auto-waseda-1077-斉藤天紀-ハーフマラソン・大学生男子の部-DNS-",
+    "auto-waseda-1077-冨田拓臣-ハーフマラソン・大学生男子の部-DNS-",
+    "auto-waseda-1077-堀野正太-ハーフマラソン・大学生男子の部-DNS-"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1077-瀬間元輔-ハーフマラソン・大学生男子の部-1:01:57-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "瀬間元輔(3)",
+        "time": "1:01:57 PB",
+        "rank": "27位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "瀬間 元輔",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:01:57",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-多田真-ハーフマラソン・大学生男子の部-1:03:02-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "多田 真(2)",
+        "time": "1:03:02 PB",
+        "rank": "77位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "多田 真",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:03:02",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-若狭奏汰-ハーフマラソン・大学生男子の部-1:03:13-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "若狭奏汰(1)",
+        "time": "1:03:13 PB",
+        "rank": "88位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "若狭 奏汰",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:03:13",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-山田晃央-ハーフマラソン・大学生男子の部-1:03:40-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "山田晃央(2)",
+        "time": "1:03:40 PB",
+        "rank": "113位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "山田 晃央",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:03:40",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-大和田春-ハーフマラソン・大学生男子の部-1:03:50-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "大和田春(3)",
+        "time": "1:03:50 PB",
+        "rank": "123位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "大和田 春",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:03:50",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-辻陽介-ハーフマラソン・大学生男子の部-1:04:18-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "辻 陽介(3)",
+        "time": "1:04:18 PB",
+        "rank": "144位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "辻 陽介",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:04:18",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-宮本優希-ハーフマラソン・大学生男子の部-1:04:30-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "宮本優希(4)",
+        "time": "1:04:30",
+        "rank": "159位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "宮本 優希",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:04:30",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-桑原マテウス大地-ハーフマラソン・大学生男子の部-1:04:34-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "桑原マテウス大地(2)",
+        "time": "1:04:34 PB",
+        "rank": "168位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "桑原マテウス大地",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:04:34",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-上杉敦史-ハーフマラソン・大学生男子の部-1:05:02-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "上杉敦史(1)",
+        "time": "1:05:02 PB",
+        "rank": "197位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "上杉 敦史",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:05:02",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-佐々木哲-ハーフマラソン・大学生男子の部-1:05:29-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "佐々木哲(2)",
+        "time": "1:05:29 PB",
+        "rank": "213位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "佐々木 哲",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:05:29",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-武田知典-ハーフマラソン・大学生男子の部-1:05:34-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "武田知典(4)",
+        "time": "1:05:34 PB",
+        "rank": "217位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "武田 知典",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:05:34",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-安江悠登-ハーフマラソン・大学生男子の部-1:06:12-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "安江悠登(4)",
+        "time": "1:06:12",
+        "rank": "244位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "安江 悠登",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:06:12",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-和田寛-ハーフマラソン・大学生男子の部-1:06:41-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "和田 寛(1)",
+        "time": "1:06:41 PB",
+        "rank": "259位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "和田 寛",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:06:41",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-水出依寿-ハーフマラソン・大学生男子の部-1:06:46-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "水出依寿(1)",
+        "time": "1:06:46 PB",
+        "rank": "264位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "水出 依寿",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:06:46",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-鈴木翔瑛-ハーフマラソン・大学生男子の部-1:07:05-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "鈴木翔瑛(3)",
+        "time": "1:07:05",
+        "rank": "272位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "鈴木 翔瑛",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:07:05",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-安食光翔-ハーフマラソン・大学生男子の部-1:07:43-",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "安食光翔(2)",
+        "time": "1:07:43 PB",
+        "rank": "291位",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "安食 光翔",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "1:07:43",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-小平敦之-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "小平敦之(4)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "小平 敦之",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-増子陽季-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "増子陽季(4)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "増子 陽季",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-斉藤天紀-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "斉藤天紀(2)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "斉藤 天紀",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-冨田拓臣-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "冨田拓臣(2)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "冨田 拓臣",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    },
+    {
+      "id": "auto-waseda-1077-堀野正太-ハーフマラソン・大学生男子の部-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "堀野正太(2)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "堀野 正太",
+        "date": "2026-11-22",
+        "event": "ハーフマラソン・大学生男子の部",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第39回2026上尾シティハーフマラソン"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}

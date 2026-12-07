@@ -1,0 +1,235 @@
+{
+  "id": "run-20261207T084322868Z-1mj6db-ckwmse",
+  "at": "2026-12-07T08:43:22.868Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1062",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "YOKOHAMA GRAND-PRIX ZERO",
+  "date": "2026-10-31",
+  "counts": {
+    "parsed": 10,
+    "added": 8,
+    "updated": 0,
+    "skipped": 2,
+    "skippedExistingFact": 0
+  },
+  "addedIds": [
+    "auto-waseda-1062-瀬能斗亜-100m-10.53-4",
+    "auto-waseda-1062-青山侑樹-100m-DNS-",
+    "auto-waseda-1062-瀬能斗亜-100m-10.67-",
+    "auto-waseda-1062-権田浬-400m-DNS-",
+    "auto-waseda-1062-安心院大渡-400m-DNS-",
+    "auto-waseda-1062-イベル聖羅-100mH-DNS-",
+    "auto-waseda-1062-原田勇吹-100m-DNS-",
+    "auto-waseda-1062-早稲田大学-4&times;100mR-DNS-"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1062-瀬能斗亜-100m-10.53-4",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "瀬能斗亜(3)",
+        "time": "10.53(-0.3)",
+        "rank": "4着／A決勝進出",
+        "laneOrSection": "1組7ﾚｰﾝ"
+      },
+      "record": {
+        "name": "瀬能 斗亜",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "10.53",
+        "rank": 4,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    },
+    {
+      "id": "auto-waseda-1062-青山侑樹-100m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "青山侑樹(2)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "2組1ﾚｰﾝ"
+      },
+      "record": {
+        "name": "青山 侑樹",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    },
+    {
+      "id": "auto-waseda-1062-瀬能斗亜-100m-10.67-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "瀬能斗亜(3)",
+        "time": "10.67(-0.5)",
+        "rank": "7位",
+        "laneOrSection": "1ﾚｰﾝ"
+      },
+      "record": {
+        "name": "瀬能 斗亜",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "10.67",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    },
+    {
+      "id": "auto-waseda-1062-権田浬-400m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "権田 浬(3)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "4ﾚｰﾝ"
+      },
+      "record": {
+        "name": "権田 浬",
+        "date": "2026-10-31",
+        "event": "400m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    },
+    {
+      "id": "auto-waseda-1062-安心院大渡-400m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "安心院大渡(3)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "6ﾚｰﾝ"
+      },
+      "record": {
+        "name": "安心院 大渡",
+        "date": "2026-10-31",
+        "event": "400m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    },
+    {
+      "id": "auto-waseda-1062-イベル聖羅-100mH-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "イベル聖羅(3)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "4ﾚｰﾝ"
+      },
+      "record": {
+        "name": "イベル 聖羅",
+        "date": "2026-10-31",
+        "event": "100mH",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    },
+    {
+      "id": "auto-waseda-1062-原田勇吹-100m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "原田勇吹(1)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "24組7ﾚｰﾝ"
+      },
+      "record": {
+        "name": "原田 勇吹",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    },
+    {
+      "id": "auto-waseda-1062-原田勇吹-100m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "原田勇吹(1)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "16組7ﾚｰﾝ"
+      },
+      "record": {
+        "name": "原田 勇吹",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    },
+    {
+      "id": "auto-waseda-1062-青山侑樹-100m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "青山侑樹(2)",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "17組5ﾚｰﾝ"
+      },
+      "record": {
+        "name": "青山 侑樹",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    },
+    {
+      "id": "auto-waseda-1062-早稲田大学-4&times;100mR-DNS-",
+      "action": "added",
+      "matchConfidence": "unmatched",
+      "matchNote": "not_on_roster",
+      "raw": {
+        "name": "早稲田大学",
+        "time": "DNS",
+        "rank": "-",
+        "laneOrSection": "2組8ﾚｰﾝ"
+      },
+      "record": {
+        "name": "早稲田大学",
+        "date": "2026-10-31",
+        "event": "4&times;100mR",
+        "time": "DNS",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}

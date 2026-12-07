@@ -1,0 +1,48 @@
+{
+  "id": "run-20261207T084317241Z-1mj6db-zg4sz5",
+  "at": "2026-12-07T08:43:17.241Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1065",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "第1回川口市秋季陸上競技記録会",
+  "date": "2026-11-01",
+  "counts": {
+    "parsed": 1,
+    "added": 1,
+    "updated": 0,
+    "skipped": 0,
+    "skippedExistingFact": 0
+  },
+  "addedIds": [
+    "auto-waseda-1065-矢野夏希-走高跳-1m80-"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1065-矢野夏希-走高跳-1m80-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "矢野夏希(4)",
+        "time": "1m80",
+        "rank": "1等",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "矢野 夏希",
+        "date": "2026-11-01",
+        "event": "走高跳",
+        "time": "1m80",
+        "rank": null,
+        "meet": "第1回川口市秋季陸上競技記録会"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}
