@@ -96,3 +96,16 @@ RLS: admin read/write only (same admin RPCs as other Atlas tables). No anon writ
 - Scraping World Athletics.
 - Inferring PBs, bios, height/weight, birthdays.
 - Evading 403/WAF on any host.
+
+
+---
+
+## 8. Auto-publish path (approved 2026-12-07)
+
+After import-log SQL was applied and Liene approved live publish:
+
+- Scheduled Actions job applies to **static** `data/auto-imported-results.js` only.
+- Opens a **bot PR** and requests squash **auto-merge after CI** (never direct push to `main`).
+- Requires repo secret `OFFICIAL_IMPORT_TOKEN` (PAT) so the data PR triggers workflows.
+- Fact-fingerprint dedup avoids re-adding performances already present in static catalogs.
+- `wsd_public_content` auto-write remains **off**.

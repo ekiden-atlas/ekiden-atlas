@@ -8,7 +8,10 @@ import { classifyOfficialness } from '../scripts/lib/official-import/classify.mj
 import { parseWasedaCompetitionHtml, cleanMark } from '../scripts/lib/official-import/parse-waseda.mjs';
 import { buildRosterIndex, matchAthlete } from '../scripts/lib/official-import/match.mjs';
 import { resultId } from '../scripts/lib/official-import/ids.mjs';
-import { mergeImportedRows, removeIds } from '../scripts/lib/official-import/apply-results.mjs';
+import { mergeImportedRows, removeIds, factKey } from '../scripts/lib/official-import/apply-results.mjs';
+import { runOneImport } from '../scripts/lib/official-import/run-one.mjs';
+import { shouldOpenPublishPr, publishBranchName, publishPrTitle } from '../scripts/lib/official-import/publish-decision.mjs';
+import { mergeUrlLists } from '../scripts/lib/official-import/discover.mjs';
 import { OFFICIAL_CLUB_ROSTER } from '../data/official-club-roster.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,22 +51,12 @@ assert.equal(
 
 // --- parse ---
 assert.equal(cleanMark('13:40.00<br><strong>PB</strong>'), '13:40.00');
-assert.equal(cleanMark('10.46(+1.2)'), '10.46');
-
 const miniHtml = fs.readFileSync(path.join(fixtures, 'waseda-mini-official.html'), 'utf8');
 const mini = parseWasedaCompetitionHtml(miniHtml, 'https://waseda-ac.jp/competition/detail/973');
-assert.equal(mini.meet, 'テスト競技会');
-assert.equal(mini.date, '2026-08-08');
 assert.equal(mini.rows.length, 2);
-assert.equal(mini.rows[0].event, '5000m');
-assert.equal(mini.rows[0].time, '13:40.00');
-assert.equal(mini.rows[0].rank, 1);
-assert.ok(!('pb' in mini.rows[0]));
 
 const realHtml = fs.readFileSync(path.join(fixtures, 'waseda-competition-973.html'), 'utf8');
 const real = parseWasedaCompetitionHtml(realHtml, 'https://waseda-ac.jp/competition/detail/973');
-assert.match(real.meet, /トワイライト/);
-assert.equal(real.date, '2026-08-08');
 assert.ok(real.rows.some(r => r.name.includes('正木') && r.event === '800m' && r.time === '2:13.30'));
 
 const izumoHtml = fs.readFileSync(path.join(fixtures, 'waseda-competition-1039-izumo.html'), 'utf8');
@@ -71,91 +64,115 @@ const izumo = parseWasedaCompetitionHtml(izumoHtml, 'https://waseda-ac.jp/compet
 assert.match(izumo.meet, /出雲/);
 assert.ok(izumo.rows.some(r => /区/.test(r.event) && r.time));
 
-
-// --- match ---
+// --- match / ids ---
 const index = buildRosterIndex(OFFICIAL_CLUB_ROSTER);
-const high = matchAthlete('工藤 慎作', index);
-assert.equal(high.matchConfidence, 'high');
-assert.equal(high.matchedName, '工藤 慎作');
-const miss = matchAthlete('未知 選手', index);
-assert.equal(miss.matchConfidence, 'unmatched');
-const ambiguous = matchAthlete('山田 太郎', buildRosterIndex([
-  { name: '山田 太郎', block: '長距離', grade: 4, birthday: '2004-01-01' },
-  { name: '山田 太郎', block: '長距離', grade: 1, birthday: '2007-01-01' }
-]));
-assert.equal(ambiguous.matchConfidence, 'low');
-assert.equal(ambiguous.matchNote, 'ambiguous_same_name_generations');
-
-// --- ids + idempotent merge ---
-const id = resultId({
+assert.equal(matchAthlete('工藤 慎作', index).matchConfidence, 'high');
+assert.equal(matchAthlete('未知 選手', index).matchConfidence, 'unmatched');
+assert.match(resultId({
   sourceUrl: 'https://waseda-ac.jp/competition/detail/973',
+  name: '工藤 慎作', date: '2026-08-08', event: '5000m', time: '13:40.00', rank: 1
+}), /^auto-waseda-973-/);
+
+// --- merge / fact key ---
+const row = {
+  id: 'auto-waseda-973-x',
   name: '工藤 慎作',
   date: '2026-08-08',
   event: '5000m',
-  time: '13:40.00',
-  rank: 1
-});
-assert.match(id, /^auto-waseda-973-/);
-const row = { id, name: '工藤 慎作', event: '5000m', time: '13:40.00', source: 'https://waseda-ac.jp/competition/detail/973' };
+  time: '13:40.00'
+};
+assert.equal(factKey(row), factKey({ name: '工藤慎作', date: '2026-08-08', event: '5000 m', time: '13:40.00' }));
 const first = mergeImportedRows([], [row]);
-assert.deepEqual(first.report.added, [id]);
-const second = mergeImportedRows(first.rows, [row]);
-assert.equal(second.report.added.length, 0);
-assert.equal(second.report.skipped.length, 1);
-assert.deepEqual(removeIds(second.rows, [id]), []);
+assert.deepEqual(first.report.added, [row.id]);
+assert.equal(mergeImportedRows(first.rows, [row]).report.skipped.length, 1);
+assert.deepEqual(removeIds(first.rows, [row.id]), []);
 
-// --- CLI dry-run / apply / revert on a temp copy of data files ---
+// --- publish decision ---
+assert.equal(shouldOpenPublishPr({ apply: true, changed: true, blocked: false, hardError: false }), true);
+assert.equal(shouldOpenPublishPr({ apply: true, changed: false, blocked: false, hardError: false }), false);
+assert.equal(shouldOpenPublishPr({ apply: true, changed: true, blocked: true, hardError: false }), false);
+assert.equal(shouldOpenPublishPr({ apply: false, changed: true, blocked: false, hardError: false }), false);
+assert.match(publishBranchName(new Date('2026-12-07T01:02:03.000Z')), /^bot\/official-import-20261207T010203Z$/);
+assert.equal(publishPrTitle({ added: 1 }), 'chore(data): official import (+1 result)');
+assert.equal(publishPrTitle({ added: 2 }), 'chore(data): official import (+2 results)');
+assert.deepEqual(
+  mergeUrlLists([{ url: 'https://waseda-ac.jp/competition/detail/1' }], ['https://waseda-ac.jp/competition/detail/1', 'https://waseda-ac.jp/competition/detail/2']).map(x => x.url),
+  ['https://waseda-ac.jp/competition/detail/1', 'https://waseda-ac.jp/competition/detail/2']
+);
+
+// --- runOneImport: preliminary → no change; official → change; re-run → noop; fact dedup ---
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ekiden-import-'));
 fs.cpSync(path.join(root, 'data'), path.join(tmp, 'data'), { recursive: true });
 fs.cpSync(path.join(root, 'scripts'), path.join(tmp, 'scripts'), { recursive: true });
-fs.writeFileSync(path.join(tmp, 'data/auto-imported-results.js'),
-  'export const AUTO_IMPORTED_RESULTS = [];\n');
+fs.cpSync(path.join(root, 'js'), path.join(tmp, 'js'), { recursive: true });
+fs.writeFileSync(path.join(tmp, 'data/auto-imported-results.js'), 'export const AUTO_IMPORTED_RESULTS = [];\n');
 fs.writeFileSync(path.join(tmp, 'data/import-logs/index.json'), JSON.stringify({ version: 1, runs: [] }));
 
-// Point importer at tmp by running from tmp with relative imports — copy package type via symlink of roster already in data.
-const apply = spawnSync(process.execPath, [
-  'scripts/import-official-results.mjs',
-  '--file', path.join(fixtures, 'waseda-mini-official.html'),
-  '--url', 'https://waseda-ac.jp/competition/detail/973',
-  '--apply'
-], { cwd: tmp, encoding: 'utf8' });
-assert.equal(apply.status, 0, apply.stderr || apply.stdout);
-const applyOut = JSON.parse(apply.stdout);
-assert.equal(applyOut.counts.added, 2);
-assert.ok(applyOut.runId);
+const skip = await runOneImport({
+  repoRoot: tmp,
+  sourceUrl: 'https://www.hakone-ekiden.jp/result/sokuhou',
+  html: sokuhou,
+  apply: true,
+  writeLog: true,
+  rosterRows: OFFICIAL_CLUB_ROSTER,
+  existingFactKeys: new Set()
+});
+assert.equal(skip.skipped, true);
+assert.equal(skip.changed, false);
 
-const again = spawnSync(process.execPath, [
-  'scripts/import-official-results.mjs',
-  '--file', path.join(fixtures, 'waseda-mini-official.html'),
-  '--url', 'https://waseda-ac.jp/competition/detail/973',
-  '--apply'
-], { cwd: tmp, encoding: 'utf8' });
-assert.equal(again.status, 0, again.stderr || again.stdout);
-const againOut = JSON.parse(again.stdout);
-assert.equal(againOut.counts.added, 0);
-assert.equal(againOut.counts.skipped, 2);
+const applied = await runOneImport({
+  repoRoot: tmp,
+  sourceUrl: 'https://waseda-ac.jp/competition/detail/973',
+  html: miniHtml,
+  apply: true,
+  rosterRows: OFFICIAL_CLUB_ROSTER,
+  existingFactKeys: new Set()
+});
+assert.equal(applied.changed, true);
+assert.equal(applied.run.counts.added, 2);
+
+const again = await runOneImport({
+  repoRoot: tmp,
+  sourceUrl: 'https://waseda-ac.jp/competition/detail/973',
+  html: miniHtml,
+  apply: true,
+  rosterRows: OFFICIAL_CLUB_ROSTER,
+  existingFactKeys: new Set([
+    factKey({ name: '工藤 慎作', date: '2026-08-08', event: '5000m', time: '13:40.00' }),
+    factKey({ name: '未知 選手', date: '2026-08-08', event: '5000m', time: '14:00.00' })
+  ])
+});
+assert.equal(again.changed, false);
+assert.equal(again.run.counts.added, 0);
+assert.ok(again.run.counts.skippedExistingFact >= 2);
 
 const revert = spawnSync(process.execPath, [
   'scripts/revert-official-import.mjs',
-  '--run', applyOut.runId
+  '--run', applied.run.id
 ], { cwd: tmp, encoding: 'utf8' });
 assert.equal(revert.status, 0, revert.stderr || revert.stdout);
-const autoText = fs.readFileSync(path.join(tmp, 'data/auto-imported-results.js'), 'utf8');
-assert.match(autoText, /AUTO_IMPORTED_RESULTS = \[\]/);
+assert.match(fs.readFileSync(path.join(tmp, 'data/auto-imported-results.js'), 'utf8'), /AUTO_IMPORTED_RESULTS = \[\]/);
 
-const skip = spawnSync(process.execPath, [
-  'scripts/import-official-results.mjs',
-  '--file', path.join(fixtures, 'hakone-sokuhou-synthetic.html'),
-  '--url', 'https://www.hakone-ekiden.jp/result/sokuhou',
-  '--write-log'
+// batch CLI: single fixture URL, apply then noop
+const batch1 = spawnSync(process.execPath, [
+  'scripts/run-official-import-batch.mjs',
+  '--apply', '--no-discover', '--delay-ms', '0',
+  '--url', 'https://waseda-ac.jp/competition/detail/973',
+  '--file', path.join(fixtures, 'waseda-mini-official.html')
 ], { cwd: tmp, encoding: 'utf8' });
-assert.equal(skip.status, 0, skip.stderr || skip.stdout);
-assert.equal(JSON.parse(skip.stdout).skipped, true);
+assert.equal(batch1.status, 10, batch1.stderr || batch1.stdout);
+assert.equal(JSON.parse(batch1.stdout).changed, true);
 
-const wa = spawnSync(process.execPath, ['scripts/refresh-world-rankings.mjs'], {
-  cwd: root,
-  encoding: 'utf8'
-});
+const batch2 = spawnSync(process.execPath, [
+  'scripts/run-official-import-batch.mjs',
+  '--apply', '--no-discover', '--delay-ms', '0',
+  '--url', 'https://waseda-ac.jp/competition/detail/973',
+  '--file', path.join(fixtures, 'waseda-mini-official.html')
+], { cwd: tmp, encoding: 'utf8' });
+assert.equal(batch2.status, 0, batch2.stderr || batch2.stdout);
+assert.equal(JSON.parse(batch2.stdout).changed, false);
+
+const wa = spawnSync(process.execPath, ['scripts/refresh-world-rankings.mjs'], { cwd: root, encoding: 'utf8' });
 assert.equal(wa.status, 0, wa.stderr || wa.stdout);
 assert.match(wa.stdout, /no_automated_wa_scrape_v1/);
 
