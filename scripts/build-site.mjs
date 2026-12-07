@@ -137,7 +137,10 @@ async function versionStaticFiles(){
   })());
   return pending.get(name);
  }
- for(const entry of await readdir(dataDir))versions[`data/${entry}`]=await versionData(entry);
+ for(const entry of await readdir(dataDir,{withFileTypes:true})){
+  if(entry.isDirectory())continue; // e.g. data/import-logs JSON audit trails
+  versions[`data/${entry.name}`]=await versionData(entry.name);
+ }
  for(const file of await filesUnder(fileURLToPath(new URL('js/vendor/',out))))versions[relative(fileURLToPath(out),file).replaceAll('\\','/')]=hashOf(await readFile(file));
  for(const file of await filesUnder(fileURLToPath(new URL('assets/',out))))versions[relative(fileURLToPath(out),file).replaceAll('\\','/')]=hashOf(await readFile(file));
  return versions;

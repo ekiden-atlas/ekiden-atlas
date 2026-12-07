@@ -296,7 +296,7 @@ export function resultGrade(row){
 export function personalResults(){return memo('results',computePersonalResults);}
 function computePersonalResults(){
  if(!catalog)return [];
- const rows=new Map([...catalog.SCHOOL_RESULTS,...catalog.HONDA_SCHOOL_RESULTS,...catalog.SASAKI_SCHOOL_RESULTS,...catalog.KUDO_UNIVERSITY_RESULTS,...catalog.ROSTER_AUDITED_RESULTS,...catalog.EARLIER_ATHLETE_RESULTS,...catalog.ADDITIONAL_RESULTS_2026,...catalog.AOHARU_SCHOOL_RESULTS].map(row=>[row.id,row]));
+ const rows=new Map([...catalog.SCHOOL_RESULTS,...catalog.HONDA_SCHOOL_RESULTS,...catalog.SASAKI_SCHOOL_RESULTS,...catalog.KUDO_UNIVERSITY_RESULTS,...catalog.ROSTER_AUDITED_RESULTS,...catalog.EARLIER_ATHLETE_RESULTS,...catalog.ADDITIONAL_RESULTS_2026,...catalog.AOHARU_SCHOOL_RESULTS,...(catalog.AUTO_IMPORTED_RESULTS||[])].map(row=>[row.id,row]));
  const legacy=new Map();
  for(const row of state.official?.results||[]){
    rows.set(row.id,{...row,...catalog.RESULT_CORRECTIONS[row.id],...catalog.ROSTER_RESULT_CORRECTIONS[row.id],...catalog.EARLIER_ATHLETE_CORRECTIONS[row.id]});

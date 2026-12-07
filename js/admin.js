@@ -98,8 +98,8 @@ export async function renderAdminPage(root,ctx){adminRoot=root;context=ctx;
    if(adminRoot===root)root.textContent=t(serviceIssueKey('adminFailed'));
  }
 }
-function tabsMarkup(){const {t,E}=context;const items=[['managed','adminTabManaged'],['rankings','adminTabRankings'],['audit','adminTabAudit']];return `<div class="admin-tabs" role="tablist">${items.map(([id,key])=>`<button role="tab" type="button" data-tab="${id}" aria-selected="${String(tab===id)}" class="${tab===id?'active':''}">${E(t(key))}</button>`).join('')}</div>`;}
-function showWork(){if(!adminRoot)return;const {t,E}=context;const root=adminRoot.querySelector('#admin-work');root.innerHTML=`<div class="notice">${E(t('adminSyncNotice'))}</div>${tabsMarkup()}<div id="admin-panel"></div>`;root.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{tab=btn.dataset.tab;showWork();}));if(tab==='managed')managedPane();if(tab==='rankings')rankPane();if(tab==='audit')auditPane();}
+function tabsMarkup(){const {t,E}=context;const items=[['managed','adminTabManaged'],['rankings','adminTabRankings'],['imports','adminTabImports'],['audit','adminTabAudit']];return `<div class="admin-tabs" role="tablist">${items.map(([id,key])=>`<button role="tab" type="button" data-tab="${id}" aria-selected="${String(tab===id)}" class="${tab===id?'active':''}">${E(t(key))}</button>`).join('')}</div>`;}
+function showWork(){if(!adminRoot)return;const {t,E}=context;const root=adminRoot.querySelector('#admin-work');root.innerHTML=`<div class="notice">${E(t('adminSyncNotice'))}</div>${tabsMarkup()}<div id="admin-panel"></div>`;root.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{tab=btn.dataset.tab;showWork();}));if(tab==='managed')managedPane();if(tab==='rankings')rankPane();if(tab==='imports')importsPane();if(tab==='audit')auditPane();}
 function selectedRecord(){return state.managed.find(x=>x.kind===current?.kind&&x.record_key===current?.record_key);}
 function sourceChoices(kind){
  const entry=(key,label,payload,source='')=>({key,label,payload,source:source||''});
@@ -316,6 +316,43 @@ async function setDeleted(value){
    status(t('adminSaved'));
  }catch{if(adminRoot===root)status(t('adminFailed'));}
  finally{button.disabled=false;}
+}
+async function importsPane(){
+ const {t,E}=context;
+ const area=adminRoot.querySelector('#admin-panel');
+ area.textContent=t('loading');
+ let fileIndex=null,fileError=null,dbRuns=null,dbError=null;
+ try{
+   const res=await fetch('data/import-logs/index.json',{cache:'no-store'});
+   if(!res.ok)throw new Error('missing');
+   fileIndex=await res.json();
+ }catch(error){fileError=error;}
+ if(adminDb){
+   try{
+     const {data,error}=await adminDb.from('wsd_atlas_import_runs')
+       .select('id,created_at,source_url,classification,status,meet,meet_date,counts,reverted_at')
+       .order('created_at',{ascending:false}).limit(40);
+     if(error)dbError=error; else dbRuns=data||[];
+   }catch(error){dbError=error;}
+ }
+ if(!area.isConnected)return;
+ const fileRuns=fileIndex?.runs||[];
+ const fileBlock=fileRuns.length?fileRuns.map(run=>`<article class="audit-item">
+   <div class="card-top"><strong>${E(run.id)}</strong><span>${E(run.at||'')}</span></div>
+   <p>${E(run.sourceUrl||'—')}</p>
+   <p>${E(t('adminImportClass'))}: ${E(run.classification||'—')} · ${E(run.status||'—')}
+   · +${E(run.added??0)} / ~${E(run.updated??0)} / skip ${E(run.skipped??0)}
+   ${run.reverted?' · '+E(t('adminImportReverted')):''}</p>
+   <p><a href="data/import-logs/${E(run.id)}.json" target="_blank" rel="noopener">${E(t('adminImportOpenLog'))}</a></p>
+ </article>`).join(''):`<p>${E(t('adminImportEmpty'))}</p>`;
+ const dbBlock=dbRuns?dbRuns.map(run=>`<article class="audit-item">
+   <div class="card-top"><strong>${E(run.id)}</strong><span>${E(run.created_at||'')}</span></div>
+   <p>${E(run.source_url||'—')}</p>
+   <p>${E(run.classification||'—')} · ${E(run.status||'—')} · ${E(JSON.stringify(run.counts||{}))}</p>
+ </article>`).join(''):`<p class="notice">${E(t(dbError?'adminImportDbUnavailable':'adminImportDbEmpty'))}</p>`;
+ area.innerHTML=`<div class="notice">${E(t('adminImportHelp'))}</div>
+ <h3>${E(t('adminImportFileLogs'))}</h3>${fileError?`<p>${E(t('adminImportEmpty'))}</p>`:fileBlock}
+ <h3>${E(t('adminImportDbLogs'))}</h3>${dbBlock}`;
 }
 function rankPane(){const {t,E}=context;const area=adminRoot.querySelector('#admin-panel');area.innerHTML=`<div class="notice">${E(t('adminRankingsHint'))}</div><div class="table-wrap"><table class="data-table"><thead><tr><th>${E(t('profile'))}</th><th>${E(t('schoolRecords'))}</th><th>${E(t('worldRank'))}</th><th>${E(t('asiaRank'))}</th><th>${E(t('rankingPoints'))}</th><th>${E(t('rankingDate'))}</th><th>${E(t('source'))}</th></tr></thead><tbody>${worldRankings().map(x=>`<tr><td>${E(x.athlete_name)}</td><td>${E(recordLabel(x.event_name))}</td><td>${E(x.world_rank??'—')}</td><td>${E(x.asia_rank??'—')}</td><td>${E(x.ranking_points??'—')}</td><td>${E(x.ranking_date)}</td><td>${context.sourceLink(x.source_url,t('worldRankingSource'))} ${context.sourceLink(x.asia_source_url,t('asiaRankingSource'))}</td></tr>`).join('')}</tbody></table></div>`;}
 async function auditPane(){
