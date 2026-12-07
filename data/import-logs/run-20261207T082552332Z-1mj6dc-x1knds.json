@@ -1,0 +1,69 @@
+{
+  "id": "run-20261207T082552332Z-1mj6dc-x1knds",
+  "at": "2026-12-07T08:25:52.332Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1072",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "第4回国士舘大学競技会",
+  "date": "2026-11-08",
+  "counts": {
+    "parsed": 2,
+    "added": 2,
+    "updated": 0,
+    "skipped": 0,
+    "skippedExistingFact": 0
+  },
+  "addedIds": [
+    "auto-waseda-1072-守屋浩睦-やり投-56m89-",
+    "auto-waseda-1072-田村るう-5000m-DNS-"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1072-守屋浩睦-やり投-56m89-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "守屋浩睦(3)",
+        "time": "56m89",
+        "rank": "7等",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "守屋 浩睦",
+        "date": "2026-11-08",
+        "event": "やり投",
+        "time": "56m89",
+        "rank": null,
+        "meet": "第4回国士舘大学競技会"
+      }
+    },
+    {
+      "id": "auto-waseda-1072-田村るう-5000m-DNS-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "田村るう(1)",
+        "time": "DNS",
+        "rank": "ｰ",
+        "laneOrSection": "1組1ﾚｰﾝ"
+      },
+      "record": {
+        "name": "田村 るう",
+        "date": "2026-11-08",
+        "event": "5000m",
+        "time": "DNS",
+        "rank": null,
+        "meet": "第4回国士舘大学競技会"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}

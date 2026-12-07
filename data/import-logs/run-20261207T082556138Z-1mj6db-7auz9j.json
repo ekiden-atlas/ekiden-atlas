@@ -1,0 +1,195 @@
+{
+  "id": "run-20261207T082556138Z-1mj6db-7auz9j",
+  "at": "2026-12-07T08:25:56.138Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1066",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "秩父宮賜杯第58回全日本大学駅伝対校選手権大会",
+  "date": "2026-11-01",
+  "counts": {
+    "parsed": 8,
+    "added": 8,
+    "updated": 0,
+    "skipped": 0,
+    "skippedExistingFact": 0
+  },
+  "addedIds": [
+    "auto-waseda-1066-本田桜二郎-1区(9.5km)-27:47-2",
+    "auto-waseda-1066-増子陽太-2区(11.1km)-30:51-1",
+    "auto-waseda-1066-新妻遼己-3区(11.9km)-32:45-1",
+    "auto-waseda-1066-小平敦之-4区(11.8km)-33:24-4",
+    "auto-waseda-1066-鈴木琉胤-5区(12.4km)-34:31-1",
+    "auto-waseda-1066-堀野正太-6区(12.8km)-36:55-3",
+    "auto-waseda-1066-山口竣平-7区(17.6km)-50:58-3",
+    "auto-waseda-1066-工藤慎作-8区(19.7km)-56:20-1"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1066-本田桜二郎-1区(9.5km)-27:47-2",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "本田桜二郎(1)",
+        "time": "27:47",
+        "rank": "区間2位／総合2位",
+        "laneOrSection": "1区(9.5km)"
+      },
+      "record": {
+        "name": "本田 桜二郎",
+        "date": "2026-11-01",
+        "event": "1区(9.5km)",
+        "time": "27:47",
+        "rank": 2,
+        "meet": "秩父宮賜杯第58回全日本大学駅伝対校選手権大会"
+      }
+    },
+    {
+      "id": "auto-waseda-1066-増子陽太-2区(11.1km)-30:51-1",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "増子陽太(1)",
+        "time": "30:51 W",
+        "rank": "区間1位／総合1位 区間新記録",
+        "laneOrSection": "2区(11.1km)"
+      },
+      "record": {
+        "name": "増子 陽太",
+        "date": "2026-11-01",
+        "event": "2区(11.1km)",
+        "time": "30:51",
+        "rank": 1,
+        "meet": "秩父宮賜杯第58回全日本大学駅伝対校選手権大会"
+      }
+    },
+    {
+      "id": "auto-waseda-1066-新妻遼己-3区(11.9km)-32:45-1",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "新妻遼己(1)",
+        "time": "32:45 W",
+        "rank": "区間1位／総合1位 区間新記録",
+        "laneOrSection": "3区(11.9km)"
+      },
+      "record": {
+        "name": "新妻 遼己",
+        "date": "2026-11-01",
+        "event": "3区(11.9km)",
+        "time": "32:45",
+        "rank": 1,
+        "meet": "秩父宮賜杯第58回全日本大学駅伝対校選手権大会"
+      }
+    },
+    {
+      "id": "auto-waseda-1066-小平敦之-4区(11.8km)-33:24-4",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "小平敦之(4)",
+        "time": "33:24",
+        "rank": "区間4位／総合1位",
+        "laneOrSection": "4区(11.8km)"
+      },
+      "record": {
+        "name": "小平 敦之",
+        "date": "2026-11-01",
+        "event": "4区(11.8km)",
+        "time": "33:24",
+        "rank": 4,
+        "meet": "秩父宮賜杯第58回全日本大学駅伝対校選手権大会"
+      }
+    },
+    {
+      "id": "auto-waseda-1066-鈴木琉胤-5区(12.4km)-34:31-1",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "鈴木琉胤(2)",
+        "time": "34:31 W",
+        "rank": "区間1位／総合1位 区間新記録",
+        "laneOrSection": "5区(12.4km)"
+      },
+      "record": {
+        "name": "鈴木 琉胤",
+        "date": "2026-11-01",
+        "event": "5区(12.4km)",
+        "time": "34:31",
+        "rank": 1,
+        "meet": "秩父宮賜杯第58回全日本大学駅伝対校選手権大会"
+      }
+    },
+    {
+      "id": "auto-waseda-1066-堀野正太-6区(12.8km)-36:55-3",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "堀野正太(2)",
+        "time": "36:55 W",
+        "rank": "区間3位／総合1位",
+        "laneOrSection": "6区(12.8km)"
+      },
+      "record": {
+        "name": "堀野 正太",
+        "date": "2026-11-01",
+        "event": "6区(12.8km)",
+        "time": "36:55",
+        "rank": 3,
+        "meet": "秩父宮賜杯第58回全日本大学駅伝対校選手権大会"
+      }
+    },
+    {
+      "id": "auto-waseda-1066-山口竣平-7区(17.6km)-50:58-3",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "山口竣平(3)",
+        "time": "50:58",
+        "rank": "区間3位／総合1位",
+        "laneOrSection": "7区(17.6km)"
+      },
+      "record": {
+        "name": "山口 竣平",
+        "date": "2026-11-01",
+        "event": "7区(17.6km)",
+        "time": "50:58",
+        "rank": 3,
+        "meet": "秩父宮賜杯第58回全日本大学駅伝対校選手権大会"
+      }
+    },
+    {
+      "id": "auto-waseda-1066-工藤慎作-8区(19.7km)-56:20-1",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "工藤慎作(4)",
+        "time": "56:20 W",
+        "rank": "区間1位／総合1位",
+        "laneOrSection": "8区(19.7km)"
+      },
+      "record": {
+        "name": "工藤 慎作",
+        "date": "2026-11-01",
+        "event": "8区(19.7km)",
+        "time": "56:20",
+        "rank": 1,
+        "meet": "秩父宮賜杯第58回全日本大学駅伝対校選手権大会"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}
