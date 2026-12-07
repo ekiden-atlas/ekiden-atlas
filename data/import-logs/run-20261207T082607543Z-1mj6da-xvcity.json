@@ -1,0 +1,46 @@
+{
+  "id": "run-20261207T082607543Z-1mj6da-xvcity",
+  "at": "2026-12-07T08:26:07.543Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1057",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied_noop",
+  "meet": "第1回東京大学・wttk田園中距離記録挑戦会",
+  "date": "2026-10-25",
+  "counts": {
+    "parsed": 1,
+    "added": 0,
+    "updated": 0,
+    "skipped": 1,
+    "skippedExistingFact": 1
+  },
+  "addedIds": [],
+  "rows": [
+    {
+      "id": "auto-waseda-1057-石崎友太朗-1500m-3:53.88-4",
+      "action": "skipped_existing_fact",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "石崎友太朗(2)",
+        "time": "3:53.88 PB",
+        "rank": "4着",
+        "laneOrSection": "4組2ﾚｰﾝ"
+      },
+      "record": {
+        "name": "石崎 友太朗",
+        "date": "2026-10-25",
+        "event": "1500m",
+        "time": "3:53.88",
+        "rank": 4,
+        "meet": "第1回東京大学・wttk田園中距離記録挑戦会"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": false,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}
