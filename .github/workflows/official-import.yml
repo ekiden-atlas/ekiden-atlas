@@ -17,8 +17,8 @@
 name: Official import
 on:
   schedule:
-    # 08:17 JST daily (staggered from the 07:00 deploy refresh)
-    - cron: '17 23 * * *'
+    # 23:00 JST daily (14:00 UTC)
+    - cron: '0 14 * * *'
   workflow_dispatch:
     inputs:
       source_url:
