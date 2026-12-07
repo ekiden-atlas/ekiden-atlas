@@ -1,0 +1,90 @@
+{
+  "id": "run-20261207T082601746Z-1mj6db-j3eu14",
+  "at": "2026-12-07T08:26:01.746Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1063",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "第6回ALL KEIO陸上祭",
+  "date": "2026-10-31",
+  "counts": {
+    "parsed": 3,
+    "added": 3,
+    "updated": 0,
+    "skipped": 0,
+    "skippedExistingFact": 0
+  },
+  "addedIds": [
+    "auto-waseda-1063-林優太-800m-DQ-",
+    "auto-waseda-1063-地安尚宏-800m-DQ-",
+    "auto-waseda-1063-木村涼太-800m-DQ-"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1063-林優太-800m-DQ-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "林 優太(2)",
+        "time": "DQ",
+        "rank": "-",
+        "laneOrSection": "2組8ﾚｰﾝ"
+      },
+      "record": {
+        "name": "林 優太",
+        "date": "2026-10-31",
+        "event": "800m",
+        "time": "DQ",
+        "rank": null,
+        "meet": "第6回ALL KEIO陸上祭"
+      }
+    },
+    {
+      "id": "auto-waseda-1063-地安尚宏-800m-DQ-",
+      "action": "added",
+      "matchConfidence": "unmatched",
+      "matchNote": "not_on_roster",
+      "raw": {
+        "name": "地安尚宏(3)",
+        "time": "DQ",
+        "rank": "-",
+        "laneOrSection": "2組10ﾚｰﾝ"
+      },
+      "record": {
+        "name": "地安尚宏",
+        "date": "2026-10-31",
+        "event": "800m",
+        "time": "DQ",
+        "rank": null,
+        "meet": "第6回ALL KEIO陸上祭"
+      }
+    },
+    {
+      "id": "auto-waseda-1063-木村涼太-800m-DQ-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "木村涼太(2)",
+        "time": "DQ",
+        "rank": "-",
+        "laneOrSection": "2組12ﾚｰﾝ"
+      },
+      "record": {
+        "name": "木村 涼太",
+        "date": "2026-10-31",
+        "event": "800m",
+        "time": "DQ",
+        "rank": null,
+        "meet": "第6回ALL KEIO陸上祭"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}

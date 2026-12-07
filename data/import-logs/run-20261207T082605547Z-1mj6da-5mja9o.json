@@ -1,0 +1,48 @@
+{
+  "id": "run-20261207T082605547Z-1mj6da-5mja9o",
+  "at": "2026-12-07T08:26:05.547Z",
+  "sourceUrl": "https://waseda-ac.jp/competition/detail/1058",
+  "classification": "official",
+  "classificationReason": "waseda_competition_detail_default",
+  "status": "applied",
+  "meet": "2026岩手県秋季陸上競技大会",
+  "date": "2026-10-24",
+  "counts": {
+    "parsed": 1,
+    "added": 1,
+    "updated": 0,
+    "skipped": 0,
+    "skippedExistingFact": 0
+  },
+  "addedIds": [
+    "auto-waseda-1058-佐々木悠人-走幅跳-6m87-"
+  ],
+  "rows": [
+    {
+      "id": "auto-waseda-1058-佐々木悠人-走幅跳-6m87-",
+      "action": "added",
+      "matchConfidence": "high",
+      "matchNote": "unique_roster_name",
+      "raw": {
+        "name": "佐々木悠人(4)",
+        "time": "6m87(+0.8)",
+        "rank": "2等",
+        "laneOrSection": "-"
+      },
+      "record": {
+        "name": "佐々木 悠人",
+        "date": "2026-10-24",
+        "event": "走幅跳",
+        "time": "6m87",
+        "rank": null,
+        "meet": "2026岩手県秋季陸上競技大会"
+      }
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "PBs were not derived from this import.",
+    "Live publish uses static data via PR merge + Pages deploy; wsd_public_content auto-write stays off."
+  ]
+}
