@@ -90,16 +90,14 @@ assert.equal(
 assert.equal(isNonFinishMark('DNS'), true);
 assert.equal(isNonFinishMark('DNF'), true);
 assert.equal(isNonFinishMark('DQ'), true);
+assert.equal(isNonFinishMark('DSQ'), true);
+assert.equal(isNonFinishMark('NM'), true);
+assert.equal(isNonFinishMark('棄権'), true);
+assert.equal(isNonFinishMark('途中棄権'), true);
+assert.equal(isNonFinishMark('失格'), true);
+assert.equal(isNonFinishMark('欠場'), true);
 assert.equal(isNonFinishMark('13:40.00'), false);
-// DNS/DNF/DQ on two events the same day stay distinct.
-assert.notEqual(
-  factKey({ name: '山田 太郎', date: '2026-11-16', event: '5000m', time: 'DNS' }),
-  factKey({ name: '山田 太郎', date: '2026-11-16', event: '10000m', time: 'DNS' })
-);
-assert.notEqual(
-  factKey({ name: '山田 太郎', date: '2026-11-16', event: '5000m', time: 'DNF' }),
-  factKey({ name: '山田 太郎', date: '2026-11-16', event: '10000m', time: 'DNF' })
-);
+assert.equal(isNonFinishMark('1:04:12'), false);
 const first = mergeImportedRows([], [row]);
 assert.deepEqual(first.report.added, [row.id]);
 assert.equal(mergeImportedRows(first.rows, [row]).report.skipped.length, 1);
@@ -237,5 +235,49 @@ const variantSkip = await runOneImport({
 });
 assert.equal(variantSkip.changed, false, 'event-name variant with same name/date/time must skip');
 assert.ok(variantSkip.run.counts.skippedExistingFact >= 1);
+
+// --- non-finish tokens are logged as skipped_non_finish and never stored ---
+const mixedHtml = `<!doctype html>
+<html lang="ja"><head><title>テスト競技会 | 早稲田大学競走部</title></head>
+<body>
+<div class="c-heading c-heading--h2">
+  <div class="c-heading__shoulder"><time class="c-heading__time" datetime="2026.11.16">2026.11.16</time></div>
+  <h2 class="c-heading__title">テスト競技会</h2>
+</div>
+<div class="fr-view"><p>大会名：テスト競技会</p><p>期日：2026年11月16日(日)</p></div>
+<hr class="c-hr">
+<div class="fr-view">
+  <h2><span>男子</span></h2>
+  <h4><span>5000m</span></h4>
+  <table style="width:100%"><thead><tr>
+    <th>組ﾚｰﾝ</th><th>氏名</th><th>記録</th><th>順位・ｺﾒﾝﾄ</th>
+  </tr></thead><tbody>
+    <tr><td>1組</td><td>工藤　慎作(4)</td><td>13:40.00</td><td>1着</td></tr>
+    <tr><td>1組</td><td>未知　選手(1)</td><td>DNS</td><td></td></tr>
+  </tbody></table>
+</div>
+</body></html>`;
+const mixedTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ekiden-import-nf-'));
+fs.cpSync(path.join(root, 'data'), path.join(mixedTmp, 'data'), { recursive: true });
+fs.writeFileSync(path.join(mixedTmp, 'data/auto-imported-results.js'), 'export const AUTO_IMPORTED_RESULTS = [];\n');
+fs.mkdirSync(path.join(mixedTmp, 'data/import-logs'), { recursive: true });
+fs.writeFileSync(path.join(mixedTmp, 'data/import-logs/index.json'), JSON.stringify({ version: 1, runs: [] }));
+const mixed = await runOneImport({
+  repoRoot: mixedTmp,
+  sourceUrl: 'https://waseda-ac.jp/competition/detail/8888',
+  html: mixedHtml,
+  apply: true,
+  rosterRows: OFFICIAL_CLUB_ROSTER,
+  existingFactKeys: new Set()
+});
+assert.equal(mixed.changed, true);
+assert.equal(mixed.run.counts.added, 1);
+assert.equal(mixed.run.counts.skippedNonFinish, 1);
+assert.ok(mixed.run.rows.some(r => r.action === 'skipped_non_finish' && r.record.time === 'DNS'));
+assert.ok(mixed.run.rows.some(r => r.action === 'added' && r.record.time === '13:40.00'));
+const stored = JSON.parse(fs.readFileSync(path.join(mixedTmp, 'data/auto-imported-results.js'), 'utf8').match(/export const AUTO_IMPORTED_RESULTS\s*=\s*(\[[\s\S]*\]);?\s*$/)[1]);
+assert.equal(stored.length, 1);
+assert.equal(stored[0].time, '13:40.00');
+assert.ok(!stored.some(r => isNonFinishMark(r.time)));
 
 console.log('official-import tests ok');
