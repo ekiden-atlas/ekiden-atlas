@@ -1,0 +1,32 @@
+# Operator-triggered official import probe. Does NOT push to main.
+# Uploads a dry-run JSON artifact. Apply happens on a PR branch via the CLI.
+name: Official import probe
+on:
+  workflow_dispatch:
+    inputs:
+      source_url:
+        description: 'Allowlisted official competition URL'
+        required: true
+        type: string
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Dry-run import
+        run: |
+          set -e
+          node scripts/import-official-results.mjs --url "${{ inputs.source_url }}" --write-log > import-probe.json || true
+          cat import-probe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-import-probe
+          path: |
+            import-probe.json
+            data/import-logs/

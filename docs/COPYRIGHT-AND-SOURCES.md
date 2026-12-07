@@ -34,3 +34,7 @@ Source links are citations, **not** licenses to copy media. If permission is amb
 - 2026 出云 2:05:56、全日本 5:03:31 的夺冠团队成绩可交叉核对：https://waseda-ac.jp/competition/detail/1039 、https://waseda-ac.jp/competition/detail/1066 、https://daigaku-ekiden.com/news/index.html 。
 
 其他未独立复核的原站 PB 仍以「原站快照待逐项复核」显示，不通过上述样本核查推定全站已核实。
+
+## Automated collection (2026-12)
+
+Official-result auto-import only allowlists club/official competition tables and never copies diary bodies, photos, or logos. World Athletics weekly rankings are **not** scraped; the site keeps a dated manual snapshot with outbound links until a redistribution licence exists. See `docs/OFFICIAL-RESULT-IMPORT.md`.
