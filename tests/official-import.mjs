@@ -8,8 +8,8 @@ import { classifyOfficialness } from '../scripts/lib/official-import/classify.mj
 import { parseWasedaCompetitionHtml, cleanMark } from '../scripts/lib/official-import/parse-waseda.mjs';
 import { buildRosterIndex, matchAthlete } from '../scripts/lib/official-import/match.mjs';
 import { resultId } from '../scripts/lib/official-import/ids.mjs';
-import { mergeImportedRows, removeIds, factKey } from '../scripts/lib/official-import/apply-results.mjs';
-import { runOneImport } from '../scripts/lib/official-import/run-one.mjs';
+import { mergeImportedRows, removeIds, factKey, isNonFinishMark } from '../scripts/lib/official-import/apply-results.mjs';
+import { runOneImport, loadCatalogFactKeys } from '../scripts/lib/official-import/run-one.mjs';
 import { shouldOpenPublishPr, publishBranchName, publishPrTitle } from '../scripts/lib/official-import/publish-decision.mjs';
 import { mergeUrlLists } from '../scripts/lib/official-import/discover.mjs';
 import { OFFICIAL_CLUB_ROSTER } from '../data/official-club-roster.js';
@@ -82,6 +82,24 @@ const row = {
   time: '13:40.00'
 };
 assert.equal(factKey(row), factKey({ name: '工藤慎作', date: '2026-08-08', event: '5000 m', time: '13:40.00' }));
+// Finish marks ignore event-name variants (ハーフマラソン vs ハーフマラソン・大学生男子の部).
+assert.equal(
+  factKey({ name: '山田 太郎', date: '2026-11-16', event: 'ハーフマラソン', time: '1:04:12' }),
+  factKey({ name: '山田太郎', date: '2026-11-16', event: 'ハーフマラソン・大学生男子の部', time: '1:04:12' })
+);
+assert.equal(isNonFinishMark('DNS'), true);
+assert.equal(isNonFinishMark('DNF'), true);
+assert.equal(isNonFinishMark('DQ'), true);
+assert.equal(isNonFinishMark('13:40.00'), false);
+// DNS/DNF/DQ on two events the same day stay distinct.
+assert.notEqual(
+  factKey({ name: '山田 太郎', date: '2026-11-16', event: '5000m', time: 'DNS' }),
+  factKey({ name: '山田 太郎', date: '2026-11-16', event: '10000m', time: 'DNS' })
+);
+assert.notEqual(
+  factKey({ name: '山田 太郎', date: '2026-11-16', event: '5000m', time: 'DNF' }),
+  factKey({ name: '山田 太郎', date: '2026-11-16', event: '10000m', time: 'DNF' })
+);
 const first = mergeImportedRows([], [row]);
 assert.deepEqual(first.report.added, [row.id]);
 assert.equal(mergeImportedRows(first.rows, [row]).report.skipped.length, 1);
@@ -175,5 +193,49 @@ assert.equal(JSON.parse(batch2.stdout).changed, false);
 const wa = spawnSync(process.execPath, ['scripts/refresh-world-rankings.mjs'], { cwd: root, encoding: 'utf8' });
 assert.equal(wa.status, 0, wa.stderr || wa.stdout);
 assert.match(wa.stdout, /no_automated_wa_scrape_v1/);
+
+// --- catalog keys include official-records.json; spaced names normalize ---
+const catalogKeys = await loadCatalogFactKeys(root);
+assert.ok(
+  catalogKeys.has(factKey({ name: '吉倉ナヤブ直希', date: '2026-11-15', event: '15km', time: '44:12' })),
+  'official-records annual-163 must be in existing fact keys (spacing-normalized name)'
+);
+assert.ok(
+  catalogKeys.has(factKey({ name: '吉倉 ナヤブ直希', date: '2026-11-15', event: '15km・別表記', time: '44:12' })),
+  'event-name variant of an official-records finish mark must still match'
+);
+
+// --- event-name variant skip via runOneImport existingFactKeys ---
+const variantHtml = `<!doctype html>
+<html lang="ja"><head><title>上尾ハーフ | 早稲田大学競走部</title></head>
+<body>
+<div class="c-heading c-heading--h2">
+  <div class="c-heading__shoulder"><time class="c-heading__time" datetime="2026.11.16">2026.11.16</time></div>
+  <h2 class="c-heading__title">上尾シティハーフマラソン</h2>
+</div>
+<div class="fr-view"><p>大会名：上尾シティハーフマラソン</p><p>期日：2026年11月16日(日)</p></div>
+<hr class="c-hr">
+<div class="fr-view">
+  <h2><span>男子</span></h2>
+  <h4><span>ハーフマラソン・大学生男子の部</span></h4>
+  <table style="width:100%"><thead><tr>
+    <th>組ﾚｰﾝ</th><th>氏名</th><th>記録</th><th>順位・ｺﾒﾝﾄ</th>
+  </tr></thead><tbody>
+    <tr><td></td><td>工藤　慎作(4)</td><td>1:04:12</td><td>1着</td></tr>
+  </tbody></table>
+</div>
+</body></html>`;
+const variantSkip = await runOneImport({
+  repoRoot: tmp,
+  sourceUrl: 'https://waseda-ac.jp/competition/detail/9998',
+  html: variantHtml,
+  apply: true,
+  rosterRows: OFFICIAL_CLUB_ROSTER,
+  existingFactKeys: new Set([
+    factKey({ name: '工藤慎作', date: '2026-11-16', event: 'ハーフマラソン', time: '1:04:12' })
+  ])
+});
+assert.equal(variantSkip.changed, false, 'event-name variant with same name/date/time must skip');
+assert.ok(variantSkip.run.counts.skippedExistingFact >= 1);
 
 console.log('official-import tests ok');

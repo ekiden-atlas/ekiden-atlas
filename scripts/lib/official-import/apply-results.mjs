@@ -7,17 +7,33 @@ const HEADER = `// Auto-imported official personal results (facts only).
 // Revert with: node scripts/revert-official-import.mjs --run <runId>
 `;
 
+/** Non-finish / status tokens that must keep event in the fact key. */
+const NON_FINISH_MARK = /^(DNS|DNF|DQ|DSQ|NT|DNS\.|DNF\.|DQ\.)$/i;
+
 export function autoResultsPath(repoRoot) {
   return path.join(repoRoot, 'data', 'auto-imported-results.js');
 }
 
+export function isNonFinishMark(time) {
+  const t = String(time || '').replace(/\s/g, '');
+  return !t || NON_FINISH_MARK.test(t);
+}
+
+/**
+ * Fingerprint for "same performance already known".
+ * Finish marks: name + date + time (event-name variants like
+ * ハーフマラソン vs ハーフマラソン・大学生男子の部 collapse).
+ * DNS/DNF/DQ and similar: keep event so two status rows on the same day stay distinct.
+ */
 export function factKey(row) {
-  return [
-    nameSearch(row.name),
-    String(row.date || ''),
-    String(row.event || '').replace(/\s/g, ''),
-    String(row.time || '').replace(/\s/g, '')
-  ].join('|');
+  const name = nameSearch(row.name);
+  const date = String(row.date || '');
+  const time = String(row.time || '').replace(/\s/g, '');
+  if (isNonFinishMark(time)) {
+    const event = String(row.event || '').replace(/\s/g, '');
+    return [name, date, event, time].join('|');
+  }
+  return [name, date, time].join('|');
 }
 
 export function loadAutoResults(repoRoot) {
