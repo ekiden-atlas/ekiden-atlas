@@ -9,6 +9,7 @@ import {bindFeedback} from './feedback.js';
 import {renderFooterMails} from './footer-contact.js';
 import {OFFICIAL_LONG_DISTANCE_SOURCE,OFFICIAL_LONG_DISTANCE_ROSTER} from '../data/official-club-roster.js';
 import {renderSubmissions} from './submissions.js';
+import {renderTimeMachine} from './time-machine.js';
 import {ATHLETE_HIGHLIGHTS} from '../data/athlete-highlights.js';
 import {COMPETITIONS} from '../data/competition-schedule.js';
 import {ATHLETE_MEDIA} from '../data/athlete-media.js';
@@ -1007,7 +1008,7 @@ function renderRaceFilters(){
  <label class="field">${E(t('filterYear'))}<select id="race-year">
  <option value="all">${E(t('all'))}</option>${yearOption(years)}</select></label>`;
 }
-const archiveTabs=[['ekiden','navEkiden','#archive'],['school','schoolRecords','#archive/school'],['alltime','allTime','#archive/alltime'],['charts','archiveCharts','#archive/charts']];
+const archiveTabs=[['ekiden','navEkiden','#archive'],['school','schoolRecords','#archive/school'],['alltime','allTime','#archive/alltime'],['charts','archiveCharts','#archive/charts'],['timemachine','timeMachineTitle','#archive/timemachine']];
 const rankingFilters={
  school:{gender:'all',event:'',name:''},
  alltime:{gender:'all',event:'',name:''}
@@ -1016,6 +1017,7 @@ function archiveTab(path){
  if(path==='history'||path==='archive/alltime')return 'alltime';
  if(path==='archive/school')return 'school';
  if(path==='archive/charts')return 'charts';
+ if(path==='archive/timemachine')return 'timemachine';
  if(['archive','archive/ekiden','ekiden'].includes(path))return 'ekiden';
  return null;
 }
@@ -1030,6 +1032,8 @@ function renderArchiveCharts(){
 function renderArchive(tab){
  const tabs=`<nav class="archive-tabs" aria-label="${E(t('navArchive'))}">
  ${archiveTabs.map(([id,label,href])=>`<a href="${href}" ${tab===id?'aria-current="page"':''}>${E(t(label))}</a>`).join('')}</nav>`;
+ if(tab==='timemachine')return pageIntro('timeMachineTitle','timeMachineDesc')+
+   `<section class="wrap section archive-section">${tabs}<div id="time-machine-root"></div></section>`;
  if(tab==='charts')return pageIntro('archiveCharts','archiveChartsDesc')+
    `<section class="wrap section archive-section">${tabs}${renderArchiveCharts()}</section>`;
  const controls=tab==='ekiden'?renderRaceFilters():renderRankingFilters(tab);
@@ -1187,6 +1191,8 @@ if(current==='archive'){
    document.querySelector('#race-type').value=raceFilters.race;
    document.querySelector('#race-year').value=raceFilters.year;
    renderRaceList();
+ }else if(tab==='timemachine'){
+   renderTimeMachine(document.querySelector('#time-machine-root'),{E,sourceLink,params:routeParams(),url:next=>history.replaceState(history.state,'',next)});
  }else if(tab!=='charts'){
    document.querySelector('#history-gender').value=rankingFilters[tab].gender;
    document.querySelector('#history-event').value=rankingFilters[tab].event;
