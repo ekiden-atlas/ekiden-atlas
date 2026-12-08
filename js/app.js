@@ -19,7 +19,7 @@ import {OFFICIAL_LINK_GROUPS} from '../data/official-links.js';
 import {t,language,setLanguage,loadLanguage,translateStatic,LOCALES,languageTag} from './i18n.js';
 import {applyRouteMeta} from './seo.js';
 import {pathForToken,preferPathUrl,routeHead,routeParams,routeToken} from './route.js';
-import {ensureCatalog,getDb,isCatalogReady,loadData,serviceIssueKey,state,athletes,athlete,worldRankings,ekiden,schoolRecords,alltimeRankings,parseTime,formatPace,personalResults,resultGrade,specialtyPbs,sectionRecords,legHonors,athleteEkidenHonors,nameSearch,athleteKey,officialAthleteName,comparisonRankings} from './data.js';
+import {ensureCatalog,getDb,isCatalogReady,loadData,serviceIssueKey,state,athletes,athlete,worldRankings,ekiden,schoolRecords,alltimeLongDistanceRankings,parseTime,formatPace,personalResults,resultGrade,specialtyPbs,sectionRecords,legHonors,athleteEkidenHonors,nameSearch,athleteKey,officialAthleteName,comparisonRankings} from './data.js';
 import {meetLabel,meetEnglishLabel,recordLabel} from './record-names.js';
 import {DATA_SNAPSHOT} from '../data/roster.js';
 import {renderAdminPage,detachAdmin} from './admin.js';
@@ -1073,7 +1073,7 @@ function renderArchive(tab){
    :'<div id="history-results"></div>'}</section>`;
 }
 function rankingRows(tab){
- return tab==='school'?schoolRecords():alltimeRankings();
+ return tab==='school'?schoolRecords():alltimeLongDistanceRankings();
 }
 function renderRankingFilters(tab){
  const filter=rankingFilters[tab];
