@@ -829,3 +829,16 @@ html[lang="ja"] .home-ob-ticker-track{font-family:"Hiragino Mincho ProN","Yu Min
 #app:empty,#app:has(> .loading:first-child),#app:has(> p.section[role="status"]:first-child){min-height:100vh}
 
 .admin-actions button[data-recruit-action]{appearance:none;border:0;background:none;padding:0;color:var(--wine);font:inherit;text-decoration:underline;cursor:pointer}
+.recent-updates{padding-block:36px 12px}
+.recent-updates .section-head{margin-bottom:14px}
+.recent-updates .section-head h2{font-size:clamp(22px,2.4vw,30px);margin:0}
+.recent-updates .card{padding:8px 22px}
+.recent-updates-list{list-style:none;margin:0;padding:0}
+.recent-update{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid #f1e9ec;font-size:14px}
+.recent-updates-list .recent-update:last-child{border-bottom:0}
+.recent-update time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;padding-top:1px}
+.recent-update-text a{color:var(--wine);font-weight:650;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.recent-update-meta{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.recent-update-meta a{color:var(--muted);font-weight:500}
+.recent-updates-more summary{cursor:pointer;color:var(--wine);font-weight:650;font-size:13px;padding:8px 0}
+@media(max-width:620px){.recent-updates{padding-block:24px 4px}.recent-updates .card{padding:4px 16px}.recent-update{grid-template-columns:1fr;gap:2px}}
