@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/check.mjs && node tests/official-import.mjs"
+    "test": "node tests/check.mjs && node tests/official-import.mjs && node tests/time-machine.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

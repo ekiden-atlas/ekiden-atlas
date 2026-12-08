@@ -10,7 +10,8 @@ const ARCHIVE = {
   'archive/school':['schoolRecords','archiveDesc','/archive/school/'],
   'archive/alltime':['allTime','archiveDesc','/archive/alltime/'],
   history:['allTime','archiveDesc','/archive/alltime/'],
-  'archive/charts':['archiveCharts','archiveChartsDesc','/archive/charts/']
+  'archive/charts':['archiveCharts','archiveChartsDesc','/archive/charts/'],
+  'archive/timemachine':['timeMachineTitle','timeMachineDesc','/archive/timemachine/']
 };
 const PAGES = {
   athletes:['navAthletes','metaAthletesDescription','/athletes/'],
