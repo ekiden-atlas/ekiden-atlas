@@ -6,39 +6,18 @@ compatibility_date = "2026-11-01"
 # Comma-separated Origin allowlist. Production must only allow https://ekiden-atlas.github.io
 ALLOWED_ORIGINS = "https://ekiden-atlas.github.io"
 
-# Provider priority: "auto" (uses AI_API_KEY first if set, else GEMINI_API_KEY; fails over if both are set)
-# or "gemini" (uses Google Gemini Free Tier first, failing over to AI_API_KEY if both are set).
-AI_PRIMARY_PROVIDER = "auto"
-
-# OpenAI-compatible provider (Zhipu GLM / DeepSeek / OpenAI) — activated when AI_API_KEY secret is set:
-#   Zhipu GLM : https://open.bigmodel.cn/api/paas/v4 (model: glm-4-flash)
-#   DeepSeek  : https://api.deepseek.com/v1          (model: deepseek-chat)
-#   OpenAI    : https://api.openai.com/v1            (model: gpt-4o-mini)
-AI_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
-AI_MODEL = "glm-4-flash"
-
-# Additional Google Gemini Free Tier provider — activated when GEMINI_API_KEY secret is set
-# (no billing card required at https://aistudio.google.com/apikey).
-# Worker automatically sends reasoning_effort="none" for gemini-2.5-* to avoid thinking-token truncation.
+# Google Gemini Free Tier (OpenAI-compatible endpoint, no billing card required).
+# Create an API key at https://aistudio.google.com/apikey and confirm available free Flash-Lite model IDs.
+# Also compatible with DeepSeek (https://api.deepseek.com/v1) or OpenAI (https://api.openai.com/v1) if desired.
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 GEMINI_MODEL = "gemini-2.5-flash-lite"
+
+# Optional reasoning effort override (worker automatically sends "none" for gemini-2.5-* to avoid thinking-token truncation).
+# AI_REASONING_EFFORT = "none"
 
 # Per-IP rate limit per 60 seconds (isolate-local) and max JSON request size in bytes
 RATE_LIMIT_PER_MIN = "12"
 MAX_BODY_BYTES = "16384"
 
-# Optional dedicated Gemini-first environment: `npx wrangler deploy --env gemini`
-[env.gemini]
-name = "ekiden-atlas-ai-assistant-gemini"
-[env.gemini.vars]
-ALLOWED_ORIGINS = "https://ekiden-atlas.github.io"
-AI_PRIMARY_PROVIDER = "gemini"
-GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
-GEMINI_MODEL = "gemini-2.5-flash-lite"
-RATE_LIMIT_PER_MIN = "12"
-MAX_BODY_BYTES = "16384"
-
-# Set secrets via Wrangler CLI (never commit secrets to this file):
-#   Option A (Google Gemini Free Tier): npx wrangler secret put GEMINI_API_KEY
-#   Option B (Zhipu / DeepSeek / OpenAI): npx wrangler secret put AI_API_KEY
-#   Option C (Both — automatic failover on 429/error): set both secrets above!
+# Set the secret API key via Wrangler CLI (never commit secrets to this file):
+#   npx wrangler secret put GEMINI_API_KEY

@@ -35,42 +35,25 @@ EKIDEN ATLAS 的悬浮 AI 资料助手采用 **「本地公开事实检索优先
 
 若希望启用大模型自然语言润色（仅基于前端检索好的公开事实 JSON 回答），可按以下步骤部署 `workers/ai-assistant/`：
 
-### 1. 选择模型提供方（支持保留智谱，并新增 Google Gemini 免费层与自动故障切换）
+### 1. 模型提供方：Google Gemini 免费层（OpenAI 兼容协议）
 
-`workers/ai-assistant/worker.js` 同时支持两套配置，可**单用任意一个**，也可以**同时配置两个实现自动容灾切换**（例如智谱免费池报 429「用量太大」时，自动切换到 Google Gemini 免费层，两者都不可用再降级回本地直答）：
+`workers/ai-assistant/wrangler.toml` 默认配置为 **Google Gemini 免费层**（在 [Google AI Studio](https://aistudio.google.com/apikey) 免费申请 API Key，无需绑卡，每日按太平洋时间午夜重置免费额度）：
 
-- **Google Gemini 免费层（新增）**：通过 `GEMINI_API_KEY`（在 [Google AI Studio](https://aistudio.google.com/apikey) 免费申请，无需绑卡）启用，默认调用 `https://generativelanguage.googleapis.com/v1beta/openai` + `gemini-2.5-flash-lite`。
-  - 对于 `gemini-2.5-*` 模型，Worker 自动附带 `reasoning_effort: "none"`，避免思考过程占用 `max_tokens` 导致回答截断。
-  - 若新账号在 AI Studio 控制台看到更新的免费 Flash-Lite 模型 ID，直接修改 `wrangler.toml` 中的 `GEMINI_MODEL` 即可。
-  - Google Gemini 免费层仅适合发送**公开资料**；本站助手已物理隔离 4 位仅管理员可见的 2027 新生，不会发送任何非公开或个人数据。
-- **智谱 GLM / DeepSeek / OpenAI（保留原有兼容）**：通过 `AI_API_KEY` + `AI_BASE_URL` + `AI_MODEL` 启用。
-
-| 提供方 | 配置变量 | 端点 / 示例模型 |
-| --- | --- | --- |
-| 智谱 GLM（原配置保留） | `AI_API_KEY` / `AI_BASE_URL` / `AI_MODEL` | `https://open.bigmodel.cn/api/paas/v4` · `glm-4-flash` |
-| **Google Gemini 免费层（新增）** | `GEMINI_API_KEY` / `GEMINI_BASE_URL` / `GEMINI_MODEL` | `https://generativelanguage.googleapis.com/v1beta/openai` · `gemini-2.5-flash-lite` |
-| DeepSeek | `AI_API_KEY` / `AI_BASE_URL` / `AI_MODEL` | `https://api.deepseek.com/v1` · `deepseek-chat` |
-| OpenAI | `AI_API_KEY` / `AI_BASE_URL` / `AI_MODEL` | `https://api.openai.com/v1` · `gpt-4o-mini` |
+- `GEMINI_BASE_URL`：`https://generativelanguage.googleapis.com/v1beta/openai`
+- `GEMINI_MODEL`：`gemini-2.5-flash-lite`（也可切换为 `gemini-2.5-flash` 或 AI Studio 控制台显示的新版免费 Flash-Lite 模型 ID）
+- 对于 `gemini-2.5-*` 模型，Worker 自动附带 `reasoning_effort: "none"`，避免思考过程占用 `max_tokens` 导致回答截断。
+- Google Gemini 免费层仅适合发送**公开资料**；本站助手已物理隔离 4 位仅管理员可见的 2027 新生，不会发送任何非公开或个人数据。
+- 若未来需要改接其他 OpenAI 兼容接口（如 DeepSeek / OpenAI），也只需替换 `AI_BASE_URL`、`AI_MODEL` 与 `AI_API_KEY`。
 
 ### 2. 配置密钥并部署 Worker
 
 ```bash
 cd workers/ai-assistant
-
-# 仅启用 Google Gemini 免费层：
 npx wrangler secret put GEMINI_API_KEY
 npx wrangler deploy
-
-# 或者同时保留智谱 + 叠加 Gemini 免费层自动切换（任一触发 429 自动切到另一个）：
-npx wrangler secret put AI_API_KEY
-npx wrangler secret put GEMINI_API_KEY
-npx wrangler deploy
-
-# 如果希望优先走 Gemini，可在 wrangler.toml 设置 AI_PRIMARY_PROVIDER = "gemini"
-# 或部署独立环境：npx wrangler deploy --env gemini
 ```
 
-> 安全提示：切勿将任何 API Key、`service_role` 或 `sb_secret_*` 写入 `wrangler.toml`、`js/config.js` 或仓库历史。Worker 仅使用 Cloudflare 加密 Secret（`GEMINI_API_KEY` / `AI_API_KEY`）。
+> 安全提示：切勿将任何 API Key、`service_role` 或 `sb_secret_*` 写入 `wrangler.toml`、`js/config.js` 或仓库历史。Worker 仅使用 Cloudflare 加密 Secret `GEMINI_API_KEY`。
 
 ### 3. 在前端启用（可选）
 

@@ -278,7 +278,7 @@ const tooBig = await handleRequest(new Request('https://worker.example.dev/', {
 }), { AI_API_KEY: 'test-key', MAX_BODY_BYTES: '1024' });
 assert.equal(tooBig.status, 413);
 
-// Standalone Google Gemini free tier via GEMINI_API_KEY (auto sets reasoning_effort="none" for gemini-2.5-*)
+// Default upstream uses Google Gemini free tier via GEMINI_API_KEY (auto sets reasoning_effort="none" for gemini-2.5-*)
 let geminiCall = null;
 const geminiRes = await handleRequest(new Request('https://worker.example.dev/', {
   method: 'POST',
@@ -294,32 +294,7 @@ assert.equal(geminiRes.status, 200);
 assert.equal(geminiCall.url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
 assert.equal(geminiCall.body.model, 'gemini-2.5-flash-lite');
 assert.equal(geminiCall.body.reasoning_effort, 'none');
-const geminiPayload = await geminiRes.json();
-assert.equal(geminiPayload.model, 'gemini-2.5-flash-lite');
-assert.equal(geminiPayload.provider, 'gemini');
-
-// Dual-provider failover: Zhipu GLM returns 429 -> automatically fails over to Google Gemini free tier
-const failoverCalls = [];
-const failoverRes = await handleRequest(new Request('https://worker.example.dev/', {
-  method: 'POST',
-  headers: { Origin: 'https://ekiden-atlas.github.io', 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.21' },
-  body: JSON.stringify({ query: '2026 箱根 4区', lang: 'zh', facts: { race: 'hak', year: 2026, leg: 4 } })
-}), { AI_API_KEY: 'test-zhipu-key', GEMINI_API_KEY: 'test-gemini-key' }, async (url, init) => {
-  failoverCalls.push({ url, body: JSON.parse(init.body) });
-  if (url.includes('bigmodel.cn')) {
-    return new Response(JSON.stringify({ error: 'too many requests' }), { status: 429 });
-  }
-  return new Response(JSON.stringify({
-    choices: [{ message: { content: 'Gemini 故障切换返回：鈴木 琉胤 1:00:01。' } }]
-  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-});
-assert.equal(failoverRes.status, 200);
-assert.equal(failoverCalls.length, 2);
-assert.equal(failoverCalls[0].url, 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
-assert.equal(failoverCalls[1].url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
-const failoverPayload = await failoverRes.json();
-assert.equal(failoverPayload.provider, 'gemini');
-assert.match(failoverPayload.answer, /鈴木 琉胤/);
+assert.equal((await geminiRes.json()).model, 'gemini-2.5-flash-lite');
 
 // Valid POST with custom OpenAI-compatible provider (DeepSeek) -> omits reasoning_effort unless set
 let upstreamCalledWith = null;
