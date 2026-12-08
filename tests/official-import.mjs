@@ -281,3 +281,102 @@ assert.equal(stored[0].time, '13:40.00');
 assert.ok(!stored.some(r => isNonFinishMark(r.time)));
 
 console.log('official-import tests ok');
+
+// --- long-distance only (Liene, 2026-12-08): future imports skip non-長距離 events ---
+{
+  const { classifyLongDistance } = await import('../scripts/lib/official-import/long-distance.mjs');
+  const longDistance = [
+    '800m', '1500m', '3000m', '3000mSC', '3000m障害', '5000m', '10000m',
+    '5km', '10km', '15km', '30km', '10マイル', 'ハーフマラソン', 'ハーフマラソン・大学生男子の部', 'マラソン',
+    '1000m', '2000m', '8km',
+    '1区(8.0km)', '2区(11.1km)', '駅伝1区', '駅伝3区（8.1075km）',
+  ];
+  const notLongDistance = [
+    '100m', '200m', '400m', '100mH', '110mH', '400mH', '300mH',
+    'やり投', '砲丸投', '円盤投', 'ハンマー投', '走高跳', '走幅跳', '三段跳', '棒高跳', '十種競技',
+    '4&times;100mR', '4×100mR', '4×400mR', '4x400m',
+    // Race walks: excluded, matching the homepage 最近更新 feed (#342).
+    '5000mW', '10000mW', '10kmW', '3000mW', '5000m競歩', 'ハーフマラソン競歩',
+    '', null, '個人成績'
+  ];
+  for (const event of longDistance) assert.equal(classifyLongDistance(event).longDistance, true, `${event} should be long distance`);
+  for (const event of notLongDistance) assert.equal(classifyLongDistance(event).longDistance, false, `${event} should not be long distance`);
+
+  // Mixed official page: 5000m kept, 400m / やり投 / 走幅跳 / relay skipped and logged.
+  const ldHtml = `<!doctype html>
+<html lang="ja"><head><title>テスト競技会 | 早稲田大学競走部</title></head>
+<body>
+<div class="c-heading c-heading--h2">
+  <div class="c-heading__shoulder"><time class="c-heading__time" datetime="2026.12.05">2026.12.05</time></div>
+  <h2 class="c-heading__title">テスト総合競技会</h2>
+</div>
+<div class="fr-view"><p>大会名：テスト総合競技会</p><p>期日：2026年12月5日(土)</p></div>
+<hr class="c-hr">
+<div class="fr-view">
+  <h2><span>男子</span></h2>
+  <h4><span>5000m</span></h4>
+  <table><thead><tr><th>組ﾚｰﾝ</th><th>氏名</th><th>記録</th><th>順位・ｺﾒﾝﾄ</th></tr></thead><tbody>
+    <tr><td>1組</td><td>工藤　慎作(4)</td><td>13:31.00</td><td>1着</td></tr>
+  </tbody></table>
+  <h4><span>400m</span></h4>
+  <table><thead><tr><th>組ﾚｰﾝ</th><th>氏名</th><th>記録</th><th>順位・ｺﾒﾝﾄ</th></tr></thead><tbody>
+    <tr><td>1組</td><td>髙木　連麻(1)</td><td>50.58</td><td>41着</td></tr>
+  </tbody></table>
+  <h4><span>やり投</span></h4>
+  <table><thead><tr><th>組ﾚｰﾝ</th><th>氏名</th><th>記録</th><th>順位・ｺﾒﾝﾄ</th></tr></thead><tbody>
+    <tr><td></td><td>守屋　浩睦(3)</td><td>56m89</td><td></td></tr>
+  </tbody></table>
+  <h4><span>走幅跳</span></h4>
+  <table><thead><tr><th>組ﾚｰﾝ</th><th>氏名</th><th>記録</th><th>順位・ｺﾒﾝﾄ</th></tr></thead><tbody>
+    <tr><td></td><td>佐々木　悠人(4)</td><td>6m87</td><td></td></tr>
+  </tbody></table>
+  <h4><span>4&times;400mR</span></h4>
+  <table><thead><tr><th>組ﾚｰﾝ</th><th>氏名</th><th>記録</th><th>順位・ｺﾒﾝﾄ</th></tr></thead><tbody>
+    <tr><td></td><td>早稲田大学</td><td>3:12.74</td><td>2着</td></tr>
+  </tbody></table>
+  <h4><span>1500m</span></h4>
+  <table><thead><tr><th>組ﾚｰﾝ</th><th>氏名</th><th>記録</th><th>順位・ｺﾒﾝﾄ</th></tr></thead><tbody>
+    <tr><td>1組</td><td>熊倉　花萌(2)</td><td>DNS</td><td></td></tr>
+  </tbody></table>
+</div>
+</body></html>`;
+  const ldTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ekiden-import-ld-'));
+  fs.cpSync(path.join(root, 'data'), path.join(ldTmp, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(ldTmp, 'data/auto-imported-results.js'), 'export const AUTO_IMPORTED_RESULTS = [];\n');
+  fs.mkdirSync(path.join(ldTmp, 'data/import-logs'), { recursive: true });
+  fs.writeFileSync(path.join(ldTmp, 'data/import-logs/index.json'), JSON.stringify({ version: 1, runs: [] }));
+  const ld = await runOneImport({
+    repoRoot: ldTmp,
+    sourceUrl: 'https://waseda-ac.jp/competition/detail/7777',
+    html: ldHtml,
+    apply: true,
+    rosterRows: OFFICIAL_CLUB_ROSTER,
+    existingFactKeys: new Set()
+  });
+  assert.equal(ld.run.counts.added, 1, 'only the 5000m finish is imported');
+  assert.equal(ld.run.counts.skippedNotLongDistance, 4);
+  assert.equal(ld.run.counts.skippedNonFinish, 1);
+  const notLd = ld.run.rows.filter(r => r.action === 'skipped_not_long_distance').map(r => r.record.event).sort();
+  assert.deepEqual(notLd, ['400m', '4&times;400mR', 'やり投', '走幅跳'].sort());
+  assert.ok(ld.run.rows.some(r => r.action === 'skipped_non_finish' && r.record.event === '1500m'));
+  const ldStored = JSON.parse(fs.readFileSync(path.join(ldTmp, 'data/auto-imported-results.js'), 'utf8').match(/export const AUTO_IMPORTED_RESULTS\s*=\s*(\[[\s\S]*\]);?\s*$/)[1]);
+  assert.deepEqual(ldStored.map(r => r.event), ['5000m']);
+  const ldLog = JSON.parse(fs.readFileSync(path.join(ldTmp, 'data/import-logs', `${ld.run.id}.json`), 'utf8'));
+  assert.equal(ldLog.counts.skippedNotLongDistance, 4, 'skip is visible in the import log');
+
+  // Published auto-imported rows: after the approved cleanup (Liene, 2026-12-08 "删了")
+  // every remaining row must be long distance, and the cleanup is recorded in the log index.
+  const { loadAutoResults } = await import('../scripts/lib/official-import/apply-results.mjs');
+  const publishedRows = loadAutoResults(root);
+  assert.ok(publishedRows.length >= 1);
+  for (const r of publishedRows) {
+    assert.equal(classifyLongDistance(r.event).longDistance, true, `published auto row ${r.id} is not long distance`);
+  }
+  const cleanupIndex = JSON.parse(fs.readFileSync(path.join(root, 'data/import-logs/index.json'), 'utf8'));
+  const cleanup = cleanupIndex.runs.find(r => r.status === 'removed_not_long_distance');
+  assert.ok(cleanup, 'cleanup log entry for removed non-long-distance rows');
+  const cleanupRun = JSON.parse(fs.readFileSync(path.join(root, 'data/import-logs', `${cleanup.id}.json`), 'utf8'));
+  assert.equal(cleanupRun.removedIds.length, 7);
+  const publishedIds = new Set(publishedRows.map(r => r.id));
+  for (const id of cleanupRun.removedIds) assert.ok(!publishedIds.has(id), `${id} should be deleted`);
+}
