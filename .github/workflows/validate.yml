@@ -17,5 +17,4 @@ jobs:
       - run: node tests/check.mjs
       - run: node tests/data-integrity.mjs
       - run: node tests/official-import.mjs
-      - run: node tests/growth-summaries.mjs
       - run: node tests/alltime-long-distance.mjs

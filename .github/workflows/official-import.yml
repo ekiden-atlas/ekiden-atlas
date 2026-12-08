@@ -14,13 +14,6 @@
 # Also enable: Settings → Actions → General → "Allow GitHub Actions to create
 # and approve pull requests" (needed for gh pr merge --auto with a PAT as well
 # when branch rules require it).
-#
-# Optional secret (repo Settings → Secrets → Actions):
-#   ZHIPU_API_KEY
-#     Zhipu API key for glm-4.7-flash growth-summary drafts.
-#     If it is unset, generation is skipped and this import still succeeds.
-#     Drafts go to internal/growth-summary-drafts.json only. This workflow
-#     never writes data/growth-summaries.js and never turns on Zhipu web search.
 name: Official import
 on:
   schedule:
@@ -117,12 +110,6 @@ jobs:
             data/import-logs/
             data/auto-imported-results.js
 
-      - name: Draft growth summaries for new long-distance results
-        if: steps.batch.outputs.changed == 'true' && steps.batch.outputs.mode == 'apply'
-        env:
-          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
-        run: node scripts/generate-growth-summaries.mjs --from-batch import-batch.json
-
       - name: Open publish PR when data changed
         if: steps.batch.outputs.changed == 'true' && steps.token.outputs.missing == 'false' && steps.batch.outputs.mode == 'apply'
         env:
@@ -134,7 +121,7 @@ jobs:
           git config user.name "ekiden-atlas-official-import[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add data/auto-imported-results.js data/import-logs/ internal/growth-summary-drafts.json
+          git add data/auto-imported-results.js data/import-logs/
           if git diff --cached --quiet; then
             echo "No staged changes after apply; stopping."
             exit 0
@@ -156,7 +143,6 @@ jobs:
           - Does **not** write \`wsd_public_content\`
           - Audit log: \`data/import-logs/\`
           - Revert: \`node scripts/revert-official-import.mjs --run <runId>\`
-          - Growth-summary drafts, if the ZHIPU_API_KEY secret is set, are written only to \`internal/growth-summary-drafts.json\`. That file is not rendered and is not copied to the Pages site. Approved text stays in \`data/growth-summaries.js\`, which this job does not change.
 
           Auto-merge is requested after required CI is green. Live site updates via the normal Pages deploy on \`main\`.
           MD
