@@ -9,3 +9,7 @@ export const SUPABASE_UMD_SRI='sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG
 // Restrict it by HTTP referrer to https://ekiden-atlas.github.io/* .
 // An empty string opens each panorama in a new tab instead of an iframe.
 export const GMAPS_EMBED_KEY='AIzaSyA3UKUwwrQS-hL5rYPJJX2-YrS0vIFibIo';
+// Optional public HTTPS proxy for the AI assistant (e.g. a stateless Cloudflare Worker).
+// Leave empty to answer purely from local public facts with zero external AI requests.
+export const AI_ASSISTANT_ENDPOINT='';
+

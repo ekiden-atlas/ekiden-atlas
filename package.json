@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/check.mjs && node tests/official-import.mjs && node tests/time-machine.mjs && node tests/athlete-names.mjs && node tests/alltime-long-distance.mjs"
+    "test": "node tests/check.mjs && node tests/official-import.mjs && node tests/time-machine.mjs && node tests/athlete-names.mjs && node tests/alltime-long-distance.mjs && node tests/ai-assistant.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

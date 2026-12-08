@@ -1130,6 +1130,29 @@ let ekidenCourse=null;
 let ekidenTask=null;
 let ekidenKey='';
 let forumModule=null;
+let aiAssistant=null;
+let aiAssistantTask=null;
+function syncAiAssistant(){aiAssistant?.sync();}
+function openAiAssistant(){
+ if(aiAssistant){aiAssistant.toggle();return;}
+ const fab=document.querySelector('#ai-fab');
+ if(fab)fab.disabled=true;
+ // Lazy-loaded chunk: assistant UI and fact engine stay out of the initial page load.
+ const task=(aiAssistantTask??=import('./ai-assistant.js').then(mod=>{
+   aiAssistant=mod.mountAiAssistant({
+     fab,
+     t,
+     language,
+     getContext:()=>({head:routeHead(),params:routeParams()})
+   });
+   return aiAssistant;
+ }).catch(()=>{
+   aiAssistantTask=null;
+   toast?.(t('aiLoadFailed'));
+   return null;
+ }).finally(()=>{if(fab)fab.disabled=false;}));
+ task.then(instance=>instance?.open());
+}
 function cancelForumRender(){forumModule?.cancelForumRender();}
 async function render(){try{cancelForumRender();preferPathUrl();detachAdmin();canManageProfileResults=false;const path=routeHead();if(path==='fans'){history.replaceState(history.state,'',pathForToken(routeParams().has('review')?'forum?admin=threads':'forum'));return render();}const forumThread=/^forum\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(path);const courseId=/^ekiden\/(hak|izu|zen)$/.exec(path)?.[1]||'';const tab=archiveTab(path);const current=courseId?'ekiden':tab?'archive':forumThread||path==='forum'?'forum':['home','athletes','results','schedule','guide','admin','submissions','privacy','terms','security'].includes(path)?path:'home';const params=routeParams();applyRouteMeta(path,params,routeExtras(path,params));document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===current;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.querySelector('#mobile-nav').hidden=true;document.querySelector('#menu-btn').setAttribute('aria-expanded','false');translateStatic(document);renderFooterMails();document.querySelectorAll('[data-submission-link]').forEach(link=>{link.hidden=!state.submissionsReady;});const courseKey=courseId?`${courseId}:${language()}:${routeParams().get('leg')||''}`:'';if(courseKey){if(ekidenKey===courseKey&&(ekidenTask||app.querySelector('.ec'))){if(ekidenTask)await ekidenTask;return;}ekidenCourse?.destroyEkidenCourse();ekidenKey=courseKey;const requested=courseId;const task=(async()=>{app.innerHTML=`<p class="wrap section" role="status">${E(t('loading'))}</p>`;ekidenCourse??=await import('./ekiden-course.js');if(ekidenKey!==courseKey||routeHead()!==`ekiden/${requested}`)return;await ekidenCourse.renderEkidenCourse(app,{id:requested,t,base:'.',lang:language(),leg:routeParams().get('leg')});})();ekidenTask=task;try{await task;}catch(error){if(ekidenKey===courseKey)ekidenKey='';if(error?.name==='AbortError'||routeHead()!==`ekiden/${requested}`)return;app.innerHTML=`<p class="wrap section" role="status">${E(t('historyFailed'))}</p>`;}finally{if(ekidenTask===task)ekidenTask=null;}return;}if(ekidenKey){ekidenCourse?.destroyEkidenCourse();ekidenKey='';ekidenTask=null;}if(catalogRoutes.has(current))startCatalog();if(current!=='home'&&catalogRoutes.has(current)&&!isCatalogReady()){app.innerHTML=`<p class="wrap section" role="status">${E(t(catalogState==='failed'?'historyFailed':'historyBusy'))}</p>`;return;}if(!dataLoaded&&['results','archive','schedule','submissions'].includes(current)){app.innerHTML=`<p class="wrap section" role="status">${E(t('historyBusy'))}</p>`;return;}if(['privacy','terms','security'].includes(current)){
  app.innerHTML=pageIntro(current+'Title',current+'Intro')+`<article class="wrap section">
@@ -1222,7 +1245,7 @@ if(current==='archive'){
    historyTable(tab);
  }
 }
-}finally{appendDbStatus();announceRoute();}}
+}finally{appendDbStatus();announceRoute();syncAiAssistant();}}
 const languageButtons=LOCALES.map(locale=>[locale,document.getElementById('lang-'+locale)]);
 for(const [locale,button] of languageButtons){
  button.addEventListener('click',()=>chooseLanguage(locale));
@@ -1408,6 +1431,7 @@ document.addEventListener('click',e=>{
 });
 
 bindFeedback(document.querySelector('#feedback-form'));
+document.querySelector('#ai-fab')?.addEventListener('click',openAiAssistant);
 
 
 document.addEventListener('change',event=>{
