@@ -6,7 +6,7 @@
 const KNOWN = new Set([
   'athletes','results','schedule','guide','admin','submissions','fans','forum',
   'privacy','terms','security','archive','archive/school','archive/alltime',
-  'archive/charts','archive/ekiden','ekiden','history',
+  'archive/charts','archive/timemachine','archive/ekiden','ekiden','history',
   'ekiden/hak','ekiden/izu','ekiden/zen'
 ]);
 const FORUM_THREAD=/^forum\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
