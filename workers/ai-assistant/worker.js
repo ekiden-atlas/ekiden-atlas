@@ -1,10 +1,13 @@
 // Optional stateless Cloudflare Worker proxy for EKIDEN ATLAS AI assistant.
-// OpenAI-compatible chat/completions client supporting Zhipu GLM, Gemini, DeepSeek, and OpenAI.
+// Supports OpenAI-compatible providers (Zhipu GLM / DeepSeek / OpenAI) AND Google Gemini Free Tier,
+// with optional automatic failover between configured providers before falling back to local answers.
 // Enforces Origin allowlist, per-IP sliding-window rate limit, payload size limit, and anti-hallucination System Prompt.
 
 const DEFAULT_ALLOWED_ORIGINS = ['https://ekiden-atlas.github.io'];
 const DEFAULT_BASE_URL = 'https://open.bigmodel.cn/api/paas/v4';
 const DEFAULT_MODEL = 'glm-4-flash';
+const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite';
 const DEFAULT_RATE_LIMIT_PER_MIN = 12;
 const DEFAULT_MAX_BODY_BYTES = 16384;
 const RATE_WINDOW_MS = 60_000;
@@ -92,6 +95,83 @@ function sanitizeHistory(history) {
     .filter(item => item.content.length > 0);
 }
 
+export function resolveProviders(env = {}) {
+  const providers = [];
+  const openaiKey = String(env.AI_API_KEY || '').trim();
+  const geminiKey = String(env.GEMINI_API_KEY || '').trim();
+  const explicitReasoning = String(env.AI_REASONING_EFFORT || '').trim();
+
+  const openaiProvider = openaiKey ? {
+    name: 'openai-compat',
+    apiKey: openaiKey,
+    baseUrl: String(env.AI_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, ''),
+    model: String(env.AI_MODEL || DEFAULT_MODEL).trim(),
+    reasoningEffort: explicitReasoning
+  } : null;
+
+  const geminiModel = String(env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim();
+  const geminiBaseUrl = String(env.GEMINI_BASE_URL || DEFAULT_GEMINI_BASE_URL).trim().replace(/\/+$/, '');
+  const geminiProvider = geminiKey ? {
+    name: 'gemini',
+    apiKey: geminiKey,
+    baseUrl: geminiBaseUrl,
+    model: geminiModel,
+    reasoningEffort: String(env.GEMINI_REASONING_EFFORT || explicitReasoning || (/^gemini-2\.5-/i.test(geminiModel) ? 'none' : '')).trim()
+  } : null;
+
+  const primary = String(env.AI_PRIMARY_PROVIDER || 'auto').trim().toLowerCase();
+  if (primary === 'gemini') {
+    if (geminiProvider) providers.push(geminiProvider);
+    if (openaiProvider) providers.push(openaiProvider);
+  } else {
+    if (openaiProvider) providers.push(openaiProvider);
+    if (geminiProvider) providers.push(geminiProvider);
+  }
+  return providers;
+}
+
+async function callProvider(provider, messages, fetchImpl) {
+  const isGemini25 = /generativelanguage\.googleapis\.com/i.test(provider.baseUrl) && /^gemini-2\.5-/i.test(provider.model);
+  const reasoningEffort = provider.reasoningEffort || (isGemini25 ? 'none' : '');
+  const payload = {
+    model: provider.model,
+    temperature: 0.1,
+    max_tokens: 600,
+    messages,
+    ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {})
+  };
+
+  try {
+    const upstream = await fetchImpl(`${provider.baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${provider.apiKey}`
+      },
+      body: JSON.stringify(payload),
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+        ? AbortSignal.timeout(10_000)
+        : undefined
+    });
+
+    if (upstream.status === 429) {
+      return { ok: false, status: 429, error: 'Upstream rate limited' };
+    }
+    if (!upstream.ok) {
+      return { ok: false, status: 502, error: `Upstream error (${upstream.status})` };
+    }
+
+    const data = await upstream.json();
+    const answer = data?.choices?.[0]?.message?.content;
+    if (typeof answer !== 'string' || !answer.trim()) {
+      return { ok: false, status: 502, error: 'Empty upstream answer' };
+    }
+    return { ok: true, answer: answer.trim(), model: provider.model, provider: provider.name };
+  } catch {
+    return { ok: false, status: 502, error: 'Upstream request failed' };
+  }
+}
+
 export async function handleRequest(request, env = {}, fetchImpl = globalThis.fetch) {
   const origin = request.headers.get('Origin') || '';
   const allowedOrigins = parseAllowedOrigins(env);
@@ -154,13 +234,10 @@ export async function handleRequest(request, env = {}, fetchImpl = globalThis.fe
     return jsonResponse({ error: 'Facts payload too large' }, 413, origin);
   }
 
-  const apiKey = String(env.AI_API_KEY || '').trim();
-  if (!apiKey) {
-    return jsonResponse({ error: 'Upstream AI_API_KEY is not configured' }, 503, origin);
+  const providers = resolveProviders(env);
+  if (!providers.length) {
+    return jsonResponse({ error: 'No upstream AI_API_KEY or GEMINI_API_KEY configured' }, 503, origin);
   }
-
-  const baseUrl = String(env.AI_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, '');
-  const model = String(env.AI_MODEL || DEFAULT_MODEL).trim();
 
   const messages = [
     { role: 'system', content: buildSystemPrompt(lang) },
@@ -171,41 +248,21 @@ export async function handleRequest(request, env = {}, fetchImpl = globalThis.fe
     }
   ];
 
-  try {
-    const upstream = await fetchImpl(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.1,
-        max_tokens: 500,
-        messages
-      }),
-      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
-        ? AbortSignal.timeout(10_000)
-        : undefined
-    });
-
-    if (upstream.status === 429) {
-      return jsonResponse({ error: 'Upstream rate limited' }, 429, origin, { 'Retry-After': '30' });
+  let lastFailure = { status: 502, error: 'Upstream request failed' };
+  for (const provider of providers) {
+    const result = await callProvider(provider, messages, fetchImpl);
+    if (result.ok) {
+      return jsonResponse({ answer: result.answer, model: result.model, provider: result.provider }, 200, origin);
     }
-    if (!upstream.ok) {
-      return jsonResponse({ error: `Upstream error (${upstream.status})` }, 502, origin);
-    }
-
-    const data = await upstream.json();
-    const answer = data?.choices?.[0]?.message?.content;
-    if (typeof answer !== 'string' || !answer.trim()) {
-      return jsonResponse({ error: 'Empty upstream answer' }, 502, origin);
-    }
-
-    return jsonResponse({ answer: answer.trim(), model }, 200, origin);
-  } catch {
-    return jsonResponse({ error: 'Upstream request failed' }, 502, origin);
+    lastFailure = result;
   }
+
+  return jsonResponse(
+    { error: lastFailure.error },
+    lastFailure.status,
+    origin,
+    lastFailure.status === 429 ? { 'Retry-After': '30' } : {}
+  );
 }
 
 export default {
