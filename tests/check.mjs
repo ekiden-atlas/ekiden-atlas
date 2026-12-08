@@ -231,7 +231,7 @@ assert.match(hakPage, /src="js\/app\.js\?v=/);
 assert.match(readFileSync(join(dir,'dist/ekiden/izu/index.html'),'utf8'), /出雲駅伝：コースと高低差 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/ekiden/zen/index.html'),'utf8'), /全日本大学駅伝：コースと高低差 \| EKIDEN ATLAS/);
 assert.match(readFileSync(join(dir,'dist/js/app.js'),'utf8'), /base:['"]\.['"]/);
-for(const shell of ['results','archive','archive/school','archive/alltime','archive/charts','archive/ekiden','guide','submissions','fans','privacy','terms','security','ekiden','history']){
+for(const shell of ['results','archive','archive/school','archive/alltime','archive/charts','archive/timemachine','archive/ekiden','guide','submissions','fans','privacy','terms','security','ekiden','history']){
  const html=readFileSync(join(dir,'dist',shell,'index.html'),'utf8');
  assert.match(html, /<base href="\/">/, shell);
  assert.match(html, /src="js\/app\.js\?v=/, shell);
