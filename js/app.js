@@ -651,7 +651,7 @@ function privateAthleteProfile(a,back){
 }
 function renderAthletes(){
  const params=routeParams();
- if(params.has('watch'))return `<section id="athlete-watch" class="wrap section">${renderWatchPage({t,E,sourceLink,raceName})}</section>`;
+ if(params.has('watch'))return `<section id="athlete-watch" class="wrap section">${renderWatchPage({t,E,sourceLink,raceName,today:competitionToday(),competitionDate})}</section>`;
  if(params.has('recruit'))return `<section class="wrap section" id="private-athlete"><p role="status">${E(t('loading'))}</p></section>`;
  const name=params.get('name');
  const watchLink=`<a class="btn btn-sm" href="#athletes?watch=1">${E(t('watchTitle'))} →</a>`;
@@ -1283,7 +1283,7 @@ loadData().finally(()=>{
 function refreshWatch(selector){
  const panel=document.querySelector('#athlete-watch');
  if(!panel)return;
- panel.innerHTML=renderWatchPage({t,E,sourceLink,raceName});
+ panel.innerHTML=renderWatchPage({t,E,sourceLink,raceName,today:competitionToday(),competitionDate});
  (panel.querySelector(selector)||panel.querySelector('a'))?.focus({preventScroll:true});
 }
 document.addEventListener('change',event=>{
