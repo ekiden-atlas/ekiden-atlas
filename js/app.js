@@ -20,6 +20,7 @@ import {t,language,setLanguage,loadLanguage,translateStatic,LOCALES,languageTag}
 import {applyRouteMeta} from './seo.js';
 import {pathForToken,preferPathUrl,routeHead,routeParams,routeToken} from './route.js';
 import {ensureCatalog,getDb,isCatalogReady,loadData,serviceIssueKey,state,athletes,athlete,worldRankings,ekiden,schoolRecords,alltimeLongDistanceRankings,parseTime,formatPace,personalResults,resultGrade,specialtyPbs,sectionRecords,legHonors,athleteEkidenHonors,nameSearch,athleteKey,officialAthleteName,comparisonRankings} from './data.js';
+import {growthSummaryHtml} from './growth-summary.js';
 import {meetLabel,meetEnglishLabel,recordLabel} from './record-names.js';
 import {DATA_SNAPSHOT} from '../data/roster.js';
 import {renderAdminPage,detachAdmin} from './admin.js';
@@ -543,6 +544,7 @@ function profileDetail(name,records,raceEntries,requestedEvent,privateAthlete){
  </section>
  <section class="detail-panel athlete-overview" aria-labelledby="athlete-overview-title">
  <h2 id="athlete-overview-title">${E(t('athleteOverviewTitle'))}</h2>
+ ${privateAthlete?'':growthSummaryHtml(name,{t,E})}
  ${marks.length?`<div class="detail-grid">${marks.map(({event,time,source,preview})=>{
    const race=racesByMark.get([event,parseTime(time)].join('|'));
    return `<div class="overview-pb${event===mainEvent?' overview-pb-main':''}"><small>${E(event)} · PB</small><b class="mono">${E(time)}</b>
