@@ -278,7 +278,25 @@ const tooBig = await handleRequest(new Request('https://worker.example.dev/', {
 }), { AI_API_KEY: 'test-key', MAX_BODY_BYTES: '1024' });
 assert.equal(tooBig.status, 413);
 
-// Valid POST -> forwards OpenAI-compatible payload & returns 200
+// Default upstream uses Google Gemini free tier via GEMINI_API_KEY (auto sets reasoning_effort="none" for gemini-2.5-*)
+let geminiCall = null;
+const geminiRes = await handleRequest(new Request('https://worker.example.dev/', {
+  method: 'POST',
+  headers: { Origin: 'https://ekiden-atlas.github.io', 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.19' },
+  body: JSON.stringify({ query: '2026 箱根 4区', lang: 'zh', facts: { race: 'hak', year: 2026, leg: 4 } })
+}), { GEMINI_API_KEY: 'test-gemini-key' }, async (url, init) => {
+  geminiCall = { url, body: JSON.parse(init.body) };
+  return new Response(JSON.stringify({
+    choices: [{ message: { content: 'Gemini 测试返回：鈴木 琉胤 1:00:01。' } }]
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+});
+assert.equal(geminiRes.status, 200);
+assert.equal(geminiCall.url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+assert.equal(geminiCall.body.model, 'gemini-2.5-flash-lite');
+assert.equal(geminiCall.body.reasoning_effort, 'none');
+assert.equal((await geminiRes.json()).model, 'gemini-2.5-flash-lite');
+
+// Valid POST with custom OpenAI-compatible provider (DeepSeek) -> omits reasoning_effort unless set
 let upstreamCalledWith = null;
 const workerEnv = {
   AI_API_KEY: 'test-key',
@@ -300,6 +318,7 @@ const okRes = await handleRequest(new Request('https://worker.example.dev/', {
 assert.equal(okRes.status, 200);
 assert.equal(upstreamCalledWith.url, 'https://api.deepseek.com/v1/chat/completions');
 assert.equal(upstreamCalledWith.body.model, 'deepseek-chat');
+assert.equal(upstreamCalledWith.body.reasoning_effort, undefined);
 assert.equal(upstreamCalledWith.body.messages[0].role, 'system');
 assert.equal((await okRes.json()).answer, '测试返回：鈴木 琉胤 1:00:01。');
 

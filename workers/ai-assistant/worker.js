@@ -1,10 +1,11 @@
 // Optional stateless Cloudflare Worker proxy for EKIDEN ATLAS AI assistant.
-// OpenAI-compatible chat/completions client supporting Zhipu GLM, Gemini, DeepSeek, and OpenAI.
+// Defaults to Google Gemini Free Tier (OpenAI-compatible endpoint) and also works with
+// other OpenAI-compatible providers (DeepSeek / OpenAI).
 // Enforces Origin allowlist, per-IP sliding-window rate limit, payload size limit, and anti-hallucination System Prompt.
 
 const DEFAULT_ALLOWED_ORIGINS = ['https://ekiden-atlas.github.io'];
-const DEFAULT_BASE_URL = 'https://open.bigmodel.cn/api/paas/v4';
-const DEFAULT_MODEL = 'glm-4-flash';
+const DEFAULT_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
+const DEFAULT_MODEL = 'gemini-2.5-flash-lite';
 const DEFAULT_RATE_LIMIT_PER_MIN = 12;
 const DEFAULT_MAX_BODY_BYTES = 16384;
 const RATE_WINDOW_MS = 60_000;
@@ -154,13 +155,16 @@ export async function handleRequest(request, env = {}, fetchImpl = globalThis.fe
     return jsonResponse({ error: 'Facts payload too large' }, 413, origin);
   }
 
-  const apiKey = String(env.AI_API_KEY || '').trim();
+  const apiKey = String(env.GEMINI_API_KEY || env.AI_API_KEY || '').trim();
   if (!apiKey) {
-    return jsonResponse({ error: 'Upstream AI_API_KEY is not configured' }, 503, origin);
+    return jsonResponse({ error: 'Upstream GEMINI_API_KEY is not configured' }, 503, origin);
   }
 
-  const baseUrl = String(env.AI_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, '');
-  const model = String(env.AI_MODEL || DEFAULT_MODEL).trim();
+  const baseUrl = String(env.GEMINI_BASE_URL || env.AI_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, '');
+  const model = String(env.GEMINI_MODEL || env.AI_MODEL || DEFAULT_MODEL).trim();
+  const explicitReasoning = String(env.AI_REASONING_EFFORT || '').trim();
+  const isGemini25 = /generativelanguage\.googleapis\.com/i.test(baseUrl) && /^gemini-2\.5-/i.test(model);
+  const reasoningEffort = explicitReasoning || (isGemini25 ? 'none' : '');
 
   const messages = [
     { role: 'system', content: buildSystemPrompt(lang) },
@@ -171,6 +175,14 @@ export async function handleRequest(request, env = {}, fetchImpl = globalThis.fe
     }
   ];
 
+  const payload = {
+    model,
+    temperature: 0.1,
+    max_tokens: 600,
+    messages,
+    ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {})
+  };
+
   try {
     const upstream = await fetchImpl(`${baseUrl}/chat/completions`, {
       method: 'POST',
@@ -178,12 +190,7 @@ export async function handleRequest(request, env = {}, fetchImpl = globalThis.fe
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`
       },
-      body: JSON.stringify({
-        model,
-        temperature: 0.1,
-        max_tokens: 500,
-        messages
-      }),
+      body: JSON.stringify(payload),
       signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
         ? AbortSignal.timeout(10_000)
         : undefined

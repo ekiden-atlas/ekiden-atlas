@@ -35,26 +35,25 @@ EKIDEN ATLAS 的悬浮 AI 资料助手采用 **「本地公开事实检索优先
 
 若希望启用大模型自然语言润色（仅基于前端检索好的公开事实 JSON 回答），可按以下步骤部署 `workers/ai-assistant/`：
 
-### 1. 选择 OpenAI 兼容模型提供方
+### 1. 模型提供方：Google Gemini 免费层（OpenAI 兼容协议）
 
-在 `workers/ai-assistant/wrangler.toml` 的 `[vars]` 中设置 `AI_BASE_URL` 与 `AI_MODEL`：
+`workers/ai-assistant/wrangler.toml` 默认配置为 **Google Gemini 免费层**（在 [Google AI Studio](https://aistudio.google.com/apikey) 免费申请 API Key，无需绑卡，每日按太平洋时间午夜重置免费额度）：
 
-| 提供方 | `AI_BASE_URL` | 示例 `AI_MODEL` |
-| --- | --- | --- |
-| 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4-flash` |
-| Google Gemini (OpenAI 兼容) | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
-| DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` |
-| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
+- `GEMINI_BASE_URL`：`https://generativelanguage.googleapis.com/v1beta/openai`
+- `GEMINI_MODEL`：`gemini-2.5-flash-lite`（也可切换为 `gemini-2.5-flash` 或 AI Studio 控制台显示的新版免费 Flash-Lite 模型 ID）
+- 对于 `gemini-2.5-*` 模型，Worker 自动附带 `reasoning_effort: "none"`，避免思考过程占用 `max_tokens` 导致回答截断。
+- Google Gemini 免费层仅适合发送**公开资料**；本站助手已物理隔离 4 位仅管理员可见的 2027 新生，不会发送任何非公开或个人数据。
+- 若未来需要改接其他 OpenAI 兼容接口（如 DeepSeek / OpenAI），也只需替换 `AI_BASE_URL`、`AI_MODEL` 与 `AI_API_KEY`。
 
 ### 2. 配置密钥并部署 Worker
 
 ```bash
 cd workers/ai-assistant
-npx wrangler secret put AI_API_KEY
+npx wrangler secret put GEMINI_API_KEY
 npx wrangler deploy
 ```
 
-> 安全提示：切勿将任何 API Key、`service_role` 或 `sb_secret_*` 写入 `wrangler.toml`、`js/config.js` 或仓库历史。Worker 仅使用 Cloudflare 加密 Secret `AI_API_KEY`。
+> 安全提示：切勿将任何 API Key、`service_role` 或 `sb_secret_*` 写入 `wrangler.toml`、`js/config.js` 或仓库历史。Worker 仅使用 Cloudflare 加密 Secret `GEMINI_API_KEY`。
 
 ### 3. 在前端启用（可选）
 
