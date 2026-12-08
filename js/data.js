@@ -1,4 +1,5 @@
 import {meetLabel,recordLabel} from './record-names.js';
+import {isLongDistanceEvent} from '../scripts/lib/official-import/long-distance.mjs';
 import {OFFICIAL_CLUB_ROSTER} from '../data/official-club-roster.js';
 import {nameSearch,athleteKey,aliasCanonicalName,canonicalAthleteName} from './athlete-names.js';
 import {createSupabase} from './supabase-sdk.js';
@@ -273,6 +274,17 @@ function computeAlltimeRankings(){
  }
  return applyManaged('alltime_rank',legacyPatch('alltime_rank',rows,alltimeKey),alltimeKey);
 }
+// 歴代ランキング (#archive/alltime) shows only 長距離 events (Liene, 2026-12-08).
+// Same rule as the official importer (#344): 800m and longer, 3000mSC, road races,
+// half marathon and marathon; sprints, hurdles, relays, jumps, throws, combined
+// events and race walks (競歩) are hidden. Display-time only: the official snapshot
+// in data/official-records.json and the 学校記録 tab are untouched.
+// Labels are checked both raw and after recordLabel(), which turns Chinese labels
+// such as 半程马拉松 into ハーフマラソン.
+export function isAlltimeLongDistanceRow(row){
+ return isLongDistanceEvent(row?.event)||isLongDistanceEvent(recordLabel(row?.event));
+}
+export function alltimeLongDistanceRankings(){return alltimeRankings().filter(isAlltimeLongDistanceRow);}
 export function comparisonRankings(){return memo('comparison',computeComparisonRankings);}
 function computeComparisonRankings(){
  const rows=Object.entries(VERIFIED_5000M).flatMap(([name,row])=>[
