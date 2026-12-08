@@ -4,3 +4,4 @@ pages-artifact-listing.txt
 .env
 .env.*
 node_modules/
+data/recent-updates.js

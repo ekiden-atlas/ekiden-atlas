@@ -4,6 +4,7 @@ import {athleteGuide,matchesAthleteSearch} from './athlete-search.js';
 import {profileGrowthEvents,renderAthleteGrowth,selectAthleteGrowthResult,renderEkidenRankChart} from './analysis-charts.js';
 import {renderWatchPage,watchStar,toggleWatched,setCompared,setWatchEvent,setWatchSeasonFilter} from './athlete-watch.js';
 import {CLUB_DIARIES} from '../data/club-diaries.js';
+import {RECENT_UPDATES} from '../data/recent-updates.js';
 import {forumBoardLink} from './forum-link.js';
 import {bindFeedback} from './feedback.js';
 import {renderFooterMails} from './footer-contact.js';
@@ -300,6 +301,27 @@ function renderHomeCourseEntry(){
  const races=[['izu','homeCourseIzu'],['zen','homeCourseZen'],['hak','homeCourseHak']];
  return `<nav class="home-course-entry" aria-labelledby="home-course-label"><div class="home-course-label"><strong id="home-course-label">${E(t('homeCourseHeading'))}</strong><span>${E(t('homeCourseFeatures'))}</span></div><span class="home-course-links">${races.map(([race,key])=>`<a href="#ekiden/${race}" aria-label="${E(t('homeCourseLink',{race:raceName(race)}))}">${E(t(key))}<span aria-hidden="true">→</span></a>`).join('')}</span></nav>`;
 }
+const RECENT_UPDATES_HOME_LIMIT=8;
+function recentUpdateItem(entry){
+ const meet=meetLabel(entry.meet);
+ // restoreResultView() only applies resultFilter-* when resultPage is present.
+ const resultsHref=`#results?resultPage=1&resultFilter-meet=${encodeURIComponent(meet)}`;
+ return `<li class="recent-update">
+ <time datetime="${E(entry.date)}">${E(entry.date.replaceAll('-','.'))}</time>
+ <span class="recent-update-text"><a href="${E(resultsHref)}">${E(t('recentUpdatesOfficialResult',{meet}))}</a>
+ <span class="recent-update-meta">${E(t('recentUpdatesCount',{count:entry.count}))}${entry.sourceUrl?` · ${sourceLink(entry.sourceUrl,t('recentUpdatesSource'))}`:''}</span></span></li>`;
+}
+function renderRecentUpdates(){
+ const entries=(Array.isArray(RECENT_UPDATES)?RECENT_UPDATES:[]).filter(entry=>entry&&entry.kind==='officialImport'&&entry.count>0);
+ if(!entries.length)return '';
+ const shown=entries.slice(0,RECENT_UPDATES_HOME_LIMIT);
+ const rest=entries.slice(RECENT_UPDATES_HOME_LIMIT);
+ return `<section class="wrap section recent-updates" aria-labelledby="recent-updates-title">
+ <div class="section-head"><h2 id="recent-updates-title">${E(t('recentUpdatesTitle'))}</h2></div>
+ <div class="card"><ol class="recent-updates-list">${shown.map(recentUpdateItem).join('')}</ol>
+ ${rest.length?`<details class="recent-updates-more"><summary>${E(t('recentUpdatesAll',{count:entries.length}))}</summary>
+ <ol class="recent-updates-list" start="${shown.length+1}">${rest.map(recentUpdateItem).join('')}</ol></details>`:''}</div></section>`;
+}
 function renderHome(){
  const beginner=language()==='zh';
  const calendarOrder=['hak','izu','zen'];
@@ -322,6 +344,7 @@ function renderHome(){
      <a class="btn btn-outline-dark" href="#athletes">${E(t('navAthletes'))} →</a>`}
  ${state.submissionsReady?`<a class="btn btn-outline-dark" href="#submissions">${E(t('submissionTitle'))} →</a>`:''}</div>
  ${renderHomeCourseEntry()}</div></div></section>
+ ${renderRecentUpdates()}
  ${beginner?`<div class="wrap">${renderEkidenIntro()}</div>`:''}
  ${renderCompetitionList(true)}
  ${renderClubNews()}
