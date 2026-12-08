@@ -191,6 +191,15 @@
 .watch-list { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; }
 .watch-list li { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: white; }
 .watch-list a { text-decoration: underline; }
+.watch-updates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-block: 24px; }
+.watch-update-list, .watch-entry-list { list-style: none; margin: 0; padding: 0; }
+.watch-update-list { display: grid; gap: 10px; }
+.watch-update-list > li { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+.watch-update-list h3 { margin: 4px 0; font-size: 1rem; }
+.watch-update-list a { text-decoration: underline; text-underline-offset: 3px; }
+.watch-entry-list > li { margin-top: 8px; }
+.watch-mark { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 680px) { .watch-updates { grid-template-columns: minmax(0, 1fr); } }
 .watch-event { max-width: 240px; margin-block: 20px 12px; }
 .watch-table { margin-block: 12px 24px; }
 .watch-table .data-table { min-width: 560px; }

@@ -1,3 +1,4 @@
+import {COMPETITIONS} from '../data/competition-schedule.js';
 import {EKIDEN_COURSES} from '../data/ekiden-courses.js';
 import {profileGrowthEvents,renderAthleteComparison} from './analysis-charts.js';
 import {athletes,ekiden,nameSearch,officialAthleteName,parseTime,personalResults,specialtyPbs} from './data.js';
@@ -75,14 +76,60 @@ function relayRows(selected,raceName){
  return [...groups.values()].filter(group=>group.rows.size>1);
 }
 
-export function renderWatchPage({t,E,sourceLink,raceName}){
+function renderWatchUpdates(watched, results, {t,E,sourceLink,today,competitionDate}){
+ const names=new Map(watched.map(row=>[nameSearch(row.name),row.name]));
+ const athleteLink=name=>`<a href="${athleteHref(name)}">${E(officialAthleteName(name))}</a>`;
+ const cutoff=new Date(today+'T00:00:00Z');
+ cutoff.setUTCDate(cutoff.getUTCDate()-89);
+ const firstDay=cutoff.toISOString().slice(0,10);
+ const recent=results.filter(row=>names.has(nameSearch(row.name))&&usable(row)&&
+   /^\d{4}-\d{2}-\d{2}$/.test(row.date)&&row.date>=firstDay&&row.date<=today).sort(byDate).slice(0,12);
+ const upcoming=COMPETITIONS.filter(meet=>(meet.end||meet.start)>=today)
+   .sort((a,b)=>a.start.localeCompare(b.start)).flatMap(meet=>{
+     const entries=(meet.entries||[]).flatMap(entry=>{
+       const entered=entry.athletes.map(name=>names.get(nameSearch(name))).filter(Boolean);
+       const reserves=(entry.reserves||[]).map(name=>names.get(nameSearch(name))).filter(Boolean);
+       return (entered.length||reserves.length)&&(entry.source||meet.entrySource)?[{entry,entered,reserves}]:[];
+     });
+     return entries.length?[{meet,entries}]:[];
+   });
+ return `<div class="watch-updates">
+ <section aria-labelledby="watch-upcoming-heading">
+ <h2 id="watch-upcoming-heading">${E(t('watchUpcomingEntries'))}</h2>
+ ${upcoming.length?`<ul class="watch-update-list">${upcoming.map(({meet,entries})=>`<li>
+   <time class="muted" datetime="${E(meet.start)}">${E(competitionDate(meet))}</time>
+   <h3><a href="#schedule?meet=${encodeURIComponent(meet.id)}">${E(meet.title)}</a></h3>
+   ${meet.entryStatus?`<span class="tag">${E(t(meet.entryStatus))}</span>`:''}
+   <ul class="watch-entry-list">${entries.map(({entry,entered,reserves})=>`<li>
+     <strong>${E(entry.title?t(entry.title,{count:entry.athletes.length+(entry.reserves?.length||0)}):recordLabel(entry.event))}</strong>
+     ${entry.start?` · ${E(t('scheduleStartTime',{time:entry.start}))}`:''}
+     ${entered.length?`<div>${entered.map(athleteLink).join(' · ')}</div>`:''}
+     ${reserves.length?`<div>${E(t('scheduleEntryReserves'))} · ${reserves.map(athleteLink).join(' · ')}</div>`:''}
+     ${sourceLink(entry.source||meet.entrySource)}</li>`).join('')}</ul>
+ </li>`).join('')}</ul>`:`<p class="muted">${E(t('watchUpcomingEmpty'))}</p>`}
+ </section>
+ <section aria-labelledby="watch-results-heading">
+ <h2 id="watch-results-heading">${E(t('watchLatestResults'))}</h2>
+ ${recent.length?`<ul class="watch-update-list">${recent.map(row=>`<li>
+   <time class="muted" datetime="${E(row.date)}">${E(row.date)}</time>
+   <h3>${athleteLink(names.get(nameSearch(row.name)))}</h3>
+   <div class="watch-mark"><span>${E(recordLabel(row.event))}</span> <strong class="mono">${E(row.time)}</strong>
+   ${row.provisional?`<span class="tag">${E(t('resultProvisional'))}</span>`:''}</div>
+   <span class="subline">${E(meetLabel(row.meet))}${row.stage?` · ${E(recordLabel(row.stage))}`:''}</span>
+   ${sourceLink(row.source)}
+ </li>`).join('')}</ul>`:`<p class="muted">${E(t('watchResultsEmpty'))}</p>`}
+ </section>
+ </div>`;
+}
+
+export function renderWatchPage({t,E,sourceLink,raceName,today,competitionDate}){
  const watched=athletes().filter(row=>saved.has(nameSearch(row.name)));
  const selected=watched.filter(row=>comparison.has(nameSearch(row.name)));
- const year=Number(new Intl.DateTimeFormat('en',{timeZone:'Asia/Tokyo',year:'numeric'}).format(new Date()));
+ const year=Number(today.slice(0,4));
  const value=(row,relay=false)=>row?.time?`<strong class="mono">${E(row.time)}</strong>${row.provisional?` <small>${E(t('resultProvisional'))}</small>`:''}
  <span class="subline">${E(relay?(row.edition?t('watchEdition',{year:row.year,edition:row.edition}):row.year):meetLabel(row.meet))}</span>
  <span class="subline">${E(dated(row)||t('watchUnknownDate'))} · ${sourceLink(row.source)||E(t('watchUnknownSource'))}</span>`:'—';
- const rows=selected.length>=2?personalResults():[];
+ const rows=watched.length?personalResults():[];
  const pbField=pbFields.get(event);
  const columns=selected.map(athlete=>{
    const key=nameSearch(athlete.name);
@@ -109,6 +156,7 @@ export function renderWatchPage({t,E,sourceLink,raceName}){
    return `<li><a href="${athleteHref(athlete.name)}">${E(officialAthleteName(athlete.name))}</a>
    ${watchStar(athlete.name,t,E)} <label><input type="checkbox" data-compare-name="${E(athlete.name)}" aria-label="${E(t('watchCompare')+' '+officialAthleteName(athlete.name))}" ${checked?'checked':selected.length>=3?'disabled':''}> ${E(t('watchCompare'))}</label></li>`;
  }).join('')}</ul>`:`<p>${E(t('watchEmpty'))}</p>`}
+ ${watched.length?renderWatchUpdates(watched,rows,{t,E,sourceLink,today,competitionDate}):''}
  ${selected.length>=2?`<label class="field watch-event">${E(t('event'))}<select id="watch-event">${profileGrowthEvents.map(key=>`<option value="${E(key)}" ${event===key?'selected':''}>${E(key)}</option>`).join('')}</select></label>
  ${renderAthleteComparison(columns,event,{t,E,sourceLink})}
  ${table(t('watchComparisonTable'),row(t('pb'),columns.map(c=>value(c.pb)+(c.preview?`<span class="subline">${E(t('halfPreview',{time:c.preview.time}))} ${sourceLink(c.preview.source)}</span>`:'')))+row(t('watchSeason',{year}),columns.map(c=>value(c.best)))+
