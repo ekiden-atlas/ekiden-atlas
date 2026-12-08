@@ -3,6 +3,7 @@
 // It only reads already-recorded, sourced results. It never derives or writes personal bests.
 import {athletes,ekiden,nameSearch,parseTime,personalResults,resultGrade} from './data.js';
 import {meetLabel,recordLabel} from './record-names.js';
+import {TIME_MACHINE_GENDER_SOURCES} from '../data/time-machine-gender.js';
 import {t} from './i18n.js';
 
 // [label after recordLabel(), shortest plausible seconds, longest plausible seconds]
@@ -167,7 +168,9 @@ export function timeMachineData(){
  for(const race of ekiden())if(['hak','izu','zen'].includes(race.race))for(const leg of race.legs||[])if(leg.name)men.add(nameSearch(leg.name));
  const fromRows=new Map();
  for(const row of results)if(['男','女'].includes(row.gender))fromRows.set(nameSearch(row.name),row.gender);
- const genderOf=key=>gender.get(key)||fromRows.get(key)||(men.has(key)?'男':'');
+ // Athletes with no gender in the roster: use the 男子/女子 heading of the official result page.
+ const fromSections=new Map(TIME_MACHINE_GENDER_SOURCES.map(([name,g])=>[nameSearch(name),g]));
+ const genderOf=key=>gender.get(key)||fromRows.get(key)||(men.has(key)?'男':'')||fromSections.get(key)||'';
  const data=buildTimeMachineData(results,{genderOf});
  const links=new Map(roster.map(row=>[nameSearch(row.name),row.name]));
  data.profileName=key=>links.get(key)||'';

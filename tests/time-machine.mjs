@@ -95,6 +95,27 @@ assert.ok(presets.eves.every(item=>item.date<'2026-12-08'));
 assert.ok(presets.seasons.some(item=>item.date==='2026-04-01'));
 assert.ok(personalResults().length>0);
 
+// ---- gender read from official 男子/女子 section headings ----
+const {TIME_MACHINE_GENDER_SOURCES}=await import('../data/time-machine-gender.js');
+assert.ok(TIME_MACHINE_GENDER_SOURCES.length>=20);
+for(const [name,gender,source,heading,pages] of TIME_MACHINE_GENDER_SOURCES){
+ assert.ok(['男','女'].includes(gender),name);
+ assert.match(source,/^https:\/\/(www\.)?waseda-ac\.(jp|org)\//,`${name}: only official Waseda pages`);
+ assert.ok(heading.includes(gender==='男'?'男子':'女子'),`${name}: heading must show the gender`);
+ assert.ok(pages>=1);
+}
+assert.equal(new Set(TIME_MACHINE_GENDER_SOURCES.map(row=>nameSearch(row[0]))).size,TIME_MACHINE_GENDER_SOURCES.length);
+for(const name of ['栗原周平','川端春叶']){
+ const row=TIME_MACHINE_GENDER_SOURCES.find(item=>nameSearch(item[0])===nameSearch(name));
+ assert.equal(row[1],'男');
+ assert.equal(row[2],'https://waseda-ac.jp/competition/detail/118');
+ assert.equal(real.genderOf(nameSearch(name)),'男');
+}
+// Nobody in the ranking is left without a gender any more.
+const unresolved=new Set();
+for(const rows of real.byEvent.values())for(const entry of rows)if(!real.genderOf(entry.key))unresolved.add(entry.key);
+assert.deepEqual([...unresolved],[]);
+
 // ---- copy ----
 await loadLanguage('zh-Hant');
 const keys=['timeMachineTitle','timeMachineDesc','tmBasis','tmIntro','tmPresetQuick','tmPresetToday','tmPresetEve','tmPresetEveChip','tmPresetSeason','tmPresetSeasonChip','tmGenderUnknown','tmColRank','tmColAthlete','tmColMark','tmColMeet','tmColSource','tmGradeAtMark','tmResultTitle','tmCount','tmEmpty','tmNote','tmCoverage','tmUnknownHint','tmLeft','tmAmbiguous'];
