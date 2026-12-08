@@ -1,7 +1,7 @@
 // Point-in-time ranking ("time machine"): for a chosen date and event, list Waseda athletes
 // ordered by the best mark this site has recorded on or before that date.
 // It only reads already-recorded, sourced results. It never derives or writes personal bests.
-import {athletes,ekiden,nameSearch,parseTime,personalResults,resultGrade} from './data.js';
+import {athletes,ekiden,athleteKey,officialAthleteName,parseTime,personalResults,resultGrade} from './data.js';
 import {meetLabel,recordLabel} from './record-names.js';
 import {TIME_MACHINE_GENDER_SOURCES} from '../data/time-machine-gender.js';
 import {t} from './i18n.js';
@@ -54,7 +54,7 @@ export function buildTimeMachineData(results,{genderOf=()=>''}={}){
  const person=key=>{let known=people.get(key);if(!known){known={student:[],fourth:new Set(),ob:[]};people.set(key,known);}return known;};
  for(const row of results){
    if(!row.source||row.provisional)continue;
-   const key=nameSearch(row.name);
+   const key=athleteKey(row.name);
    const bounds=dateBounds(row.date);
    if(bounds&&row.status==='OB')person(key).ob.push(bounds);
    if(bounds&&row.status==='student'){
@@ -80,6 +80,8 @@ export function buildTimeMachineData(results,{genderOf=()=>''}={}){
  for(const entry of facts.values())byEvent.get(entry.event).push(entry);
  const names=new Map();
  for(const entry of facts.values()){
+   const canonical=officialAthleteName(entry.name);
+   if(canonical!==entry.name){names.set(entry.key,canonical);continue;}
    const known=names.get(entry.key);
    if(!known||(!/\s/.test(known)&&/\s/.test(entry.name)))names.set(entry.key,entry.name);
  }
@@ -162,17 +164,17 @@ export function timeMachineData(){
  if(cache?.results===results&&cache.athletes===athletes())return cache.data;
  const roster=athletes();
  const gender=new Map();
- for(const row of roster)if(row.gender)gender.set(nameSearch(row.name),row.gender);
+ for(const row of roster)if(row.gender)gender.set(athleteKey(row.name),row.gender);
  // 三大駅伝 are men's races; a runner in one of those line-ups is recorded as male.
  const men=new Set();
- for(const race of ekiden())if(['hak','izu','zen'].includes(race.race))for(const leg of race.legs||[])if(leg.name)men.add(nameSearch(leg.name));
+ for(const race of ekiden())if(['hak','izu','zen'].includes(race.race))for(const leg of race.legs||[])if(leg.name)men.add(athleteKey(leg.name));
  const fromRows=new Map();
- for(const row of results)if(['男','女'].includes(row.gender))fromRows.set(nameSearch(row.name),row.gender);
+ for(const row of results)if(['男','女'].includes(row.gender))fromRows.set(athleteKey(row.name),row.gender);
  // Athletes with no gender in the roster: use the 男子/女子 heading of the official result page.
- const fromSections=new Map(TIME_MACHINE_GENDER_SOURCES.map(([name,g])=>[nameSearch(name),g]));
+ const fromSections=new Map(TIME_MACHINE_GENDER_SOURCES.map(([name,g])=>[athleteKey(name),g]));
  const genderOf=key=>gender.get(key)||fromRows.get(key)||(men.has(key)?'男':'')||fromSections.get(key)||'';
  const data=buildTimeMachineData(results,{genderOf});
- const links=new Map(roster.map(row=>[nameSearch(row.name),row.name]));
+ const links=new Map(roster.map(row=>[athleteKey(row.name),row.name]));
  data.profileName=key=>links.get(key)||'';
  cache={results,athletes:roster,data};
  return data;
