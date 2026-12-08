@@ -14,6 +14,12 @@ const readSaved=()=>{
 const saved=readSaved();
 const comparison=new Set();
 let event='5000m';
+const seasonFilters={name:'',year:'',event:''};
+
+export function setWatchSeasonFilter(field,value){
+ if(Object.hasOwn(seasonFilters,field))seasonFilters[field]=value;
+ if(field==='name')seasonFilters.event='';
+}
 
 export function toggleWatched(name){
  const key=nameSearch(name);
@@ -122,7 +128,59 @@ function renderWatchUpdates(watched, results, {t,E,sourceLink,today,competitionD
  </div>`;
 }
 
-export function renderWatchPage({t,E,sourceLink,raceName,today,competitionDate}){
+function renderSeasonReview(watched, results, {t,E,sourceLink,today,athleteRaceEntries,renderAthleteEkiden}){
+ const name=watched.find(row=>row.name===seasonFilters.name)?.name||watched[0].name;
+ const marks=results.filter(row=>nameSearch(row.name)===nameSearch(name))
+   .filter(row=>!row.date||row.date<=today).sort(byDate);
+ const relays=athleteRaceEntries(name,marks);
+ const yearOf=row=>dated(row).slice(0,4);
+ const years=[...new Set([...marks.map(yearOf),...relays.map(({race})=>String(race.year))])]
+   .filter(year=>/^\d{4}$/.test(year)&&year<=today.slice(0,4)).sort().reverse();
+ const year=years.includes(seasonFilters.year)?seasonFilters.year:years[0]||today.slice(0,4);
+ const season=marks.filter(row=>yearOf(row)===year);
+ const events=[...new Set(season.map(row=>recordLabel(row.event)).filter(Boolean))].sort();
+ const discipline=events.includes(seasonFilters.event)?seasonFilters.event:'';
+ const timeline=discipline?season.filter(row=>recordLabel(row.event)===discipline):season;
+ const best=new Map();
+ for(const row of timeline){
+   const key=recordLabel(row.event);
+   if(!profileGrowthEvents.includes(key)||row.provisional||!usable(row)||parseTime(row.time)<=0)continue;
+   if(!best.has(key)||parseTime(row.time)<parseTime(best.get(key).time))best.set(key,row);
+ }
+ const filter=(id,label,options,active)=>`<label class="field">${E(t(label))}
+   <select id="watch-season-${id}" data-watch-season="${id}">${options.map(([key,text])=>
+     `<option value="${E(key)}" ${key===active?'selected':''}>${E(text)}</option>`).join('')}</select></label>`;
+ const list=rows=>`<ul class="watch-update-list">${rows.map(row=>`<li>
+   <span class="muted">${E(dated(row)||t('watchUnknownDate'))}</span>
+   <div class="watch-mark"><strong>${E(recordLabel(row.event))}</strong>
+   <strong class="mono">${E(row.time||'—')}</strong>
+   ${row.provisional?`<span class="tag">${E(t('resultProvisional'))}</span>`:''}</div>
+   <span class="subline">${E(meetLabel(row.meet))}${row.stage?` · ${E(recordLabel(row.stage))}`:''}</span>
+   ${sourceLink(row.source)}
+ </li>`).join('')}</ul>`;
+ const seasonRelays=relays.filter(({race})=>String(race.year)===year&&(!race.date||race.date<=today));
+ return `<section class="watch-season-review" aria-labelledby="watch-season-heading">
+ <h2 id="watch-season-heading">${E(t('watchSeasonReview'))}</h2>
+ <div class="watch-season-filters">
+ ${filter('name','profile',watched.map(row=>[row.name,officialAthleteName(row.name)]),name)}
+ ${filter('year','years',(years.length?years:[year]).map(value=>[value,value]),year)}
+ ${filter('event','event',[['',t('watchAllEvents')],...events.map(value=>[value,value])],discipline)}
+ </div>
+ <a href="${athleteHref(name)}">${E(t('watchOpenAthlete'))} →</a>
+ <div class="watch-updates">
+ <section aria-labelledby="watch-season-best"><h3 id="watch-season-best">${E(t('watchSeason',{year}))}</h3>
+ ${best.size?list([...best.values()].sort((a,b)=>recordLabel(a.event).localeCompare(recordLabel(b.event)))):
+   `<p class="muted">${E(t('watchSeasonBestEmpty'))}</p>`}</section>
+ <section aria-labelledby="watch-season-timeline"><h3 id="watch-season-timeline">${E(t('watchSeasonTimeline'))}</h3>
+ ${timeline.length?list(timeline.slice(0,6)):`<p class="muted">${E(t('empty'))}</p>`}
+ ${timeline.length>6?`<details><summary>${E(t('watchSeasonMore',{count:timeline.length-6}))}</summary>${list(timeline.slice(6))}</details>`:''}
+ </section>
+ </div>
+ ${renderAthleteEkiden(seasonRelays)||`<p class="muted">${E(t('watchSeasonRelayEmpty'))}</p>`}
+ </section>`;
+}
+
+export function renderWatchPage({t,E,sourceLink,raceName,today,competitionDate,athleteRaceEntries,renderAthleteEkiden}){
  const watched=athletes().filter(row=>saved.has(nameSearch(row.name)));
  const selected=watched.filter(row=>comparison.has(nameSearch(row.name)));
  const year=Number(today.slice(0,4));
@@ -156,7 +214,8 @@ export function renderWatchPage({t,E,sourceLink,raceName,today,competitionDate})
    return `<li><a href="${athleteHref(athlete.name)}">${E(officialAthleteName(athlete.name))}</a>
    ${watchStar(athlete.name,t,E)} <label><input type="checkbox" data-compare-name="${E(athlete.name)}" aria-label="${E(t('watchCompare')+' '+officialAthleteName(athlete.name))}" ${checked?'checked':selected.length>=3?'disabled':''}> ${E(t('watchCompare'))}</label></li>`;
  }).join('')}</ul>`:`<p>${E(t('watchEmpty'))}</p>`}
- ${watched.length?renderWatchUpdates(watched,rows,{t,E,sourceLink,today,competitionDate}):''}
+ ${watched.length?renderWatchUpdates(watched,rows,{t,E,sourceLink,today,competitionDate})+
+   renderSeasonReview(watched,rows,{t,E,sourceLink,today,athleteRaceEntries,renderAthleteEkiden}):''}
  ${selected.length>=2?`<label class="field watch-event">${E(t('event'))}<select id="watch-event">${profileGrowthEvents.map(key=>`<option value="${E(key)}" ${event===key?'selected':''}>${E(key)}</option>`).join('')}</select></label>
  ${renderAthleteComparison(columns,event,{t,E,sourceLink})}
  ${table(t('watchComparisonTable'),row(t('pb'),columns.map(c=>value(c.pb)+(c.preview?`<span class="subline">${E(t('halfPreview',{time:c.preview.time}))} ${sourceLink(c.preview.source)}</span>`:'')))+row(t('watchSeason',{year}),columns.map(c=>value(c.best)))+
