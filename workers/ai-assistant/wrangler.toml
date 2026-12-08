@@ -1,0 +1,22 @@
+name = "ekiden-atlas-ai-assistant"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Comma-separated Origin allowlist. Production must only allow https://ekiden-atlas.github.io
+ALLOWED_ORIGINS = "https://ekiden-atlas.github.io"
+
+# OpenAI-compatible provider base URL (without trailing /chat/completions):
+#   Zhipu GLM : https://open.bigmodel.cn/api/paas/v4         (model: glm-4-flash)
+#   Gemini    : https://generativelanguage.googleapis.com/v1beta/openai (model: gemini-2.5-flash)
+#   DeepSeek  : https://api.deepseek.com/v1                  (model: deepseek-chat)
+#   OpenAI    : https://api.openai.com/v1                    (model: gpt-4o-mini)
+AI_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
+AI_MODEL = "glm-4-flash"
+
+# Per-IP rate limit per 60 seconds (isolate-local) and max JSON request size in bytes
+RATE_LIMIT_PER_MIN = "12"
+MAX_BODY_BYTES = "16384"
+
+# Set the secret API key via Wrangler CLI (never commit secrets to this file):
+#   npx wrangler secret put AI_API_KEY

@@ -212,7 +212,7 @@ async function writeArtifactListing(buildId){
  const files=(await filesUnder(out.pathname)).map(file=>file.slice(out.pathname.length).replaceAll('\\','/')).sort();
  const missing=REQUIRED_ARTIFACT_FILES.filter(file=>!files.includes(file));
  if(missing.length) throw new Error(`Pages artifact is missing ${missing.join(', ')}`);
- for(const chunk of [/^js\/ekiden-course-[A-Z0-9]+\.js$/,/^js\/forum-[A-Z0-9]+\.js$/,/^js\/i18n-zh-hant-[A-Z0-9]+\.js$/,/^js\/data-catalog-[A-Z0-9]+\.js$/]){
+ for(const chunk of [/^js\/ekiden-course-[A-Z0-9]+\.js$/,/^js\/forum-[A-Z0-9]+\.js$/,/^js\/i18n-zh-hant-[A-Z0-9]+\.js$/,/^js\/data-catalog-[A-Z0-9]+\.js$/,/^js\/ai-assistant-[A-Z0-9]+\.js$/]){
   if(!files.some(file=>chunk.test(file)))throw new Error(`Pages artifact is missing a lazy chunk matching ${chunk}`);
  }
  const listing=`EKIDEN ATLAS Pages artifact

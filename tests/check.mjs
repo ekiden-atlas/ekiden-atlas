@@ -203,9 +203,10 @@ assert.match(readFileSync(join(dir,'dist/style.css'),'utf8'),new RegExp(`allura-
 const distJs=readdirSync(join(dir,'dist/js')).filter(name=>name.endsWith('.js'));
 const chunk=prefix=>{const name=distJs.find(file=>new RegExp(`^${prefix}-[A-Z0-9]+\\.js$`).test(file));assert.ok(name,`missing ${prefix} chunk`);return name;};
 const distApp=readFileSync(join(dir,'dist/js/app.js'),'utf8');
-for(const lazy of ['data-catalog','ekiden-course','forum','i18n-zh-hant'])assert.match(distApp+distJs.filter(name=>name.startsWith('chunk-')).map(name=>readFileSync(join(dir,'dist/js',name),'utf8')).join(''),new RegExp(`import\\(["']\\./${chunk(lazy)}["']\\)`),lazy);
-assert.ok(!distJs.includes('route.js')&&!distJs.includes('forum.js')&&!distJs.includes('i18n-zh-hant.js'),'source modules should be bundled');
+for(const lazy of ['data-catalog','ekiden-course','forum','i18n-zh-hant','ai-assistant'])assert.match(distApp+distJs.filter(name=>name.startsWith('chunk-')).map(name=>readFileSync(join(dir,'dist/js',name),'utf8')).join(''),new RegExp(`import\\(["']\\./${chunk(lazy)}["']\\)`),lazy);
+assert.ok(!distJs.includes('route.js')&&!distJs.includes('forum.js')&&!distJs.includes('i18n-zh-hant.js')&&!distJs.includes('ai-assistant.js')&&!distJs.includes('ai-assistant-core.js'),'source modules should be bundled');
 assert.doesNotMatch(appSource,/from '\.\/forum\.js'/);
+assert.doesNotMatch(appSource,/from '\.\/ai-assistant(?:-core)?\.js'/);
 assert.doesNotMatch(readFileSync(join(dir,'js/i18n.js'),'utf8'),/from '\.\/i18n-zh-hant\.js'/);
 // data/ modules stay separate files keyed by their own hash, including data-to-data imports.
 assert.match(distApp,new RegExp(`\\.\\./data/roster\\.js\\?v=${fileKey('data/roster.js')}`));
@@ -295,3 +296,5 @@ assert.match(robots, /Disallow: \/admin\//);
 assert.match(robots, /Sitemap: https:\/\/ekiden-atlas\.github\.io\/sitemap\.xml/);
 console.log('PASS: roster, races, bilingual essentials, time parsing, no secrets or copied media, RLS migration present.');
 {const r=spawnSync(process.execPath,['tests/recent-updates.mjs'],{cwd:dir,encoding:'utf8'});assert.equal(r.status,0,r.stderr||r.stdout);}
+{const r=spawnSync(process.execPath,['tests/ai-assistant.mjs'],{cwd:dir,encoding:'utf8'});assert.equal(r.status,0,r.stderr||r.stdout);}
+
