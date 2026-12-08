@@ -474,8 +474,6 @@ export default {
   "athleteOverviewDetails": "排名說明",
   "athleteOverviewRecent": "最近賽果",
   "athleteOverviewEkiden": "代表性驛傳成績",
-  "growthSummaryTitle": "成長總結",
-  "growthSummaryAiLabel": "AI 生成",
   "athleteGrowthTitle": "成長軌跡",
   "growthChartBest": "已收錄最快成績",
   "growthAnnualBest": "年度最佳",

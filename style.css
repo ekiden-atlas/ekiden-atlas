@@ -584,10 +584,6 @@ html[lang="ja"] .home-ob-ticker-track{font-family:"Hiragino Mincho ProN","Yu Min
 .athlete-profile-heading { margin: 22px 0 14px; }
 .athlete-profile-heading h1 { margin: 4px 0; }
 .athlete-profile-heading p { margin: 3px 0; }
-.athlete-growth-summary { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.athlete-growth-summary h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
-.athlete-growth-summary p { margin: 0 0 6px; font-size: 14px; }
-.athlete-growth-summary .tag { font-size: 10px; }
 .athlete-overview .detail-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%, 165px),1fr)); }
 .athlete-overview .detail-grid b { display: block; }
 .athlete-overview .detail-grid small { overflow-wrap: anywhere; }
