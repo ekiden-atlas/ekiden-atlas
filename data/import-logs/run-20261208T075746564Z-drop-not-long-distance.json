@@ -1,0 +1,155 @@
+{
+  "id": "run-20261208T075746564Z-drop-not-long-distance",
+  "at": "2026-12-08T07:57:46.564Z",
+  "sourceUrl": "",
+  "classification": "official",
+  "classificationReason": "manual_cleanup",
+  "status": "removed_not_long_distance",
+  "meet": "",
+  "date": "",
+  "counts": {
+    "parsed": 0,
+    "added": 0,
+    "updated": 0,
+    "skipped": 7,
+    "removed": 7
+  },
+  "addedIds": [],
+  "removedIds": [
+    "auto-waseda-1072-守屋浩睦-やり投-56m89-",
+    "auto-waseda-1071-髙木連麻-400m-50.58-41",
+    "auto-waseda-1065-矢野夏希-走高跳-1m80-",
+    "auto-waseda-1064-守屋浩睦-やり投-56m36-",
+    "auto-waseda-1062-瀬能斗亜-100m-10.53-4",
+    "auto-waseda-1062-瀬能斗亜-100m-10.67-",
+    "auto-waseda-1058-佐々木悠人-走幅跳-6m87-"
+  ],
+  "removedFromRuns": {
+    "run-20261207T084311790Z-1mj6dc-febbum": [
+      "auto-waseda-1072-守屋浩睦-やり投-56m89-"
+    ],
+    "run-20261207T084313546Z-1mj6dc-y0x9dp": [
+      "auto-waseda-1071-髙木連麻-400m-50.58-41"
+    ],
+    "run-20261207T084317241Z-1mj6db-zg4sz5": [
+      "auto-waseda-1065-矢野夏希-走高跳-1m80-"
+    ],
+    "run-20261207T084319175Z-1mj6db-gvivyj": [
+      "auto-waseda-1064-守屋浩睦-やり投-56m36-"
+    ],
+    "run-20261207T084322868Z-1mj6db-ckwmse": [
+      "auto-waseda-1062-瀬能斗亜-100m-10.53-4",
+      "auto-waseda-1062-瀬能斗亜-100m-10.67-"
+    ],
+    "run-20261207T084324785Z-1mj6da-hshml7": [
+      "auto-waseda-1058-佐々木悠人-走幅跳-6m87-"
+    ]
+  },
+  "rows": [
+    {
+      "id": "auto-waseda-1072-守屋浩睦-やり投-56m89-",
+      "action": "removed_not_long_distance",
+      "distanceReason": "field_or_combined",
+      "record": {
+        "name": "守屋 浩睦",
+        "date": "2026-11-08",
+        "event": "やり投",
+        "time": "56m89",
+        "rank": null,
+        "meet": "第4回国士舘大学競技会"
+      },
+      "previousImportRunId": "run-20261207T084311790Z-1mj6dc-febbum"
+    },
+    {
+      "id": "auto-waseda-1071-髙木連麻-400m-50.58-41",
+      "action": "removed_not_long_distance",
+      "distanceReason": "shorter_than_800m",
+      "record": {
+        "name": "髙木 連麻",
+        "date": "2026-11-03",
+        "event": "400m",
+        "time": "50.58",
+        "rank": 41,
+        "meet": "第17回エコパトラックゲームズ"
+      },
+      "previousImportRunId": "run-20261207T084313546Z-1mj6dc-y0x9dp"
+    },
+    {
+      "id": "auto-waseda-1065-矢野夏希-走高跳-1m80-",
+      "action": "removed_not_long_distance",
+      "distanceReason": "field_or_combined",
+      "record": {
+        "name": "矢野 夏希",
+        "date": "2026-11-01",
+        "event": "走高跳",
+        "time": "1m80",
+        "rank": null,
+        "meet": "第1回川口市秋季陸上競技記録会"
+      },
+      "previousImportRunId": "run-20261207T084317241Z-1mj6db-zg4sz5"
+    },
+    {
+      "id": "auto-waseda-1064-守屋浩睦-やり投-56m36-",
+      "action": "removed_not_long_distance",
+      "distanceReason": "field_or_combined",
+      "record": {
+        "name": "守屋 浩睦",
+        "date": "2026-11-01",
+        "event": "やり投",
+        "time": "56m36",
+        "rank": null,
+        "meet": "第9回日本大学競技会"
+      },
+      "previousImportRunId": "run-20261207T084319175Z-1mj6db-gvivyj"
+    },
+    {
+      "id": "auto-waseda-1062-瀬能斗亜-100m-10.53-4",
+      "action": "removed_not_long_distance",
+      "distanceReason": "shorter_than_800m",
+      "record": {
+        "name": "瀬能 斗亜",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "10.53",
+        "rank": 4,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      },
+      "previousImportRunId": "run-20261207T084322868Z-1mj6db-ckwmse"
+    },
+    {
+      "id": "auto-waseda-1062-瀬能斗亜-100m-10.67-",
+      "action": "removed_not_long_distance",
+      "distanceReason": "shorter_than_800m",
+      "record": {
+        "name": "瀬能 斗亜",
+        "date": "2026-10-31",
+        "event": "100m",
+        "time": "10.67",
+        "rank": null,
+        "meet": "YOKOHAMA GRAND-PRIX ZERO"
+      },
+      "previousImportRunId": "run-20261207T084322868Z-1mj6db-ckwmse"
+    },
+    {
+      "id": "auto-waseda-1058-佐々木悠人-走幅跳-6m87-",
+      "action": "removed_not_long_distance",
+      "distanceReason": "field_or_combined",
+      "record": {
+        "name": "佐々木 悠人",
+        "date": "2026-10-24",
+        "event": "走幅跳",
+        "time": "6m87",
+        "rank": null,
+        "meet": "2026岩手県秋季陸上競技大会"
+      },
+      "previousImportRunId": "run-20261207T084324785Z-1mj6da-hshml7"
+    }
+  ],
+  "reverted": false,
+  "changed": true,
+  "notes": [
+    "Liene approved deleting auto-imported non-long-distance rows (2026-12-08).",
+    "Future imports skip these events as skipped_not_long_distance.",
+    "Curated/manual data was not touched."
+  ]
+}
