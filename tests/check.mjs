@@ -294,3 +294,4 @@ const robots=readFileSync(join(dir,'dist/robots.txt'),'utf8');
 assert.match(robots, /Disallow: \/admin\//);
 assert.match(robots, /Sitemap: https:\/\/ekiden-atlas\.github\.io\/sitemap\.xml/);
 console.log('PASS: roster, races, bilingual essentials, time parsing, no secrets or copied media, RLS migration present.');
+{const r=spawnSync(process.execPath,['tests/recent-updates.mjs'],{cwd:dir,encoding:'utf8'});assert.equal(r.status,0,r.stderr||r.stdout);}

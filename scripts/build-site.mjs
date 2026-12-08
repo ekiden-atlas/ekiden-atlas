@@ -25,6 +25,9 @@ if(analyticsToken){
 
 // Each file gets its own content-hash cache key (?v=), so a deploy only
 // invalidates the files that actually changed.
+// Homepage "最近更新" feed, derived from the official-import logs (never hand-written).
+const {writeRecentUpdates}=await import('./lib/recent-updates.mjs');
+await writeRecentUpdates(new URL('data/recent-updates.js',out));
 const versions=await versionStaticFiles();
 await bundleScripts(versions);
 await versionStylesheet(versions);
