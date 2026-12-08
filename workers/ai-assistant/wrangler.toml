@@ -10,7 +10,7 @@ ALLOWED_ORIGINS = "https://ekiden-atlas.github.io"
 # Create an API key at https://aistudio.google.com/apikey and confirm available free Flash-Lite model IDs.
 # Also compatible with DeepSeek (https://api.deepseek.com/v1) or OpenAI (https://api.openai.com/v1) if desired.
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
-GEMINI_MODEL = "gemini-2.5-flash-lite"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # Optional reasoning effort override (worker automatically sends "none" for gemini-2.5-* to avoid thinking-token truncation).
 # AI_REASONING_EFFORT = "none"

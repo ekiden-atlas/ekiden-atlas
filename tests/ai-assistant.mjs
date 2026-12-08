@@ -278,7 +278,7 @@ const tooBig = await handleRequest(new Request('https://worker.example.dev/', {
 }), { AI_API_KEY: 'test-key', MAX_BODY_BYTES: '1024' });
 assert.equal(tooBig.status, 413);
 
-// Default upstream uses Google Gemini free tier via GEMINI_API_KEY (auto sets reasoning_effort="none" for gemini-2.5-*)
+// Default upstream uses Google Gemini free tier via GEMINI_API_KEY (gemini-3.5-flash-lite)
 let geminiCall = null;
 const geminiRes = await handleRequest(new Request('https://worker.example.dev/', {
   method: 'POST',
@@ -292,9 +292,9 @@ const geminiRes = await handleRequest(new Request('https://worker.example.dev/',
 });
 assert.equal(geminiRes.status, 200);
 assert.equal(geminiCall.url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
-assert.equal(geminiCall.body.model, 'gemini-2.5-flash-lite');
-assert.equal(geminiCall.body.reasoning_effort, 'none');
-assert.equal((await geminiRes.json()).model, 'gemini-2.5-flash-lite');
+assert.equal(geminiCall.body.model, 'gemini-3.5-flash-lite');
+assert.equal(geminiCall.body.reasoning_effort, undefined);
+assert.equal((await geminiRes.json()).model, 'gemini-3.5-flash-lite');
 
 // Valid POST with custom OpenAI-compatible provider (DeepSeek) -> omits reasoning_effort unless set
 let upstreamCalledWith = null;

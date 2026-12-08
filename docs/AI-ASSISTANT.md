@@ -40,8 +40,8 @@ EKIDEN ATLAS 的悬浮 AI 资料助手采用 **「本地公开事实检索优先
 `workers/ai-assistant/wrangler.toml` 默认配置为 **Google Gemini 免费层**（在 [Google AI Studio](https://aistudio.google.com/apikey) 免费申请 API Key，无需绑卡，每日按太平洋时间午夜重置免费额度）：
 
 - `GEMINI_BASE_URL`：`https://generativelanguage.googleapis.com/v1beta/openai`
-- `GEMINI_MODEL`：`gemini-2.5-flash-lite`（也可切换为 `gemini-2.5-flash` 或 AI Studio 控制台显示的新版免费 Flash-Lite 模型 ID）
-- 对于 `gemini-2.5-*` 模型，Worker 自动附带 `reasoning_effort: "none"`，避免思考过程占用 `max_tokens` 导致回答截断。
+- `GEMINI_MODEL`：`gemini-3.5-flash-lite`（也可切换为 `gemini-4-hydrogen` 或 AI Studio 控制台显示的其他免费模型 ID）
+- 对于遗留 `gemini-2.5-*` 模型，Worker 自动附带 `reasoning_effort: "none"`，避免思考过程占用 `max_tokens` 导致回答截断。
 - Google Gemini 免费层仅适合发送**公开资料**；本站助手已物理隔离 4 位仅管理员可见的 2027 新生，不会发送任何非公开或个人数据。
 - 若未来需要改接其他 OpenAI 兼容接口（如 DeepSeek / OpenAI），也只需替换 `AI_BASE_URL`、`AI_MODEL` 与 `AI_API_KEY`。
 
@@ -57,10 +57,10 @@ npx wrangler deploy
 
 ### 3. 在前端启用（可选）
 
-部署完成后，将 Worker 的 `https://...workers.dev` 地址填入 `js/config.js`：
+部署完成后，将 Worker 的 `https://...workers.dev` 地址填入 `js/config.js`（当前线上已配置 `https://ekiden-atlas-ai-assistant.ekiden-atlas.workers.dev`，若需切回纯本地模式可改回 `''`）：
 
 ```js
-export const AI_ASSISTANT_ENDPOINT = 'https://ekiden-atlas-ai-assistant.<your-subdomain>.workers.dev';
+export const AI_ASSISTANT_ENDPOINT = 'https://ekiden-atlas-ai-assistant.ekiden-atlas.workers.dev';
 ```
 
 ### 代理安全防护清单

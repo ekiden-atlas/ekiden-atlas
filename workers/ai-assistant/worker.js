@@ -5,7 +5,7 @@
 
 const DEFAULT_ALLOWED_ORIGINS = ['https://ekiden-atlas.github.io'];
 const DEFAULT_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
-const DEFAULT_MODEL = 'gemini-2.5-flash-lite';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_RATE_LIMIT_PER_MIN = 12;
 const DEFAULT_MAX_BODY_BYTES = 16384;
 const RATE_WINDOW_MS = 60_000;
@@ -178,7 +178,7 @@ export async function handleRequest(request, env = {}, fetchImpl = globalThis.fe
   const payload = {
     model,
     temperature: 0.1,
-    max_tokens: 600,
+    max_tokens: 1000,
     messages,
     ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {})
   };

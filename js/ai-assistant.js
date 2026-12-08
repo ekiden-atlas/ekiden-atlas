@@ -103,10 +103,13 @@ export function mountAiAssistant({ fab, t, language, getContext }) {
         ? t('aiFallbackUnavailable')
         : '';
 
+    const formatLine = line => E(line.replace(/^\s*[-*]\s+/, '• '))
+      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+
     const answerLines = String(pack.answer || '')
       .split('\n')
       .filter(line => line.trim().length > 0)
-      .map(line => `<p>${E(line)}</p>`)
+      .map(line => `<p>${formatLine(line)}</p>`)
       .join('');
 
     const highlightsHtml = Array.isArray(pack.highlights) && pack.highlights.length
