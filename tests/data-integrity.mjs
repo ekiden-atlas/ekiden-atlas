@@ -323,3 +323,5 @@ for(const id of ['hak','izu','zen']){
  }
 }
 console.log('PASS: ekiden course files, official distances, leg counts, localized leg text and Street View points.');
+
+await import('./time-machine.mjs');

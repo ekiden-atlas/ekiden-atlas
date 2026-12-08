@@ -47,6 +47,7 @@ const shellRoutes=[
  {head:'archive/school'},
  {head:'archive/alltime'},
  {head:'archive/charts'},
+ {head:'archive/timemachine'},
  {head:'guide'},
  {head:'submissions'},
  {head:'fans'},
