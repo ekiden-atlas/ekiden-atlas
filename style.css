@@ -200,6 +200,11 @@
 .watch-entry-list > li { margin-top: 8px; }
 .watch-mark { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 680px) { .watch-updates { grid-template-columns: minmax(0, 1fr); } }
+.watch-season-review { margin-block: 28px; }
+.watch-season-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; margin-block: 12px; }
+.watch-season-filters select { width: 100%; min-width: 0; }
+.watch-season-review summary { margin-block: 12px; cursor: pointer; }
+.watch-season-review .section { padding-block: 12px; }
 .watch-event { max-width: 240px; margin-block: 20px 12px; }
 .watch-table { margin-block: 12px 24px; }
 .watch-table .data-table { min-width: 560px; }

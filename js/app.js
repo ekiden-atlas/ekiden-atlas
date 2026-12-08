@@ -2,7 +2,7 @@ import {EKIDEN_COURSES} from '../data/ekiden-courses.js';
 import {HAKONE_GUIDE_SOURCE} from '../data/hakone-2027-athlete-guide.js';
 import {athleteGuide,matchesAthleteSearch} from './athlete-search.js';
 import {profileGrowthEvents,renderAthleteGrowth,selectAthleteGrowthResult,renderEkidenRankChart} from './analysis-charts.js';
-import {renderWatchPage,watchStar,toggleWatched,setCompared,setWatchEvent} from './athlete-watch.js';
+import {renderWatchPage,watchStar,toggleWatched,setCompared,setWatchEvent,setWatchSeasonFilter} from './athlete-watch.js';
 import {CLUB_DIARIES} from '../data/club-diaries.js';
 import {forumBoardLink} from './forum-link.js';
 import {bindFeedback} from './feedback.js';
@@ -651,7 +651,7 @@ function privateAthleteProfile(a,back){
 }
 function renderAthletes(){
  const params=routeParams();
- if(params.has('watch'))return `<section id="athlete-watch" class="wrap section">${renderWatchPage({t,E,sourceLink,raceName,today:competitionToday(),competitionDate})}</section>`;
+ if(params.has('watch'))return `<section id="athlete-watch" class="wrap section">${renderWatchPage({t,E,sourceLink,raceName,today:competitionToday(),competitionDate,athleteRaceEntries,renderAthleteEkiden})}</section>`;
  if(params.has('recruit'))return `<section class="wrap section" id="private-athlete"><p role="status">${E(t('loading'))}</p></section>`;
  const name=params.get('name');
  const watchLink=`<a class="btn btn-sm" href="#athletes?watch=1">${E(t('watchTitle'))} →</a>`;
@@ -1283,7 +1283,7 @@ loadData().finally(()=>{
 function refreshWatch(selector){
  const panel=document.querySelector('#athlete-watch');
  if(!panel)return;
- panel.innerHTML=renderWatchPage({t,E,sourceLink,raceName,today:competitionToday(),competitionDate});
+ panel.innerHTML=renderWatchPage({t,E,sourceLink,raceName,today:competitionToday(),competitionDate,athleteRaceEntries,renderAthleteEkiden});
  (panel.querySelector(selector)||panel.querySelector('a'))?.focus({preventScroll:true});
 }
 document.addEventListener('change',event=>{
@@ -1291,6 +1291,10 @@ document.addEventListener('change',event=>{
  if(input.matches('[data-compare-name]')){
    setCompared(input.dataset.compareName,input.checked);
    refreshWatch(`[data-compare-name="${CSS.escape(input.dataset.compareName)}"]`);
+ }
+ if(input.matches('[data-watch-season]')){
+   setWatchSeasonFilter(input.dataset.watchSeason,input.value);
+   refreshWatch('#'+CSS.escape(input.id));
  }
  if(input.id==='watch-event'){
    setWatchEvent(input.value);
