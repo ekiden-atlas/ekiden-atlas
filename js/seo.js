@@ -1,4 +1,5 @@
 import {t,language,languageTag} from './i18n.js';
+import {canonicalAthleteName} from './athlete-names.js';
 
 export const SITE_ORIGIN = 'https://ekiden-atlas.github.io';
 
@@ -49,8 +50,9 @@ export function describeRoute(head, params=new URLSearchParams(), extras={}){
   let pathname = '/';
   let robots = 'index,follow';
   if(head==='athletes' && name){
-    title = `${name} | EKIDEN ATLAS`;
-    description = t('metaAthleteDescription',{name});
+    const displayName = canonicalAthleteName(name);
+    title = `${displayName} | EKIDEN ATLAS`;
+    description = t('metaAthleteDescription',{name:displayName});
     pathname = withQuery('/athletes/', params, ['name']);
   }else if(ARCHIVE[head]){
     const [titleKey, descriptionKey, path] = ARCHIVE[head];

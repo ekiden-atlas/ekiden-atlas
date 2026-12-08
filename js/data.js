@@ -1,5 +1,6 @@
 import {meetLabel,recordLabel} from './record-names.js';
 import {OFFICIAL_CLUB_ROSTER} from '../data/official-club-roster.js';
+import {nameSearch,athleteKey,aliasCanonicalName,canonicalAthleteName} from './athlete-names.js';
 import {createSupabase} from './supabase-sdk.js';
 import {versionedUrl} from './asset-version.js';
 import {ROSTER} from '../data/roster.js';
@@ -25,7 +26,7 @@ export function ensureCatalog(){
     catalogPromise=import('./data-catalog.js').then(mod=>{
       catalog=mod;
       printProfilesByName=new Map(mod.ATHLETE_PRINT_PROFILES.map(([name,middle_school,high_school,height_cm,weight_kg,birthday,home_prefecture])=>[
-        nameSearch(name),{middle_school,high_school,height_cm,weight_kg,birthday,home_prefecture}
+        athleteKey(name),{middle_school,high_school,height_cm,weight_kg,birthday,home_prefecture}
       ]));
       invalidateDerived();
       return mod;
@@ -96,13 +97,13 @@ export async function loadData(){
   state.official=await officialTask;
   return state;
 }
-export const nameSearch=name=>String(name??'').normalize('NFC').replace(/\s/g,'').toLowerCase();
+export {nameSearch,athleteKey,sameAthlete,aliasCanonicalName} from './athlete-names.js';
 let printProfilesByName=new Map();
-const officialByName=new Map(OFFICIAL_CLUB_ROSTER.map(row=>[nameSearch(row.name),row]));
-export const officialAthleteName=name=>officialByName.get(nameSearch(name))?.name??name;
+const officialByName=new Map(OFFICIAL_CLUB_ROSTER.map(row=>[athleteKey(row.name),row]));
+export const officialAthleteName=canonicalAthleteName;
 function basicProfile(name){
  const exact=state.profiles.find(x=>x.athlete_name===name);
- const matches=state.profiles.filter(x=>nameSearch(x.athlete_name)===nameSearch(name));
+ const matches=state.profiles.filter(x=>athleteKey(x.athlete_name)===athleteKey(name));
  return exact||(matches.length===1?matches[0]:{});
 }
 function applyManaged(kind,records,keyFn,edits=state.managed){
@@ -120,13 +121,13 @@ function computeAthletes(){
  const extraByName=new Map(extras.map(x=>[x.name,x]));
  const baseline=[...ROSTER.map(x=>({...x,...extraByName.get(x.name)})),
    ...extras.filter(x=>!ROSTER.some(row=>row.name===x.name))];
- const rosterNames=new Set(baseline.map(row=>nameSearch(row.name)));
+ const rosterNames=new Set(baseline.map(row=>athleteKey(row.name)));
  for(const row of baseline){
-   const member=officialByName.get(nameSearch(row.name));
+   const member=officialByName.get(athleteKey(row.name));
    if(member)Object.assign(row,{...member,name:row.name,source_url:row.source_url||member.source_url,clubSource:member.source_url});
  }
  for(const member of OFFICIAL_CLUB_ROSTER){
-   const key=nameSearch(member.name);
+   const key=athleteKey(member.name);
    if(!rosterNames.has(key))baseline.push({...member,clubSource:member.source_url});
    rosterNames.add(key);
  }
@@ -134,14 +135,14 @@ function computeAthletes(){
    const verified=catalog?.EARLIER_ATHLETE_PBS?.[row.name];
    if(verified)Object.assign(row,verified,{_pbSources:{...row._pbSources,...verified._pbSources}});
  }
- const profiles=state.profiles.filter(x=>!rosterNames.has(nameSearch(x.athlete_name)))
+ const profiles=state.profiles.filter(x=>!rosterNames.has(athleteKey(x.athlete_name)))
    .map(x=>({...x,name:x.athlete_name}));
  const withProfiles=baseline.map(athlete=>{
    const basic=Object.fromEntries(Object.entries(basicProfile(athlete.name)).filter(([,value])=>value!=null&&value!==''));
-   const officialBirthday=officialByName.get(nameSearch(athlete.name))?.birthday;
+   const officialBirthday=officialByName.get(athleteKey(athlete.name))?.birthday;
    const profile={...athlete,...basic};
    if(officialBirthday)profile.birthday=officialBirthday;
-   const guide=printProfilesByName.get(nameSearch(athlete.name));
+   const guide=printProfilesByName.get(athleteKey(athlete.name));
    if(!guide)return profile;
    const missing=Object.entries(guide).filter(([key,value])=>value!=null&&(profile[key]==null||profile[key]===''));
    return {...profile,...Object.fromEntries(missing)};
@@ -201,7 +202,7 @@ function computeWorldRankings(name){
    return old?{...x,record_key:worldRankKey(old)}:x;
  });
  const rows=applyManaged('world_rank',prior,worldRankKey,overrides);
- const ranked=rows.filter(x=>x.ranking_date&&x.source_url&&(!name||nameSearch(x.athlete_name)===nameSearch(name)))
+ const ranked=rows.filter(x=>x.ranking_date&&x.source_url&&(!name||athleteKey(x.athlete_name)===athleteKey(name)))
    .sort((a,b)=>String(b.ranking_date).localeCompare(String(a.ranking_date))||
      Number(Boolean(b._managed))-Number(Boolean(a._managed))||
      Number(b.rank_basis==='official')-Number(a.rank_basis==='official')||
@@ -294,6 +295,35 @@ export function resultGrade(row){
  return Number(value)<=maxGrade?value:'';
 }
 export function personalResults(){return memo('results',computePersonalResults);}
+function datesAgree(a,b){
+ const x=String(a||''),y=String(b||'');
+ if(!/^\d{4}-\d{2}/.test(x)||!/^\d{4}-\d{2}/.test(y))return false;
+ return x===y||(x.length!==y.length&&(x.startsWith(y)||y.startsWith(x)));
+}
+function variantNameDuplicateIds(rows){
+ const drop=new Set();
+ const groups=new Map();
+ for(const row of rows){
+   const seconds=parseTime(row.time);
+   if(!Number.isFinite(seconds)||!row.source||row.provisional)continue;
+   const key=[athleteKey(row.name),recordLabel(row.event),seconds.toFixed(2)].join('|');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(row);
+ }
+ const score=row=>(/^\d{4}-\d{2}-\d{2}$/.test(row.date)?4:0)+(row.verification==='primary'?2:0)+(row.gradeAtRace||row.grade?1:0);
+ for(const group of groups.values()){
+   if(group.length<2)continue;
+   const kept=[];
+   for(const row of group){
+     const twin=kept.find(other=>other.name!==row.name&&datesAgree(other.date,row.date)&&
+       (other.rank==null||other.rank===''||row.rank==null||row.rank===''||String(other.rank)===String(row.rank)));
+     if(!twin){kept.push(row);continue;}
+     if(score(row)>score(twin)){drop.add(twin.id);kept[kept.indexOf(twin)]=row;}
+     else drop.add(row.id);
+   }
+ }
+ return drop;
+}
 function computePersonalResults(){
  if(!catalog)return [];
  const rows=new Map([...catalog.SCHOOL_RESULTS,...catalog.HONDA_SCHOOL_RESULTS,...catalog.SASAKI_SCHOOL_RESULTS,...catalog.KUDO_UNIVERSITY_RESULTS,...catalog.ROSTER_AUDITED_RESULTS,...catalog.EARLIER_ATHLETE_RESULTS,...catalog.ADDITIONAL_RESULTS_2026,...catalog.AOHARU_SCHOOL_RESULTS,...(catalog.AUTO_IMPORTED_RESULTS||[])].map(row=>[row.id,row]));
@@ -352,7 +382,7 @@ function computePersonalResults(){
      duplicateIds.add(submissionId);
    }
  }
- return merged.filter(row=>!duplicateIds.has(row.id))
+ const sorted=merged.filter(row=>!duplicateIds.has(row.id))
    .map(row=>{
      if(row.id==='submission-6d6f9c57-be4a-4916-b4ac-3c5b9daa5768'&&row.date==='2022-11-12'&&
        nameSearch(row.name)==='本田桜二郎'&&row.event==='1区 (3.975km)'&&parseTime(row.time)===729){
@@ -373,11 +403,17 @@ function computePersonalResults(){
      ?{...row,time:row.time.replace('.',':')}:row)
    .filter(x=>x.id&&x.name&&(x.event||x.verification==='userProvided'))
    .sort((a,b)=>Number(b.year)-Number(a.year)||String(b.date||'').localeCompare(String(a.date||'')));
+ const variantDuplicates=variantNameDuplicateIds(sorted);
+ return variantDuplicates.size?sorted.filter(row=>!variantDuplicates.has(row.id)):sorted;
 }
+// The same official result recorded twice under two spellings of one athlete (reviewed aliases only).
+// Same athlete key, different spelling, same event, same mark, dates that agree (a month-only date
+// agrees with a day inside that month) and rank that does not contradict. Keeps the row with the
+// fuller date, then the better-verified one. Rows already spelled the same are left as they are.
 export function specialtyPbs(name){return memo('specialty:'+(name||''),()=>computeSpecialtyPbs(name));}
 function computeSpecialtyPbs(name){
  return applyManaged('specialty_pb',[...(state.official?.specialtyPb||[]),...rowsOf('EARLIER_SPECIALTY_PBS')],x=>x.id)
-   .filter(x=>!name||nameSearch(x.name)===nameSearch(name));
+   .filter(x=>!name||athleteKey(x.name)===athleteKey(name));
 }
 export function sectionRecords(){return memo('sections',computeSectionRecords);}
 function computeSectionRecords(){
@@ -388,7 +424,7 @@ function computeSectionRecords(){
 export function legHonors(race,leg){
  if(!leg.name||!leg.time||!race.source)return [];
  const sameLeg=row=>row.race===race.race&&Number(row.year)===Number(race.year)&&
-   Number(row.leg)===Number(leg.leg)&&nameSearch(row.name)===nameSearch(leg.name)&&row.time===leg.time;
+   Number(row.leg)===Number(leg.leg)&&athleteKey(row.name)===athleteKey(leg.name)&&row.time===leg.time;
  const record=rowsOf('EKIDEN_RECORD_HONORS').find(sameLeg);
  const japaneseBest=sectionRecords().find(row=>row.scope==='japanese'&&sameLeg(row));
  const honors=[];
@@ -403,7 +439,7 @@ export function athleteEkidenHonors(name){
  const results=[];
  for(const race of ekiden()){
    for(const leg of race.legs){
-     if(nameSearch(leg.name)!==nameSearch(name))continue;
+     if(athleteKey(leg.name)!==athleteKey(name))continue;
      const honors=legHonors(race,leg);
      if(honors.length)results.push({race:race.race,year:race.year,leg:leg.leg,time:leg.time,honors});
    }
