@@ -17,8 +17,8 @@
 name: Official import
 on:
   schedule:
-    # 23:00 JST daily (14:00 UTC)
-    - cron: '0 14 * * *'
+    # 23:07 JST daily (14:07 UTC; off the hour to avoid GitHub schedule delays)
+    - cron: '7 14 * * *'
   workflow_dispatch:
     inputs:
       source_url:
