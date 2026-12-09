@@ -76,14 +76,17 @@ export async function collectRecentUpdates(root = DEFAULT_ROOT) {
     const sourceUrl = run.sourceUrl || live[0].source || '';
     if (!meet) continue;
     const key = `${date}|${sourceUrl || meet}`;
-    const group = groups.get(key) || {kind: 'officialImport', date, at: run.at, meet, sourceUrl, ids: new Set(), runIds: []};
-    for (const row of longDistance) group.ids.add(row.id);
+    const group = groups.get(key) || {kind: 'officialImport', date, at: run.at, meet, sourceUrl, ids: new Set(), resultDates: new Set(), runIds: []};
+    for (const row of longDistance) {
+      group.ids.add(row.id);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(row.date)) group.resultDates.add(row.date);
+    }
     group.runIds.push(run.id);
     if (run.at > group.at) group.at = run.at;
     groups.set(key, group);
   }
   return [...groups.values()]
-    .map(({ids, ...entry}) => ({...entry, count: ids.size, runIds: entry.runIds.sort()}))
+    .map(({ids, resultDates, ...entry}) => ({...entry, count: ids.size, resultDates: [...resultDates].sort(), runIds: entry.runIds.sort()}))
     .sort((a, b) => b.at.localeCompare(a.at));
 }
 

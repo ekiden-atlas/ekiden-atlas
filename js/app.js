@@ -310,9 +310,9 @@ function recentUpdateItem(entry){
  // restoreResultView() only applies resultFilter-* when resultPage is present.
  const resultsHref=`#results?resultPage=1&resultFilter-meet=${encodeURIComponent(meet)}`;
  return `<li class="recent-update">
- <time datetime="${E(entry.date)}">${E(entry.date.replaceAll('-','.'))}</time>
+ <span>${E(t('recentUpdatesImported'))} <time datetime="${E(entry.date)}">${E(entry.date.replaceAll('-','.'))}</time></span>
  <span class="recent-update-text"><a href="${E(resultsHref)}">${E(t('recentUpdatesOfficialResult',{meet}))}</a>
- <span class="recent-update-meta">${E(t('recentUpdatesCount',{count:entry.count}))}${entry.sourceUrl?` · ${sourceLink(entry.sourceUrl,t('recentUpdatesSource'))}`:''}</span></span></li>`;
+ <span class="recent-update-meta">${E(t('recentUpdatesCount',{count:entry.count}))}${entry.resultDates?.length?` · ${E(t('recentUpdatesRaceDate'))} ${entry.resultDates.map(date=>`<time datetime="${E(date)}">${E(date.replaceAll('-','.'))}</time>`).join('、')}`:''}${entry.sourceUrl?` · ${sourceLink(entry.sourceUrl,t('recentUpdatesSource'))}`:''}</span></span></li>`;
 }
 function renderRecentUpdates(){
  const entries=(Array.isArray(RECENT_UPDATES)?RECENT_UPDATES:[]).filter(entry=>entry&&entry.kind==='officialImport'&&entry.count>0);
