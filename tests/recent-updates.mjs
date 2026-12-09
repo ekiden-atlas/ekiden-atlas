@@ -18,10 +18,10 @@ for (const event of ['100m', '200m', '400m', '400mH', '110mH', '4×100mR', '4×4
 const root = await mkdtemp(join(tmpdir(), 'recent-updates-'));
 await mkdir(join(root, 'data/import-logs'), {recursive: true});
 const auto = [
-  {id: 'a1', meet: 'テスト記録会A', event: '5000m', time: '14:00.00', source: 'https://waseda-ac.jp/competition/detail/1'},
+  {id: 'a1', date: '2026-11-07', meet: 'テスト記録会A', event: '5000m', time: '14:00.00', source: 'https://waseda-ac.jp/competition/detail/1'},
   {id: 'a2', meet: 'テスト記録会A', event: '1500m', time: '14:10.00', source: 'https://waseda-ac.jp/competition/detail/1'},
   {id: 'b1', meet: 'テスト記録会B', time: 'DNS', source: 'https://waseda-ac.jp/competition/detail/2'},
-  {id: 'a3', meet: 'テスト記録会A', event: '100m', time: '10.50', source: 'https://waseda-ac.jp/competition/detail/1'}
+  {id: 'a3', date: '2026-11-08', meet: 'テスト記録会A', event: '100m', time: '10.50', source: 'https://waseda-ac.jp/competition/detail/1'}
 ];
 await writeFile(join(root, 'data/auto-imported-results.js'), `export const AUTO_IMPORTED_RESULTS = ${JSON.stringify(auto)};\n`);
 const logs = {
@@ -41,6 +41,7 @@ await writeFile(join(root, 'data/import-logs/index.json'), JSON.stringify({versi
 
 const entries = await collectRecentUpdates(pathToFileURL(root + '/'));
 assert.equal(entries.length, 1, JSON.stringify(entries));
+assert.deepEqual(entries[0].resultDates, ['2026-11-07']);
 assert.deepEqual({date: entries[0].date, meet: entries[0].meet, count: entries[0].count}, {date: '2026-12-08', meet: 'テスト記録会A', count: 1});
 
 const real = await collectRecentUpdates();

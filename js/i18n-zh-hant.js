@@ -348,6 +348,8 @@ export default {
   "watchUnknownDate": "日期待核實",
   "watchUnknownSource": "來源待核實",
   "recentUpdatesTitle": "最近更新",
+  "recentUpdatesImported": "本站收錄",
+  "recentUpdatesRaceDate": "成績日期",
   "recentUpdatesOfficialResult": "已刊登{meet}的官方成績",
   "recentUpdatesCount": "{count}筆",
   "recentUpdatesSource": "官方頁面",
