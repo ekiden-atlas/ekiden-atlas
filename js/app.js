@@ -316,6 +316,7 @@ function recentUpdateItem(entry){
 }
 function renderRecentUpdates(){
  const entries=(Array.isArray(RECENT_UPDATES)?RECENT_UPDATES:[]).filter(entry=>entry&&entry.kind==='officialImport'&&entry.count>0);
+ // Nothing to show: omit the block. A later import fills it in again. An empty card would look broken.
  if(!entries.length)return '';
  const shown=entries.slice(0,RECENT_UPDATES_HOME_LIMIT);
  const rest=entries.slice(RECENT_UPDATES_HOME_LIMIT);

@@ -1,0 +1,6 @@
+{
+  "note": "Import run ids left out of the homepage 最近更新 feed only. Import logs and published results are not changed. To show an entry again, delete its id from runIds (and the matching expected id in tests/recent-updates.mjs).",
+  "runIds": [
+    "run-20261207T084309863Z-1mj6dc-zipsu1"
+  ]
+}
