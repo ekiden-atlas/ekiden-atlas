@@ -1,7 +1,7 @@
 name: Check official long-distance diaries
 on:
   schedule:
-    - cron: '23 0 * * *' # 08:23 Hong Kong time
+    - cron: '7 14 * * *' # 23:07 Japan time; same clock as the official import
   workflow_dispatch:
 permissions: {}
 concurrency:

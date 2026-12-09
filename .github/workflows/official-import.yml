@@ -14,10 +14,16 @@
 # Also enable: Settings → Actions → General → "Allow GitHub Actions to create
 # and approve pull requests" (needed for gh pr merge --auto with a PAT as well
 # when branch rules require it).
+#
+# Clock: 23:07 Japan time (14:07 UTC; Japan has no daylight saving time).
+# GitHub's own schedule often starts hours late and can drop a day. The free
+# Cloudflare cron in workers/schedule-dispatch calls workflow_dispatch at 14:07
+# UTC. This schedule remains as the fallback. A late schedule run skips itself
+# when a non-dry import for that slot already succeeded or is still running.
 name: Official import
+run-name: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.dry_run == 'true' || github.event.inputs.dry_run == true) && 'Official import (dry run)' || 'Official import' }}
 on:
   schedule:
-    # 23:07 JST daily (14:07 UTC; off the hour to avoid GitHub schedule delays)
     - cron: '7 14 * * *'
   workflow_dispatch:
     inputs:
@@ -33,6 +39,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  actions: read
 concurrency:
   group: official-import
   cancel-in-progress: false
@@ -63,9 +70,19 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Skip a late GitHub schedule when this slot already ran
+        id: gate
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: node scripts/official-import-schedule-gate.mjs
+
       - run: npm ci --ignore-scripts
+        if: steps.gate.outputs.skip != 'true'
 
       - name: Run official import batch
+        if: steps.gate.outputs.skip != 'true'
         id: batch
         env:
           SOURCE_URL: ${{ inputs.source_url }}
@@ -102,7 +119,7 @@ jobs:
           echo "changed=false" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.gate.outputs.skip != 'true'
         with:
           name: official-import-batch
           path: |
@@ -116,6 +133,16 @@ jobs:
           GH_TOKEN: ${{ secrets.OFFICIAL_IMPORT_TOKEN }}
         run: |
           set -euo pipefail
+          EXISTING=$(gh pr list --base main --state open --json headRefName,url | node --input-type=module -e '
+            import fs from "node:fs";
+            const rows = JSON.parse(fs.readFileSync(0, "utf8") || "[]");
+            const hit = rows.find(row => String(row.headRefName || "").startsWith("bot/official-import-"));
+            if (hit) process.stdout.write(String(hit.url || hit.headRefName));
+          ')
+          if [ -n "$EXISTING" ]; then
+            echo "An official-import PR is already open (${EXISTING}). Not opening another."
+            exit 0
+          fi
           BRANCH="bot/official-import-$(date -u +%Y%m%dT%H%M%SZ)"
           ADDED=$(node -e "const j=require('./import-batch.json'); console.log((j.results||[]).reduce((n,r)=>n+((r.counts&&r.counts.added)||0),0))")
           git config user.name "ekiden-atlas-official-import[bot]"
