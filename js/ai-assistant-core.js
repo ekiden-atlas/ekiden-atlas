@@ -544,7 +544,7 @@ function detectIntentFlags(query) {
   const hasStudentSeason = /学生年榜|學生年榜|年間ランキング|学生排名|學生排名|日本学生|日本學生/.test(query);
   const hasSchoolRecord = /学校纪录|學校紀錄|学校記録|校纪录|校紀錄|校記録|早大纪录|早大紀錄/.test(query);
   const hasAlltime = /历代|歷代|歴代|all[- ]?time/i.test(query);
-  const hasRankingGeneric = /排名|榜单|榜單|ランキング|口径|口徑|区別|区别|區別/.test(query);
+  const hasRankingGeneric = /排名|榜单|榜單|ランキング|口径|口徑/.test(query);
   const hasSectionRecord = /区间纪录|區間紀錄|区間記録|区间新|區間新|区間新/.test(query);
   return {
     hasCompare, hasPb, hasRecent, hasEkiden, hasDiary, hasSchedule,
@@ -868,6 +868,12 @@ function buildAthleteResponse(item, flags, lang) {
     switches.push({ label: `${display} ${lang === 'ja' ? '部員日記' : '官方日志'}`, query: `${display} ${lang === 'ja' ? '部員日記' : '官方日志'}` });
   }
 
+  const upcomingEntries = COMPETITIONS
+    .filter(c => (c.entries || []).some(g =>
+      [...(g.athletes || []), ...(g.reserves || [])].some(n => athleteKey(n) === item.key)
+    ))
+    .map(c => ({ title: c.title, start: c.start, end: c.end || '', venue: c.venue || '' }));
+
   return {
     mode: 'local',
     intent: 'athlete',
@@ -883,15 +889,20 @@ function buildAthleteResponse(item, flags, lang) {
       athlete: {
         name: display,
         block: row.block || '',
+        gender: row.gender || '',
         grade: row.grade ?? null,
         graduation_year: row.graduation_year ?? null,
         high_school: row.high_school || '',
+        home_prefecture: row.home_prefecture || '',
+        birthday: row.birthday || '',
         pb: { pb1500: row.pb1500 || '', pb5000: row.pb5000 || '', pb10000: row.pb10000 || '', pbHalf: row.pbHalf || '', specialty: specs.map(s => ({ event: recordLabel(s.event), time: s.time })) },
-        ekiden: runs.slice(0, 6).map(r => ({ race: r.race, year: r.year, leg: r.leg, time: r.time, legRank: r.legRank, honors: r.honors.map(h => h.kind) })),
-        recent: recent.slice(0, 5).map(r => ({ date: r.date || r.year, meet: formatMeet(r.meet, lang), event: recordLabel(r.event), time: r.time, rank: r.rank })),
+        ekiden: runs.slice(0, 10).map(r => ({ race: r.race, year: r.year, leg: r.leg, time: r.time, legRank: r.legRank, teamRank: r.teamRank, teamTotal: r.teamTotal, honors: r.honors.map(h => h.kind) })),
+        recent: recent.slice(0, 8).map(r => ({ date: r.date || r.year, meet: formatMeet(r.meet, lang), event: recordLabel(r.event), time: r.time, rank: r.rank })),
+        alltimeRankings: alltime.slice(0, 5).map(a => ({ event: recordLabel(a.event), rank: a.rank, performance: a.performance, year: a.year || '' })),
         comparisonRankings: comp,
         worldRankings: wa.map(w => ({ event: w.event_name, world_rank: w.world_rank, asia_rank: w.asia_rank, points: w.ranking_points, date: w.ranking_date })),
-        diaryCount: diaries.length,
+        upcomingEntries,
+        diaryCount: CLUB_DIARIES.filter(([, a]) => athleteKey(a) === item.key).length,
         latestDiaryDate: diaries[0]?.date || ''
       },
       dataSnapshot: DATA_SNAPSHOT
@@ -1489,6 +1500,411 @@ function buildDiaryListResponse(lang) {
   };
 }
 
+function compactAthleteSummary(a) {
+  const specs = specialtyPbs(a.name).map(s => `${recordLabel(s.event)}:${s.time}`);
+  const out = {
+    name: officialAthleteName(a.name),
+    grade: a.graduation_year ? `OB(${a.graduation_year})` : (a.grade ?? null),
+    gender: a.gender || ''
+  };
+  if (a.high_school) out.school = a.high_school;
+  if (a.pb1500) out.pb1500 = a.pb1500;
+  if (a.pb5000) out.pb5000 = a.pb5000;
+  if (a.pb10000) out.pb10000 = a.pb10000;
+  if (a.pbHalf) out.pbHalf = a.pbHalf;
+  if (specs.length) out.specialty = specs;
+  return out;
+}
+
+export function buildPublicSiteDigest(query, context, lang) {
+  const all = athletes();
+  const ldActive = all.filter(a => a.block === '長距離' && !a.graduation_year);
+  const byGrade = {};
+  for (const g of [4, 3, 2, 1]) {
+    const group = ldActive
+      .filter(a => Number(a.grade) === g)
+      .sort((a, b) => parseTime(a.pb5000) - parseTime(b.pb5000) || parseTime(a.pb10000) - parseTime(b.pb10000));
+    byGrade[`grade${g}`] = {
+      count: group.length,
+      leaders: group.slice(0, 5).map(compactAthleteSummary)
+    };
+  }
+  const obPublic = all
+    .filter(a => a.graduation_year)
+    .sort((a, b) => parseTime(a.pb5000) - parseTime(b.pb5000))
+    .slice(0, 5)
+    .map(compactAthleteSummary);
+
+  const top5000Active = ldActive
+    .filter(a => a.pb5000 && a.gender === '男')
+    .sort((a, b) => parseTime(a.pb5000) - parseTime(b.pb5000))
+    .slice(0, 10)
+    .map(a => ({ name: officialAthleteName(a.name), grade: a.grade, pb5000: a.pb5000, pb10000: a.pb10000 || '', pbHalf: a.pbHalf || '' }));
+
+  const top10000Active = ldActive
+    .filter(a => a.pb10000 && a.gender === '男')
+    .sort((a, b) => parseTime(a.pb10000) - parseTime(b.pb10000))
+    .slice(0, 8)
+    .map(a => ({ name: officialAthleteName(a.name), grade: a.grade, pb10000: a.pb10000, pbHalf: a.pbHalf || '' }));
+
+  const recentEkiden = ekiden()
+    .filter(r => r.year >= 2025 && ['hak', 'izu', 'zen'].includes(r.race))
+    .slice(0, 6)
+    .map(r => ({
+      year: r.year,
+      race: r.race,
+      rank: r.rank,
+      total: r.total,
+      highlights: (r.legs || [])
+        .map(l => ({ leg: l.leg, name: officialAthleteName(l.name), time: l.time, rank: l.rank, honors: legHonors(r, l).map(h => h.kind) }))
+        .filter(l => l.rank === 1 || l.honors.length > 0 || (r.race === 'hak' && r.year === 2026 && l.rank <= 6))
+    }));
+
+  const schoolKeyEvents = ['1500m', '5000m', '10000m', 'ハーフマラソン', 'マラソン'];
+  const schoolRecs = schoolRecords()
+    .filter(r => r.gender === '男' && schoolKeyEvents.includes(recordLabel(r.event)))
+    .map(r => ({ event: recordLabel(r.event), performance: r.performance, athlete: officialAthleteName(r.athlete), date: r.date || '' }));
+
+  const comp = comparisonRankings();
+  const waTop = worldRankings()
+    .slice(0, 8)
+    .map(w => ({ name: officialAthleteName(w.athlete_name), event: w.event_name, world: w.world_rank, asia: w.asia_rank, points: w.ranking_points, date: w.ranking_date }));
+
+  const upcomingSchedule = [...COMPETITIONS]
+    .sort((a, b) => String(b.start).localeCompare(String(a.start)))
+    .slice(0, 5)
+    .map(c => ({ title: c.title, start: c.start, end: c.end || '', venue: c.venue || '' }));
+
+  const latestDiaries = [...CLUB_DIARIES]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .slice(0, 4)
+    .map(([date, author]) => ({ date, author: officialAthleteName(author) }));
+
+  return {
+    intent: 'public_site_digest',
+    site: {
+      name: 'EKIDEN ATLAS',
+      unofficial: true,
+      dataSnapshot: DATA_SNAPSHOT,
+      private2027RecruitsExcluded: true,
+      scopeRules: 'Distinguish PB snapshot (not official team rank), school records, Waseda long-distance all-time, 2026 Japanese student seasonal list (NOT student all-time), and World Athletics points ranking (NOT PB rank). Never fabricate unrecorded data or diary bodies.'
+    },
+    activeLongDistanceCounts: {
+      total: ldActive.length,
+      men: ldActive.filter(a => a.gender === '男').length,
+      women: ldActive.filter(a => a.gender === '女').length
+    },
+    byGrade,
+    notablePublicOB: obPublic,
+    top5000ActiveMenPbSnapshot: top5000Active,
+    top10000ActiveMenPbSnapshot: top10000Active,
+    recentThreeMajorEkiden: recentEkiden,
+    ekidenCourses: {
+      izu: { legs: EKIDEN_COURSES.izu.distances.length, totalKm: 45.1, month: 'October' },
+      zen: { legs: EKIDEN_COURSES.zen.distances.length, totalKm: 106.8, month: 'Early November' },
+      hak: { legs: EKIDEN_COURSES.hak.distances.length, totalKm: 217.1, dates: 'Jan 2-3 (Out 1-5, Back 6-10)' }
+    },
+    verifiedRankingsByScope: {
+      waseda5000Alltime: comp.filter(r => r.scope === 'schoolRankLabel').map(r => ({ name: officialAthleteName(r.name), rank: r.rank, asOf: r.asOf })),
+      student2026Season5000_notAlltime: comp.filter(r => r.scope === 'studentSeasonLabel').map(r => ({ name: officialAthleteName(r.name), rank: r.rank, asOf: r.asOf })),
+      worldAthleticsPoints_notPbRank: waTop
+    },
+    schoolRecordsMenLongDistance: schoolRecs,
+    schedule: upcomingSchedule,
+    latestLongDistanceDiariesMetadataOnly: latestDiaries,
+    ...(context ? { pageContext: context } : {})
+  };
+}
+
+export function capFactsForProxy(facts, maxChars = 8500) {
+  if (!facts || typeof facts !== 'object') return {};
+  if (JSON.stringify(facts).length <= maxChars) return facts;
+  const copy = { ...facts };
+  for (const dropKey of ['latestLongDistanceDiariesMetadataOnly', 'schoolRecordsMenLongDistance', 'notablePublicOB', 'top10000ActiveMenPbSnapshot', 'schedule', 'ekidenCourses']) {
+    if (dropKey in copy) {
+      delete copy[dropKey];
+      if (JSON.stringify(copy).length <= maxChars) return copy;
+    }
+  }
+  if (copy.byGrade) {
+    const slim = {};
+    for (const [k, v] of Object.entries(copy.byGrade)) {
+      slim[k] = { count: v.count, leaders: (v.leaders || []).slice(0, 3) };
+    }
+    copy.byGrade = slim;
+  }
+  return copy;
+}
+
+function detectGradeFilter(query) {
+  if (/一年级|一年級|1年|大一|新人|ルーキー/.test(query)) return 1;
+  if (/二年级|二年級|2年|大二/.test(query)) return 2;
+  if (/三年级|三年級|3年|大三/.test(query)) return 3;
+  if (/四年级|四年級|4年|大四/.test(query)) return 4;
+  if (/\bOB\b|毕业|畢業|卒業|校友/i.test(query)) return 'OB';
+  return null;
+}
+
+function detectTimeThreshold(query) {
+  // e.g. "5000m 13分30", "13:30以内", "28分台", "10000m 28分30", "61分"
+  const ev = detectEvent(query);
+  const mmss = /(\d{1,2})\s*[:分]\s*(\d{2})/.exec(query);
+  if (mmss) {
+    const mins = Number(mmss[1]);
+    const secs = Number(mmss[2]);
+    const total = mins * 60 + secs;
+    if (ev === '5000m' || (!ev && mins >= 12 && mins <= 15)) return { event: '5000m', field: 'pb5000', maxSec: total, label: `${mins}:${String(secs).padStart(2, '0')}` };
+    if (ev === '10000m' || (!ev && mins >= 27 && mins <= 31)) return { event: '10000m', field: 'pb10000', maxSec: total, label: `${mins}:${String(secs).padStart(2, '0')}` };
+    if (ev === '1500m' || (!ev && mins >= 3 && mins <= 4)) return { event: '1500m', field: 'pb1500', maxSec: total, label: `${mins}:${String(secs).padStart(2, '0')}` };
+  }
+  const bucket = /(13|14|27|28|29|60|61|62)\s*分[台臺以内內下]/.exec(query);
+  if (bucket) {
+    const m = Number(bucket[1]);
+    if (m === 13 || m === 14) return { event: '5000m', field: 'pb5000', maxSec: (m + 1) * 60 - 0.01, label: `${m}分台` };
+    if (m >= 27 && m <= 29) return { event: '10000m', field: 'pb10000', maxSec: (m + 1) * 60 - 0.01, label: `${m}分台` };
+    if (m >= 60 && m <= 62) return { event: 'ハーフマラソン', field: 'pbHalf', maxSec: (m + 1) * 60 - 0.01, label: `${m}分台` };
+  }
+  return null;
+}
+
+function buildEkidenGuideResponse(query, context, lang) {
+  const L = LABELS[lang];
+  const digest = buildPublicSiteDigest(query, context, lang);
+  const answer = lang === 'ja'
+    ? [
+        '大学三大駅伝の概要（早稲田の2026年成績を含む）：',
+        '• 出雲駅伝（10月・6区／45.1km）：スピード重視の短期決戦。2026年は早稲田が 2:05:56 で優勝。',
+        '• 全日本大学駅伝（11月第1日曜・8区／106.8km）：後半7区・8区の長距離区間が鍵。2026年は早稲田が 5:03:31 で優勝。',
+        '• 箱根駅伝（1月2–3日・10区／217.1km）：往路5区山登り・復路6区山下りと10位以内のシード権争いが見どころ。2026年は総合4位（10:44:29）。',
+        '• 同一シーズンに3大会すべて優勝することを「三冠」と呼びます。'
+      ].join('\n')
+    : lang === 'zh'
+      ? [
+          '日本大学三大驿传概览（附早稻田 2026 战绩）：',
+          '• 出云驿传（10月 · 6区 / 45.1km）：距离最短、节奏最快的速度战。2026 年早稻田 2:05:56 夺冠。',
+          '• 全日本大学驿传（11月首个周日 · 8区 / 106.8km）：后半程 7 区 17.6km 与 8 区 19.7km 决定胜负。2026 年早稻田 5:03:31 夺冠。',
+          '• 箱根驿传（1月2–3日 · 10区 / 217.1km）：往路 5 区上山、复路 6 区下山以及前 10 名种子权是核心看点。2026 年早稻田综合第 4（10:44:29）。',
+          '• 同一赛季包揽三项冠军称为「大学驿传三冠」。'
+        ].join('\n')
+      : [
+          '日本大學三大驛傳概覽（附早稻田 2026 戰績）：',
+          '• 出雲驛傳（10月 · 6區 / 45.1km）：距離最短、節奏最快的速度戰。2026 年早稻田 2:05:56 奪冠。',
+          '• 全日本大學驛傳（11月首個週日 · 8區 / 106.8km）：後半程 7 區 17.6km 與 8 區 19.7km 決定勝負。2026 年早稻田 5:03:31 奪冠。',
+          '• 箱根驛傳（1月2–3日 · 10區 / 217.1km）：往路 5 區上山、復路 6 區下山以及前 10 名種子權是核心看點。2026 年早稻田綜合第 4（10:44:29）。',
+          '• 同一賽季包攬三項冠軍稱為「大學驛傳三冠」。'
+        ].join('\n');
+
+  return {
+    mode: 'local',
+    intent: 'guide',
+    lang,
+    title: lang === 'ja' ? '三大駅伝ガイド' : lang === 'zh' ? '三大驿传观赛指南' : '三大驛傳觀賽指南',
+    answer,
+    highlights: [
+      { label: L.races.izu, value: '6区 · 45.1km (2026 #1)' },
+      { label: L.races.zen, value: '8区 · 106.8km (2026 #1)' },
+      { label: L.races.hak, value: '10区 · 217.1km (2026 #4)' }
+    ],
+    switches: [
+      { label: `2026 ${L.races.izu}`, query: `2026 ${L.races.izu}` },
+      { label: `2026 ${L.races.zen}`, query: `2026 ${L.races.zen}` },
+      { label: `2026 ${L.races.hak}`, query: `2026 ${L.races.hak}` }
+    ],
+    links: [
+      { label: `${L.races.izu} ${L.courseMap}`, href: '#ekiden/izu', external: false },
+      { label: `${L.races.zen} ${L.courseMap}`, href: '#ekiden/zen', external: false },
+      { label: `${L.races.hak} ${L.courseMap}`, href: '#ekiden/hak', external: false },
+      { label: lang === 'ja' ? 'データの見方' : '数据说明', href: '#guide', external: false }
+    ],
+    scopeNote: '',
+    factsForLlm: capFactsForProxy({ ...digest, intent: 'ekiden_guide' })
+  };
+}
+
+function buildTeamOverviewResponse(query, context, lang) {
+  const L = LABELS[lang];
+  const digest = buildPublicSiteDigest(query, context, lang);
+
+  // Explicit guard for queries about unannounced / admin-only 2027 incoming recruits
+  if (/2027\s*(?:年度)?(?:新入生|新生|入部|入学|入學|4[位名个個]|私有|草稿|recruit)/i.test(query)) {
+    const answer = lang === 'ja'
+      ? '公開版AIアシスタントは、公式サイト等で公開済みの現役部員・OB記録のみを参照します。未公開の2027年度新入生下書きは物理的に隔離されており参照対象外です。'
+      : lang === 'zh'
+        ? '公开版 AI 资料助手仅检索已公开的现役选手与公开档案，未公开的 2027 级新生内部资料已物理隔离，不在检索范围内。'
+        : '公開版 AI 資料助手僅檢索已公開的現役選手與公開檔案，未公開的 2027 級新生內部資料已物理隔離，不在檢索範圍內。';
+    return {
+      mode: 'local',
+      intent: 'overview',
+      lang,
+      title: lang === 'ja' ? '公開データの範囲について' : lang === 'zh' ? '公开数据范围说明' : '公開資料範圍說明',
+      answer,
+      highlights: [],
+      switches: [
+        { label: lang === 'ja' ? '現役1年生の主力' : lang === 'zh' ? '现役一年级主力' : '現役一年級主力', query: lang === 'ja' ? '1年生 主力' : '现役一年级主力' },
+        { label: lang === 'ja' ? '2026年 戦力概要' : lang === 'zh' ? '早稻田主力阵容' : '早稻田主力陣容', query: lang === 'ja' ? '早稲田 戦力' : '早稻田主力阵容' }
+      ],
+      links: [{ label: lang === 'ja' ? '選手一覧' : '选手一览', href: '#athletes', external: false }],
+      scopeNote: L.pbSnapshotNote,
+      factsForLlm: { intent: 'public_scope_boundary', private2027RecruitsExcluded: true, dataSnapshot: DATA_SNAPSHOT, activeLongDistanceCounts: digest.activeLongDistanceCounts }
+    };
+  }
+
+  // Performance threshold filter (e.g. "5000m 跑进 13分30", "10000m 28分台")
+  const threshold = detectTimeThreshold(query);
+  if (threshold) {
+    const matched = athletes()
+      .filter(a => a[threshold.field] && !a.graduation_year && parseTime(a[threshold.field]) <= threshold.maxSec)
+      .sort((a, b) => parseTime(a[threshold.field]) - parseTime(b[threshold.field]));
+    const lines = [lang === 'ja'
+      ? `【現役PBスナップショット：${threshold.event} ${threshold.label}以内（${matched.length}名）】`
+      : lang === 'zh'
+        ? `【现役 PB 快照筛选：${threshold.event} ${threshold.label} 以内（共 ${matched.length} 人）】`
+        : `【現役 PB 快照篩選：${threshold.event} ${threshold.label} 以內（共 ${matched.length} 人）】`];
+    for (const a of matched.slice(0, 12)) {
+      lines.push(`• ${officialAthleteName(a.name)}（${athleteBadge(a, lang)}）: ${a[threshold.field]}`);
+    }
+    if (!matched.length) {
+      lines.push(lang === 'ja' ? '該当する現役選手の公開PBは収録されていません。' : lang === 'zh' ? '公开快照中暂无达到该标准的现役选手。' : '公開快照中暫無達到該標準的現役選手。');
+    }
+    return {
+      mode: 'local',
+      intent: 'overview',
+      lang,
+      title: `${threshold.event} ${threshold.label}`,
+      answer: lines.join('\n'),
+      highlights: matched.slice(0, 5).map(a => ({ label: officialAthleteName(a.name), value: a[threshold.field] })),
+      switches: matched.slice(0, 4).map(a => ({ label: officialAthleteName(a.name), query: officialAthleteName(a.name) })),
+      links: [{ label: lang === 'ja' ? '選手一覧' : '选手一览', href: '#athletes', external: false }],
+      scopeNote: L.pbSnapshotNote,
+      factsForLlm: capFactsForProxy({
+        intent: 'threshold_filter',
+        threshold,
+        matchedActiveAthletes: matched.map(compactAthleteSummary),
+        dataSnapshot: DATA_SNAPSHOT
+      })
+    };
+  }
+
+  // Honors / Leg winners query (e.g. "谁拿过区间赏", "2026 区间新")
+  if (/区間賞|区间赏|區間賞|区間新|区间新|區間新|日本人最高|夺冠|奪冠|優勝|三冠/.test(query) && !detectGradeFilter(query)) {
+    const yearFilter = detectYear(query, ekiden());
+    const honorRows = [];
+    for (const r of ekiden().filter(x => x.year >= 2024 && (!yearFilter || x.year === yearFilter))) {
+      for (const leg of r.legs || []) {
+        const hs = legHonors(r, leg);
+        if (hs.length) {
+          honorRows.push({
+            year: r.year,
+            race: r.race,
+            leg: leg.leg,
+            name: officialAthleteName(leg.name),
+            time: leg.time,
+            rank: leg.rank,
+            honors: hs.map(h => h.kind)
+          });
+        }
+      }
+    }
+    const lines = [lang === 'ja' ? '【近年の三大駅伝 区間賞・区間新・主要栄誉】' : lang === 'zh' ? '【近年三大驿传区间赏与区间新纪录汇总】' : '【近年三大驛傳區間賞與區間新紀錄彙總】'];
+    for (const h of honorRows.slice(0, 12)) {
+      const tag = h.honors.map(k => L.honors[k] || k).join('・');
+      lines.push(`• ${h.year} ${L.races[h.race]} ${h.leg}${lang === 'ja' ? '区' : lang === 'zh' ? '区' : '區'} ${h.name}: ${h.time} [${tag}]`);
+    }
+    return {
+      mode: 'local',
+      intent: 'overview',
+      lang,
+      title: lang === 'ja' ? '三大駅伝 区間賞・区間新' : lang === 'zh' ? '三大驿传区间赏与区间新纪录' : '三大驛傳區間賞與區間新紀錄',
+      answer: lines.join('\n'),
+      highlights: honorRows.slice(0, 5).map(h => ({ label: `${h.year} ${L.races[h.race]} ${h.leg}区`, value: `${h.name} ${h.time}` })),
+      switches: [
+        { label: `2026 ${L.races.izu}`, query: `2026 ${L.races.izu}` },
+        { label: `2026 ${L.races.zen}`, query: `2026 ${L.races.zen}` },
+        { label: `2026 ${L.races.hak}`, query: `2026 ${L.races.hak}` }
+      ],
+      links: [{ label: L.archiveEkiden, href: '#archive', external: false }],
+      scopeNote: '',
+      factsForLlm: capFactsForProxy({ ...digest, intent: 'ekiden_honors_summary', honorRows })
+    };
+  }
+
+  // Grade-specific overview (e.g. "一年级主力", "四年级有哪些人", "OB有哪些")
+  const grade = detectGradeFilter(query);
+  if (grade) {
+    const rows = grade === 'OB'
+      ? athletes().filter(a => a.graduation_year).sort((a, b) => parseTime(a.pb5000) - parseTime(b.pb5000))
+      : athletes().filter(a => a.block === '長距離' && !a.graduation_year && Number(a.grade) === grade)
+          .sort((a, b) => parseTime(a.pb5000) - parseTime(b.pb5000) || parseTime(a.pb10000) - parseTime(b.pb10000));
+    const gradeLabel = grade === 'OB' ? 'OB' : L.grade(grade);
+    const lines = [lang === 'ja'
+      ? `【早稲田 長距離 ${gradeLabel}（公開収録 ${rows.length}名）】`
+      : lang === 'zh'
+        ? `【早稻田长距离组 ${gradeLabel}（公开收录 ${rows.length} 人）】`
+        : `【早稻田長距離組 ${gradeLabel}（公開收錄 ${rows.length} 人）】`];
+    for (const a of rows.slice(0, 10)) {
+      lines.push(`• ${officialAthleteName(a.name)}: ${formatPbSummary(a, lang)}`);
+    }
+    return {
+      mode: 'local',
+      intent: 'overview',
+      lang,
+      title: `${lang === 'ja' ? '長距離ブロック' : lang === 'zh' ? '早稻田长距离组' : '早稻田長距離組'} · ${gradeLabel}`,
+      answer: lines.join('\n'),
+      highlights: rows.slice(0, 5).map(a => ({ label: officialAthleteName(a.name), value: a.pb5000 || a.pb10000 || a.pb1500 || '—' })),
+      switches: rows.slice(0, 4).map(a => ({ label: officialAthleteName(a.name), query: officialAthleteName(a.name) })),
+      links: [{ label: lang === 'ja' ? '選手一覧' : '选手一览', href: '#athletes', external: false }],
+      scopeNote: L.pbSnapshotNote,
+      factsForLlm: capFactsForProxy({
+        ...digest,
+        intent: 'grade_overview',
+        selectedGrade: grade,
+        selectedGradeAthletes: rows.map(compactAthleteSummary)
+      })
+    };
+  }
+
+  // General team / season / lineup overview
+  const top5k = digest.top5000ActiveMenPbSnapshot.slice(0, 5);
+  const lines = lang === 'ja'
+    ? [
+        `早稲田大学競走部 長距離ブロック 公開データ概要（現役長距離 ${digest.activeLongDistanceCounts.total}名）：`,
+        '• 2026年三大駅伝：出雲 1位（2:05:56）、全日本 1位（5:03:31）、箱根 4位（10:44:29）。',
+        `• 現役男子5000m PB上位（スナップショット）：${top5k.map(a => `${a.name} ${a.pb5000}`).join('、')}。`
+      ]
+    : lang === 'zh'
+      ? [
+          `早稻田大学竞走部长距离组公开概况（现役长距离 ${digest.activeLongDistanceCounts.total} 人）：`,
+          '• 2026 三大驿传战绩：出云第 1（2:05:56）、全日本第 1（5:03:31）、箱根第 4（10:44:29）。',
+          `• 现役男子 5000m PB 快照前列：${top5k.map(a => `${a.name} ${a.pb5000}`).join('、')}。`
+        ]
+      : [
+          `早稻田大學競走部長距離組公開概況（現役長距離 ${digest.activeLongDistanceCounts.total} 人）：`,
+          '• 2026 三大驛傳戰績：出雲第 1（2:05:56）、全日本第 1（5:03:31）、箱根第 4（10:44:29）。',
+          `• 現役男子 5000m PB 快照前列：${top5k.map(a => `${a.name} ${a.pb5000}`).join('、')}。`
+        ];
+
+  return {
+    mode: 'local',
+    intent: 'overview',
+    lang,
+    title: lang === 'ja' ? '早稲田長距離 戦力・実績概要' : lang === 'zh' ? '早稻田长距离阵容与赛季概况' : '早稻田長距離陣容與賽季概況',
+    answer: lines.join('\n'),
+    highlights: [
+      { label: `2026 ${L.races.izu}`, value: '#1 · 2:05:56' },
+      { label: `2026 ${L.races.zen}`, value: '#1 · 5:03:31' },
+      { label: `2026 ${L.races.hak}`, value: '#4 · 10:44:29' }
+    ],
+    switches: top5k.slice(0, 4).map(a => ({ label: a.name, query: a.name })),
+    links: [
+      { label: lang === 'ja' ? '選手一覧' : '选手一览', href: '#athletes', external: false },
+      { label: L.archiveEkiden, href: '#archive', external: false },
+      { label: L.scheduleLink, href: '#schedule', external: false }
+    ],
+    scopeNote: `${L.pbSnapshotNote} ${L.rankingScopesNote}`,
+    factsForLlm: capFactsForProxy({ ...digest, intent: 'team_overview' })
+  };
+}
+
 export async function retrieveFacts(rawQuery, options = {}) {
   const lang = normalizeLang(options.lang);
   const query = String(rawQuery || '').trim();
@@ -1546,7 +1962,7 @@ export async function retrieveFacts(rawQuery, options = {}) {
   // Strictly excluded on ?recruit= because resolvePublicContext returns null.
   if (context?.kind === 'athlete' && !flags.hasSchedule && !flags.hasSchoolRecord && !detectYear(query)) {
     const contextualCue = flags.hasPb || flags.hasRecent || flags.hasEkiden || flags.hasDiary || flags.hasWorldRank || flags.hasAlltime || flags.hasStudentSeason ||
-      /他|她|这位|這位|この選手|本人|档案|檔案|プロフィール|成绩|成績|記録|战绩|戰績/.test(query);
+      /他|她|这位|這位|この選手|本人|档案|檔案|プロフィール|成绩|成績|記録|战绩|戰績|特点|特點|强项|強項|表现|表現|分析|怎么|怎麼/.test(query);
     if (contextualCue) {
       const ctxRow = athlete(context.canonicalName || context.name);
       if (ctxRow) {
@@ -1559,35 +1975,67 @@ export async function retrieveFacts(rawQuery, options = {}) {
     }
   }
 
-  // 5. Schedule queries (check before ekiden when schedule keywords are explicit e.g. "2027 箱根 赛程")
+  // 5. Explicit guard for 2027 incoming/private recruit queries (physical isolation)
+  if (/2027\s*(?:年度)?(?:新入生|新生|入部|入学|入學|4[位名个個]|私有|草稿|recruit)/i.test(query)) {
+    return buildTeamOverviewResponse(query, context, lang);
+  }
+
+  // 6. Schedule queries (check before ekiden when schedule keywords are explicit e.g. "2027 箱根 赛程")
   if (flags.hasSchedule) {
     return buildScheduleResponse(query, lang);
   }
 
-  // 6. Club diary list query (verified 長距離ブロック links only)
+  // 7. Club diary list query (verified 長距離ブロック links only)
   if (flags.hasDiary) {
     return buildDiaryListResponse(lang);
   }
 
-  // 7. Three Major Ekiden by year/race/leg or section records
+  // 8. Beginner / Three Major Ekiden viewing guide & differences (do not intercept ranking-scope glossary queries)
+  const hasRankingCue = flags.hasWorldRank || flags.hasStudentSeason || flags.hasSchoolRecord || flags.hasAlltime || flags.hasRankingGeneric;
+  if (
+    !hasRankingCue &&
+    !detectYear(query) &&
+    !detectLeg(query) &&
+    (/第一次看|观赛|觀賽|観戦|入门|入門|什么是三冠|什麼是三冠|三冠とは|シード|种子权|種子權/.test(query) ||
+      (/怎么看|怎麼看|区别|區別|違い/.test(query) && /三大|驿传|驛傳|駅伝|箱根|出云|出雲|全日本/.test(query)))
+  ) {
+    return buildEkidenGuideResponse(query, context, lang);
+  }
+
+  // 9. Threshold / grade / lineup / honors / team-overview open questions
+  if (
+    !flags.hasSchoolRecord &&
+    !flags.hasAlltime &&
+    !flags.hasStudentSeason &&
+    !flags.hasWorldRank &&
+    (detectTimeThreshold(query) ||
+      detectGradeFilter(query) ||
+      /主力|阵容|陣容|战力|戰力|戦力|王牌|エース|注目|亮点|亮點|优势|優勢|隐忧|隱憂|表现如何|表現如何|怎么样|怎麼樣|三冠|区间赏|區間賞|区間賞|谁最快|誰最快|谁最强|誰最強|总结|總結|まとめ|概况|概況|展望|机会|機會/.test(query))
+  ) {
+    return buildTeamOverviewResponse(query, context, lang);
+  }
+
+  // 10. Three Major Ekiden by year/race/leg or section records
   if (flags.hasEkiden || flags.hasSectionRecord || detectRace(query, null) || detectLeg(query)) {
     const ekidenResp = buildEkidenResponse(query, context, flags, lang);
     if (ekidenResp) return ekidenResp;
   }
 
-  // 8. Rankings & strict scope separation
+  // 11. Rankings & strict scope separation
   if (flags.hasWorldRank || flags.hasStudentSeason || flags.hasSchoolRecord || flags.hasAlltime || flags.hasRankingGeneric || flags.hasPb) {
     const rankResp = buildRankingResponse(query, flags, lang);
     if (rankResp) return rankResp;
   }
 
-  // 9. Year-only query (e.g. "2026") -> Three Major Ekiden summary for that year
+  // 12. Year-only query (e.g. "2026") -> Three Major Ekiden summary for that year
   if (detectYear(query)) {
     const ekidenResp = buildEkidenResponse(query, context, flags, lang);
     if (ekidenResp) return ekidenResp;
   }
 
-  // 10. Friendly fallback with helpful starter switches
+  // 13. Open-ended fallback: attach a rich, capped public site fact digest so optional Gemini proxy
+  // can answer free-form questions naturally while staying strictly grounded in public data.
+  const digest = buildPublicSiteDigest(query, context, lang);
   return {
     mode: 'local',
     intent: 'fallback',
@@ -1598,8 +2046,8 @@ export async function retrieveFacts(rawQuery, options = {}) {
     switches: [
       { label: lang === 'ja' ? '鈴木（同姓確認）' : '铃木（同姓区分）', query: lang === 'ja' ? '鈴木' : '铃木' },
       { label: lang === 'ja' ? '2026 箱根 4区' : '2026 箱根 4区', query: '2026 箱根 4区' },
-      { label: lang === 'ja' ? '5000m 長距離歴代' : '5000m 长距离历代榜', query: lang === 'ja' ? '5000m 長距離歴代' : '5000m 长距离历代榜' },
-      { label: lang === 'ja' ? '大会予定' : '最新赛程', query: lang === 'ja' ? '大会予定' : '最新赛程' }
+      { label: lang === 'ja' ? '早稲田 戦力概要' : '早稻田主力阵容', query: lang === 'ja' ? '早稲田 戦力概要' : '早稻田主力阵容' },
+      { label: lang === 'ja' ? '5000m 長距離歴代' : '5000m 长距离历代榜', query: lang === 'ja' ? '5000m 長距離歴代' : '5000m 长距离历代榜' }
     ],
     links: [
       { label: lang === 'ja' ? '選手一覧' : '选手一览', href: '#athletes', external: false },
@@ -1607,7 +2055,7 @@ export async function retrieveFacts(rawQuery, options = {}) {
       { label: L.scheduleLink, href: '#schedule', external: false }
     ],
     scopeNote: '',
-    factsForLlm: { intent: 'fallback', dataSnapshot: DATA_SNAPSHOT }
+    factsForLlm: capFactsForProxy({ ...digest, intent: 'open_public_query' })
   };
 }
 
@@ -1645,6 +2093,8 @@ export async function askAssistant(query, options = {}) {
       }))
     : [];
 
+  const cappedFacts = capFactsForProxy(localPack.factsForLlm, 8500);
+
   try {
     const response = await fetchImpl(endpoint, {
       method: 'POST',
@@ -1654,7 +2104,7 @@ export async function askAssistant(query, options = {}) {
         lang: localPack.lang,
         context: resolvePublicContext(options.route),
         history,
-        facts: localPack.factsForLlm
+        facts: cappedFacts
       }),
       signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
         ? AbortSignal.timeout(options.timeoutMs || 12000)
