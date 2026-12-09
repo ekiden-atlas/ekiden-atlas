@@ -172,6 +172,47 @@ const recruitReply = await retrieveFacts('他的PB', {
 });
 assert.notEqual(recruitReply.intent, 'athlete');
 
+// 9b. Rich public context for open-ended queries + 2027 recruit query guard + size cap
+const teamOverview = await retrieveFacts('早稻田今年主力阵容怎么样？', { lang: 'zh' });
+assert.equal(teamOverview.intent, 'overview');
+assert.equal(teamOverview.factsForLlm.site.private2027RecruitsExcluded, true);
+assert.ok(teamOverview.factsForLlm.top5000ActiveMenPbSnapshot.length >= 5);
+assert.ok(teamOverview.factsForLlm.recentThreeMajorEkiden.length >= 3);
+assert.ok(JSON.stringify(teamOverview.factsForLlm).length <= 8500, 'factsForLlm should stay within proxy cap');
+
+const grade1Overview = await retrieveFacts('一年级新人谁跑得最快？', { lang: 'zh' });
+assert.equal(grade1Overview.intent, 'overview');
+assert.equal(grade1Overview.factsForLlm.selectedGrade, 1);
+assert.match(grade1Overview.answer, /増子 陽太/);
+assert.match(grade1Overview.answer, /本田 桜二郎/);
+
+const sub1330 = await retrieveFacts('5000m 跑进 13分30 的现役选手有哪些？', { lang: 'zh' });
+assert.equal(sub1330.intent, 'overview');
+assert.match(sub1330.answer, /山口 竣平/);
+assert.match(sub1330.answer, /増子 陽太/);
+assert.match(sub1330.answer, /鈴木 琉胤/);
+assert.doesNotMatch(sub1330.answer, /14:34\.79/);
+
+const honorsSummary = await retrieveFacts('2026 谁拿过区间赏和区间新纪录？', { lang: 'zh' });
+assert.equal(honorsSummary.intent, 'overview');
+assert.match(honorsSummary.answer, /鈴木 琉胤/);
+assert.match(honorsSummary.answer, /増子 陽太/);
+
+const ekidenGuide = await retrieveFacts('箱根和出云有什么区别？第一次看驿传怎么看', { lang: 'zh' });
+assert.equal(ekidenGuide.intent, 'guide');
+assert.match(ekidenGuide.answer, /45\.1km/);
+assert.match(ekidenGuide.answer, /217\.1km/);
+
+const recruitQuestion = await retrieveFacts('2027 新生有哪些人？', { lang: 'zh' });
+assert.equal(recruitQuestion.intent, 'overview');
+assert.equal(recruitQuestion.factsForLlm.private2027RecruitsExcluded, true);
+assert.match(recruitQuestion.answer, /物理隔离/);
+
+const openFallback = await retrieveFacts('早稻田长距离的历史底蕴和看点是什么', { lang: 'zh' });
+assert.ok(openFallback.factsForLlm.top5000ActiveMenPbSnapshot?.length >= 5);
+assert.ok(openFallback.factsForLlm.recentThreeMajorEkiden?.length >= 3);
+assert.ok(JSON.stringify(openFallback.factsForLlm).length <= 8500);
+
 // 10. Optional HTTPS endpoint + graceful automatic fallback
 assert.equal(resolveEndpoint(''), '');
 assert.equal(resolveEndpoint('http://insecure.example.com/ask'), '');
