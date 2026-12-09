@@ -202,14 +202,16 @@ function competitionAthlete(name){
  return match?`<a href="#athletes?name=${encodeURIComponent(match.name)}">${E(officialAthleteName(name))}</a>`:E(officialAthleteName(name));
 }
 const clubNews=[
- {competition:'ageo-2026',date:'2026-11-24',title:['上杉敦史回顾首次半马','上杉敦史が振り返る初ハーフ'],publisher:'THE ANSWER',url:'https://the-ans.jp/bukatsu/756597/'},
- {competition:'ageo-2026',date:'2026-11-23',title:['上尾半马赛后报道与瀬間元輔采访','上尾ハーフの大会レポートと瀬間元輔のコメント'],publisher:'早稲田スポーツ新聞会',url:'https://wasedasports-sousupo.com/news/trackandfield/athletics/301868/'},
- {competition:'all-japan-58',date:'2026-11-03',title:['全日本大学驿传夺冠发布会','全日本大学駅伝の優勝会見'],publisher:'早稲田スポーツ新聞会',url:'https://wasedasports-sousupo.com/news/trackandfield/ekiden/300863/'}
+ {competition:'nittai-334',date:'2026-11-28',title:['第334回日体大长距离赛早稻田成绩','第334回日體大長距離賽早稻田成績','第334回日体大長距離競技会の早稲田の結果'],publisher:'早稲田大学競走部',url:'https://waseda-ac.jp/competition/detail/1079'},
+ {competition:'hakone-2027',date:'2026-11-25',title:['第103届箱根驿传公布竞赛规程','第103屆箱根驛傳公布競賽規程','第103回箱根駅伝の開催要項'],publisher:'箱根駅伝公式サイト',url:'https://www.hakone-ekiden.jp/topics/05faf13c7bfedf84386942d753ba43c6969ada48.html'},
+ {competition:'ageo-2026',date:'2026-11-24',title:['上杉敦史回顾首次半马','上杉敦史回顧首次半馬','上杉敦史が振り返る初ハーフ'],publisher:'THE ANSWER',url:'https://the-ans.jp/bukatsu/756597/'},
+ {competition:'ageo-2026',date:'2026-11-23',title:['上尾半马赛后报道与瀬間元輔采访','上尾半馬賽後報導與瀬間元輔訪談','上尾ハーフの大会レポートと瀬間元輔のコメント'],publisher:'早稲田スポーツ新聞会',url:'https://wasedasports-sousupo.com/news/trackandfield/athletics/301868/'},
+ {competition:'all-japan-58',date:'2026-11-03',title:['全日本大学驿传夺冠发布会','全日本大學驛傳奪冠記者會','全日本大学駅伝の優勝会見'],publisher:'早稲田スポーツ新聞会',url:'https://wasedasports-sousupo.com/news/trackandfield/ekiden/300863/'}
 ];
 function renderClubNews(competition){
  const rows=competition?clubNews.filter(row=>row.competition===competition):clubNews.slice(0,5);
  if(!rows.length)return '';
- const index=language()==='zh'?0:1;
+ const index={zh:0,'zh-Hant':1,ja:2}[language()];
  return `<section class="${competition?'':'wrap section'}" aria-labelledby="club-news-title">
  <div class="section-head"><h2 id="club-news-title">${E(t(competition?'scheduleNews':'clubNewsTitle'))}</h2></div>
  <ul class="official-link-list">${rows.map(row=>`<li>${sourceLink(row.url,row.title[index])}
