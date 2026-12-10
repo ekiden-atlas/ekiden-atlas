@@ -1,6 +1,8 @@
 // Build-time "最近更新" feed for the homepage.
 // Source of truth: the official-import audit logs in data/import-logs/ plus the
-// rows currently published in data/auto-imported-results.js. Nothing is hand-written.
+// rows currently published in data/auto-imported-results.js.
+// data/recent-updates-hidden.json can omit a single import run from this feed.
+// That does not delete the log or the published results. The feed itself is not hand-written.
 import {readdir, readFile, writeFile} from 'node:fs/promises';
 import {isNonFinishMark} from './official-import/apply-results.mjs';
 import {recordLabel} from '../../js/record-names.js';
@@ -12,6 +14,23 @@ async function loadAutoResults(root) {
   const code = await readFile(new URL('data/auto-imported-results.js', root), 'utf8');
   const mod = await import('data:text/javascript,' + encodeURIComponent(code));
   return mod.AUTO_IMPORTED_RESULTS || [];
+}
+
+// Missing file means nothing is hidden, so fixture roots and a deleted list both show every entry.
+async function loadHiddenRunIds(root) {
+  let raw;
+  try {
+    raw = await readFile(new URL('data/recent-updates-hidden.json', root), 'utf8');
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return new Set();
+    throw error;
+  }
+  const data = JSON.parse(raw);
+  const ids = data && Array.isArray(data.runIds) ? data.runIds : null;
+  if (!ids || ids.some(id => typeof id !== 'string' || !id)) {
+    throw new Error('data/recent-updates-hidden.json must be {"runIds":["<import run id>", ...]}');
+  }
+  return new Set(ids);
 }
 
 // Long-distance (長距離) filter for the feed, requested by the site owner.
@@ -52,6 +71,7 @@ export function jstDate(iso) {
 
 export async function collectRecentUpdates(root = DEFAULT_ROOT) {
   const logDir = new URL('data/import-logs/', root);
+  const hiddenRunIds = await loadHiddenRunIds(root);
   const published = new Map((await loadAutoResults(root)).map(row => [row.id, row]));
   const files = (await readdir(logDir)).filter(name => name.endsWith('.json') && name !== 'index.json');
   const groups = new Map();
@@ -60,6 +80,8 @@ export async function collectRecentUpdates(root = DEFAULT_ROOT) {
     try { run = JSON.parse(await readFile(new URL(file, logDir), 'utf8')); } catch { continue; }
     if (!run || run.reverted || SKIPPED_STATUSES.has(run.status)) continue;
     if (run.classification && run.classification !== 'official') continue;
+    // One homepage line, not the import. Remove the id from the hide list to show it again.
+    if (hiddenRunIds.has(run.id)) continue;
     const addedIds = new Set([
       ...(Array.isArray(run.addedIds) ? run.addedIds : []),
       ...(run.rows || []).filter(row => row.action === 'added').map(row => row.id)
@@ -93,6 +115,7 @@ export async function collectRecentUpdates(root = DEFAULT_ROOT) {
 export async function writeRecentUpdates(target) {
   const entries = await collectRecentUpdates();
   const body = '// Generated at build time by scripts/lib/recent-updates.mjs from data/import-logs/.\n'
+    + '// Run ids in data/recent-updates-hidden.json are omitted from this feed only.\n'
     + '// Do not edit by hand.\n'
     + `export const RECENT_UPDATES = ${JSON.stringify(entries, null, 1)};\n`;
   await writeFile(target, body);
