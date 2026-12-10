@@ -387,35 +387,41 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
       h+=`<text x="${sx(x).toFixed(1)}" y="${H-22}" text-anchor="${i===0?'start':i===xs.length-1?'end':'middle'}" font-size="13.5" font-weight="600" fill="#4f4045">${sampleLabel(x)}${i===xs.length-1?'km':''}</text>`;
     });
 
-    // Hand-drawn Start Pennant Flag (left)
+    // Start point (hand-drawn pennant flag only on Leg 1)
+    const isFirstLeg=l.leg===1,isLastLeg=l.leg===data.legs.length;
     const stX=sx(startPt.x),stY=sy(startPt.e);
     const stFlagTop=Math.max(m.t+22,Math.min(H-m.b-95,stY-78));
     h+=`<circle cx="${stX.toFixed(1)}" cy="${stY.toFixed(1)}" r="4.8" fill="${c}" stroke="#faf6f0" stroke-width="1.8"/>`;
-    h+=`<line x1="${stX.toFixed(1)}" y1="${(stY-5).toFixed(1)}" x2="${(stX+18).toFixed(1)}" y2="${(stFlagTop+4).toFixed(1)}" stroke="#5e4b45" stroke-width="1.5"/>`;
-    h+=`<g transform="translate(${(stX+12).toFixed(1)},${(stFlagTop-18).toFixed(1)})">
-      <line x1="6" y1="22" x2="1" y2="2" stroke="#59162c" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M1,2 L24,6 L4,16 Z" fill="#8b4d5a" fill-opacity=".82" stroke="#59162c" stroke-width="1.3" stroke-linejoin="round"/>
-    </g>`;
+    if(isFirstLeg){
+      h+=`<line x1="${stX.toFixed(1)}" y1="${(stY-5).toFixed(1)}" x2="${(stX+18).toFixed(1)}" y2="${(stFlagTop+4).toFixed(1)}" stroke="#5e4b45" stroke-width="1.5"/>`;
+      h+=`<g transform="translate(${(stX+12).toFixed(1)},${(stFlagTop-18).toFixed(1)})">
+        <line x1="6" y1="22" x2="1" y2="2" stroke="#59162c" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M1,2 L24,6 L4,16 Z" fill="#8b4d5a" fill-opacity=".82" stroke="#59162c" stroke-width="1.3" stroke-linejoin="round"/>
+      </g>`;
+    }
     const startWord=textLang==='ja'?'スタート':textLang==='zh'?'起点':'起點';
-    h+=`<g transform="translate(${(stX+42).toFixed(1)},${(stFlagTop-6).toFixed(1)})">
+    const stTextX=isFirstLeg?stX+42:stX+12;
+    h+=`<g transform="translate(${stTextX.toFixed(1)},${(stFlagTop-6).toFixed(1)})">
       <text x="0" y="0" font-size="14" font-weight="750" fill="#59162c">${E(startWord)}</text>
       <text x="0" y="16" font-size="11.5" font-weight="600" fill="#3e2d32">${E(shortStation(l.from))}</text>
       <text x="0" y="32" font-size="12.5" font-weight="700" fill="#4f3d42">${sampleLabel(stats.start)}m</text>
     </g>`;
 
-    // Hand-drawn Finish Checkered Flag (right)
+    // Finish point (hand-drawn checkered flag only on the final leg)
     const enX=sx(endPt.x),enY=sy(endPt.e);
     const enFlagTop=Math.max(m.t+24,Math.min(H-m.b-72,enY-54));
     h+=`<circle cx="${enX.toFixed(1)}" cy="${enY.toFixed(1)}" r="4.8" fill="${c}" stroke="#faf6f0" stroke-width="1.8"/>`;
-    h+=`<g transform="translate(${(enX+3).toFixed(1)},${(enFlagTop+2).toFixed(1)})">
-      <line x1="0" y1="44" x2="8" y2="6" stroke="#59162c" stroke-width="1.8" stroke-linecap="round"/>
-      <g transform="translate(8,4) rotate(12)">
-        <rect x="0" y="0" width="24" height="15" rx="1.5" fill="#faf6f0" stroke="#59162c" stroke-width="1.2"/>
-        <rect x="0" y="0" width="6" height="5" fill="#4e3d3a"/><rect x="12" y="0" width="6" height="5" fill="#4e3d3a"/>
-        <rect x="6" y="5" width="6" height="5" fill="#4e3d3a"/><rect x="18" y="5" width="6" height="5" fill="#4e3d3a"/>
-        <rect x="0" y="10" width="6" height="5" fill="#4e3d3a"/><rect x="12" y="10" width="6" height="5" fill="#4e3d3a"/>
-      </g>
-    </g>`;
+    if(isLastLeg){
+      h+=`<g transform="translate(${(enX+3).toFixed(1)},${(enFlagTop+2).toFixed(1)})">
+        <line x1="0" y1="44" x2="8" y2="6" stroke="#59162c" stroke-width="1.8" stroke-linecap="round"/>
+        <g transform="translate(8,4) rotate(12)">
+          <rect x="0" y="0" width="24" height="15" rx="1.5" fill="#faf6f0" stroke="#59162c" stroke-width="1.2"/>
+          <rect x="0" y="0" width="6" height="5" fill="#4e3d3a"/><rect x="12" y="0" width="6" height="5" fill="#4e3d3a"/>
+          <rect x="6" y="5" width="6" height="5" fill="#4e3d3a"/><rect x="18" y="5" width="6" height="5" fill="#4e3d3a"/>
+          <rect x="0" y="10" width="6" height="5" fill="#4e3d3a"/><rect x="12" y="10" width="6" height="5" fill="#4e3d3a"/>
+        </g>
+      </g>`;
+    }
     const endWord=textLang==='ja'?'フィニッシュ':textLang==='zh'?'终点':'終點';
     h+=`<g transform="translate(${(enX-8).toFixed(1)},${(enFlagTop-16).toFixed(1)})" text-anchor="end">
       <text x="0" y="0" font-size="14" font-weight="750" fill="#59162c">${E(endWord)}</text>
@@ -423,7 +429,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
       <text x="0" y="32" font-size="12.5" font-weight="700" fill="#4f3d42">${sampleLabel(stats.end)}m</text>
     </g>`;
 
-    // Peak callout ("最高点 8.4m") with vertical tick, avoiding start/finish flags
+    // Peak callout ("最高点 8.4m") with vertical tick, avoiding start/finish labels
     const px=sx(peakPt.x),py=sy(peakPt.e);
     const peakLabel=textLang==='ja'?`最高点 ${sampleLabel(peakPt.e)}m`:textLang==='zh'?`最高点 ${sampleLabel(peakPt.e)}m`:`最高點 ${sampleLabel(peakPt.e)}m`;
     const nearStart=px<m.l+140,nearEnd=px>W-m.r-140;
@@ -438,8 +444,8 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
     h+=`<text x="${px.toFixed(1)}" y="${peakTextY.toFixed(1)}" text-anchor="${peakAnchor}" font-size="14" font-weight="700" fill="#3a252c">${E(peakLabel)}</text>`;
 
     // Obstacle boxes for 2D collision avoidance
-    const startBox={x1:stX,y1:stFlagTop-24,x2:stX+210,y2:stFlagTop+40};
-    const endBox={x1:enX-210,y1:enFlagTop-34,x2:enX+36,y2:enFlagTop+44};
+    const startBox={x1:stX,y1:stFlagTop-24,x2:stTextX+170,y2:stFlagTop+40};
+    const endBox={x1:enX-210,y1:enFlagTop-34,x2:enX+(isLastLeg?36:8),y2:enFlagTop+44};
     const peakBox={
       x1:peakAnchor==='start'?px-4:peakAnchor==='end'?px-128:px-66,
       y1:peakTextY-18,
