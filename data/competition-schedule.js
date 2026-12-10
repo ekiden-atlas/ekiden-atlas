@@ -50,7 +50,22 @@ export const COMPETITIONS = [
   {
     id:'hakone-2027', title:'第103回東京箱根間往復大学駅伝競走', start:'2027-01-02', end:'2027-01-03',
     venue:'東京・大手町 ⇄ 箱根・芦ノ湖', source:'https://www.hakone-ekiden.jp/',
-    spoLive:wasedaSpoLiveFixtures, intro:'hakoneWatch', race:'hak'
+    spoLive:wasedaSpoLiveFixtures, intro:'hakoneWatch', race:'hak',
+    entryStatus:'entriesAnnounced',
+    entrySource:'https://www.hakone-ekiden.jp/topics/bfa6ff6ccc5fbed411e4d5f8f04a8d45e32d7653.html',
+    entryHeading:'scheduleRelayEntries',
+    // Official チームエントリー published 2026-12-10. Names and order follow that sheet
+    // (4年, then 3年, 2年, 1年). 小平 敦之 is marked 駅伝主将 there.
+    entries:[{
+      title:'scheduleTeamEntry', published:'2026-12-10',
+      source:'https://www.hakone-ekiden.jp/_assets/2026/68fa4648555752ea477a8b3387d2a1dd30f01441.pdf',
+      athletes:[
+        '工藤 慎作','小平 敦之','山﨑 一吹',
+        '大和田 春','瀬間 元輔','山口 竣平','吉倉 ナヤブ直希',
+        '鈴木 琉胤','多田 真','堀野 正太','山田 晃央',
+        '上杉 敦史','新妻 遼己','本田 桜二郎','増子 陽太','若狭 奏汰'
+      ]
+    }]
   },
   {
     id:'tokai-253', title:'第253回東海大学長距離競技会', start:'2026-11-15',

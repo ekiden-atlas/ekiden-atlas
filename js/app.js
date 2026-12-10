@@ -202,6 +202,7 @@ function competitionAthlete(name){
  return match?`<a href="#athletes?name=${encodeURIComponent(match.name)}">${E(officialAthleteName(name))}</a>`:E(officialAthleteName(name));
 }
 const clubNews=[
+ {competition:'hakone-2027',date:'2026-12-10',title:['第103届箱根驿传公布队伍注册名单','第103屆箱根驛傳公布隊伍註冊名單','第103回箱根駅伝のチームエントリー'],publisher:'箱根駅伝公式サイト',url:'https://www.hakone-ekiden.jp/topics/bfa6ff6ccc5fbed411e4d5f8f04a8d45e32d7653.html'},
  {competition:'nittai-334',date:'2026-11-28',title:['第334回日体大长距离赛早稻田成绩','第334回日體大長距離賽早稻田成績','第334回日体大長距離競技会の早稲田の結果'],publisher:'早稲田大学競走部',url:'https://waseda-ac.jp/competition/detail/1079'},
  {competition:'hakone-2027',date:'2026-11-25',title:['第103届箱根驿传公布竞赛规程','第103屆箱根驛傳公布競賽規程','第103回箱根駅伝の開催要項'],publisher:'箱根駅伝公式サイト',url:'https://www.hakone-ekiden.jp/topics/05faf13c7bfedf84386942d753ba43c6969ada48.html'},
  {competition:'ageo-2026',date:'2026-11-24',title:['上杉敦史回顾首次半马','上杉敦史回顧首次半馬','上杉敦史が振り返る初ハーフ'],publisher:'THE ANSWER',url:'https://the-ans.jp/bukatsu/756597/'},
@@ -236,7 +237,7 @@ function renderCompetitionDetail(meet,month){
  ${meet.entries.map(entry=>`<article class="card schedule-entry"><h3>${E(entry.title?t(entry.title,{count:entry.athletes.length+(entry.reserves?.length||0)}):recordLabel(entry.event))}</h3>
  ${entry.published?`<p>${E(t('scheduleEntryPublished',{date:entry.published}))} · ${sourceLink(entry.source)}</p>`:''}
  ${entry.start?`<p>${E(t('scheduleStartTime',{time:entry.start}))}</p>`:''}
- <ul class="schedule-athletes">${entry.athletes.map((name,index)=>`<li>${entry.orderedLegs?`${E(t('scheduleEntryLeg',{leg:index+1}))} · `:''}${competitionAthlete(name)}</li>`).join('')}</ul>
+ <ul class="schedule-athletes">${entry.athletes.map((name,index)=>`<li>${entry.orderedLegs?`${E(t('scheduleEntryLeg',{leg:index+1}))} · `:''}${competitionAthlete(name)}${ekidenRoleBadge(name)}</li>`).join('')}</ul>
  ${entry.reserves?.length?`<h4>${E(t('scheduleEntryReserves'))}</h4>
  <ul class="schedule-athletes">${entry.reserves.map(name=>`<li>${competitionAthlete(name)}</li>`).join('')}</ul>`:''}</article>`).join('')}`
  :`<p>${E(t(marks.length?'scheduleEntriesUnarchived':'scheduleEntriesAwaiting'))}</p>`}</section>

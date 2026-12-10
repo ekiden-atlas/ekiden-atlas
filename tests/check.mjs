@@ -20,6 +20,27 @@ const {GMAPS_EMBED_KEY}=await import('../js/config.js');
 assert.equal(language(),'ja');
 const {parseTime,formatPace}=await import('../js/data.js');
 assert.equal(ROSTER.length,51);
+const {COMPETITIONS}=await import('../data/competition-schedule.js');
+const {athleteKey}=await import('../js/athlete-names.js');
+const {OFFICIAL_CLUB_ROSTER}=await import('../data/official-club-roster.js');
+const rosterKeys=new Set(OFFICIAL_CLUB_ROSTER.filter(row=>row.block==='長距離').map(row=>athleteKey(row.name)));
+const hakoneEntry=COMPETITIONS.find(meet=>meet.id==='hakone-2027');
+const hakoneAthletes=[
+ '工藤 慎作','小平 敦之','山﨑 一吹',
+ '大和田 春','瀬間 元輔','山口 竣平','吉倉 ナヤブ直希',
+ '鈴木 琉胤','多田 真','堀野 正太','山田 晃央',
+ '上杉 敦史','新妻 遼己','本田 桜二郎','増子 陽太','若狭 奏汰'
+];
+assert.equal(hakoneEntry.entryStatus,'entriesAnnounced');
+assert.equal(hakoneEntry.entryHeading,'scheduleRelayEntries');
+assert.equal(hakoneEntry.entrySource,'https://www.hakone-ekiden.jp/topics/bfa6ff6ccc5fbed411e4d5f8f04a8d45e32d7653.html');
+assert.equal(hakoneEntry.entries.length,1);
+assert.equal(hakoneEntry.entries[0].title,'scheduleTeamEntry');
+assert.equal(hakoneEntry.entries[0].published,'2026-12-10');
+assert.equal(hakoneEntry.entries[0].source,'https://www.hakone-ekiden.jp/_assets/2026/68fa4648555752ea477a8b3387d2a1dd30f01441.pdf');
+assert.deepEqual(hakoneEntry.entries[0].athletes,hakoneAthletes);
+assert.ok(hakoneAthletes.every(name=>rosterKeys.has(athleteKey(name))));
+assert.equal(hakoneAthletes[2].codePointAt(1),0xFA11);
 assert.equal(new Set(ROSTER.map(x=>x.name)).size,ROSTER.length);
 assert.equal(FEATURED.length,6);
 assert.ok(FEATURED.every(x=>ROSTER.some(a=>a.name===x)));
@@ -118,6 +139,8 @@ assert.match(GMAPS_EMBED_KEY,/^AIza[0-9A-Za-z_-]{20,}$/);
 assert.equal(streetViewEmbedUrl(panoSample),`https://www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(GMAPS_EMBED_KEY)}&location=35.217270,139.038400&heading=204&pitch=0&fov=90`);
 const appSource=readFileSync(join(dir,'js/app.js'),'utf8');
 assert.match(appSource,/function renderHomeCourseEntry/);
+assert.match(appSource,/2026-12-10.*第103回箱根駅伝のチームエントリー/);
+assert.match(appSource,/hakone-ekiden\.jp\/topics\/bfa6ff6ccc5fbed411e4d5f8f04a8d45e32d7653\.html/);
 assert.match(appSource,/cancelForumRender/);
 assert.match(appSource,/current==='forum'/);
 assert.doesNotMatch(appSource,/fan-board\.js/);
