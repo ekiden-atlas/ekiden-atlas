@@ -429,9 +429,12 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
       <text x="0" y="32" font-size="12.5" font-weight="700" fill="#4f3d42">${sampleLabel(stats.end)}m</text>
     </g>`;
 
-    // Peak callout ("最高点 8.4m") with vertical tick, avoiding start/finish labels
+    // Peak callout ("最高点 8.4m"; Hakone 5/6 also notes official Route 1 874m sign)
     const px=sx(peakPt.x),py=sy(peakPt.e);
-    const peakLabel=textLang==='ja'?`最高点 ${sampleLabel(peakPt.e)}m`:textLang==='zh'?`最高点 ${sampleLabel(peakPt.e)}m`:`最高點 ${sampleLabel(peakPt.e)}m`;
+    const isHakonePeak=data.id==='hak'&&peakPt.e>800;
+    const peakLabel=isHakonePeak
+      ?(textLang==='ja'?`最高地点 874m（推定 ${sampleLabel(peakPt.e)}m）`:textLang==='zh'?`最高点 874m（采样 ${sampleLabel(peakPt.e)}m）`:`最高點 874m（採樣 ${sampleLabel(peakPt.e)}m）`)
+      :(textLang==='ja'?`最高点 ${sampleLabel(peakPt.e)}m`:textLang==='zh'?`最高点 ${sampleLabel(peakPt.e)}m`:`最高點 ${sampleLabel(peakPt.e)}m`);
     const nearStart=px<m.l+140,nearEnd=px>W-m.r-140;
     let peakTextY=Math.max(24,py-26);
     if(nearStart&&peakTextY>stFlagTop-32)peakTextY=Math.max(24,stFlagTop-34);
@@ -446,10 +449,11 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
     // Obstacle boxes for 2D collision avoidance
     const startBox={x1:stX,y1:stFlagTop-24,x2:stTextX+170,y2:stFlagTop+40};
     const endBox={x1:enX-210,y1:enFlagTop-34,x2:enX+(isLastLeg?36:8),y2:enFlagTop+44};
+    const peakW=Math.max(128,peakLabel.length*13.5);
     const peakBox={
-      x1:peakAnchor==='start'?px-4:peakAnchor==='end'?px-128:px-66,
+      x1:peakAnchor==='start'?px-4:peakAnchor==='end'?px-peakW:px-peakW/2,
       y1:peakTextY-18,
-      x2:peakAnchor==='start'?px+128:peakAnchor==='end'?px+4:px+66,
+      x2:peakAnchor==='start'?px+peakW:peakAnchor==='end'?px+4:px+peakW/2,
       y2:peakTextY+12
     };
     const overlaps=(a,b)=>a.x1<b.x2&&a.x2>b.x1&&a.y1<b.y2&&a.y2>b.y1;
