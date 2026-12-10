@@ -324,4 +324,26 @@ for(const id of ['hak','izu','zen']){
 }
 console.log('PASS: ekiden course files, official distances, leg counts, localized leg text and Street View points.');
 
+const {EKIDEN_LANDMARKS}=await import('../data/ekiden-landmarks.js');
+const {existsSync}=await import('node:fs');
+let landmarkCount=0,artCount=0;
+for(const [raceId,expectedLegs] of [['izu',6],['zen',8],['hak',10]]){
+ const raceLandmarks=EKIDEN_LANDMARKS[raceId];
+ assert.ok(raceLandmarks,`${raceId} landmarks missing`);
+ for(let leg=1;leg<=expectedLegs;leg++){
+  const list=raceLandmarks[leg];
+  assert.ok(Array.isArray(list)&&list.length>=1,`${raceId} leg ${leg} landmarks missing`);
+  for(const lm of list){
+   landmarkCount++;
+   assert.ok(typeof lm.km==='number'&&Number.isFinite(lm.km)&&lm.km>0,`${raceId} leg ${leg} landmark km`);
+   for(const lang of ['ja','zh','zh-Hant'])assert.ok(typeof lm.label?.[lang]==='string'&&lm.label[lang].trim(),`${raceId} leg ${leg} landmark ${lang}`);
+   if(lm.art){
+    artCount++;
+    assert.ok(existsSync(new URL(`../assets/landmarks/${lm.art}`,import.meta.url)),`missing landmark art ${lm.art}`);
+   }
+  }
+ }
+}
+console.log(`PASS: ekiden landmarks (${landmarkCount} entries across 24 legs, ${artCount} watercolor vignette references verified).`);
+
 await import('./time-machine.mjs');

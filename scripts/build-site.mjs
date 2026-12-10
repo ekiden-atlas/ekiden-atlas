@@ -171,7 +171,7 @@ async function bundleScripts(versions){
   bundle:true,splitting:true,format:'esm',minify:true,target:'es2022',
   legalComments:'none',logLevel:'warning',
   // Only files fetched by URL at runtime need the map; module imports carry their key in the specifier.
-  define:{__ASSET_VERSIONS__:JSON.stringify(Object.fromEntries(Object.entries(versions).filter(([file])=>/^data\/.+\.json$|^js\/vendor\/.+\.js$/.test(file))))},
+  define:{__ASSET_VERSIONS__:JSON.stringify(Object.fromEntries(Object.entries(versions).filter(([file])=>/^data\/.+\.json$|^js\/vendor\/.+\.js$|^assets\/landmarks\/.+\.webp$/.test(file))))},
   plugins:[dataModules]
  });
 }

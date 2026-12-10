@@ -2,6 +2,7 @@ import {GMAPS_EMBED_KEY} from './config.js';
 import {language} from './i18n.js';
 import {versionedUrl} from './asset-version.js';
 import {canonicalAthleteName} from './athlete-names.js';
+import {EKIDEN_LANDMARKS} from '../data/ekiden-landmarks.js';
 // Ekiden course page module (vanilla ESM). Renders {hak|izu|zen} from data/ekiden-course-<id>.json.
 // Usage: const m=await import('./ekiden-course.js'); await m.renderEkidenCourse(el,{id:'hak',t,lang,base:'.'}); ... m.destroyEkidenCourse();
 const COLORS=['#c0392b','#e67e22','#c9a227','#2e8b57','#1f7a8c','#5b4bb7','#9b3f9b','#d6336c','#7a5230','#34495e'];
@@ -45,6 +46,11 @@ function courseDataUrl(id, base='.'){
   const root=new URL('../', import.meta.url);
   const url=new URL(`${base}/data/ekiden-course-${id}.json`, root);
   return versionedUrl(url,`data/ekiden-course-${id}.json`,import.meta.url).href;
+}
+function landmarkAssetUrl(file, base='.'){
+  const root=new URL('../', import.meta.url);
+  const url=new URL(`${base}/assets/landmarks/${file}`, root);
+  return versionedUrl(url,`assets/landmarks/${file}`,import.meta.url).href;
 }
 let leafletPromise=null;
 export function loadLeaflet(){
@@ -104,7 +110,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
    <div class="ec-controls">${hasDays?`<div class="ec-days" role="group"><button type="button" data-day="1" aria-pressed="${st.day===1?'true':'false'}">${E(tr('ecDay1'))}<small>${E(tr('ecDay1Date'))}</small></button><button type="button" data-day="2" aria-pressed="${st.day===2?'true':'false'}">${E(tr('ecDay2'))}<small>${E(tr('ecDay2Date'))}</small></button></div>`:''}
    <div class="ec-chips" role="group"></div></div>
    <div class="ec-grid"><section class="ec-mapbox"><div class="ec-map" role="application" aria-label="${E(tx(data.name))}"></div><div class="ec-msg" hidden></div></section><aside class="ec-panel" aria-live="polite"></aside></div>
-   <section class="ec-profile"><div class="ec-profile-head"><div class="ec-profile-titles"><h2 class="ec-prof-title"></h2><p class="ec-prof-sub"></p></div><button type="button" class="ec-prof-full" aria-pressed="true">${E(tr('ecFull'))}</button></div><div class="ec-prof-stats" hidden></div><div class="ec-svgwrap"><svg class="ec-svg" role="img" preserveAspectRatio="none"></svg><div class="ec-tip" hidden></div></div></section>
+   <section class="ec-profile"><div class="ec-profile-head"><div class="ec-profile-titles"><h2 class="ec-prof-title"></h2><p class="ec-prof-sub"></p></div><div class="ec-prof-right"><div class="ec-prof-stats" hidden></div><button type="button" class="ec-prof-full" aria-pressed="true">${E(tr('ecFull'))}</button></div></div><div class="ec-svgwrap"><svg class="ec-svg" role="img" preserveAspectRatio="none"></svg><div class="ec-tip" hidden></div></div></section>
    <section class="ec-sources"><h2>${E(tr('ecSources'))}</h2><ul>
     <li><a href="${E(data.official)}" target="_blank" rel="noopener">${E(tr('ecOfficial'))}</a>（${E(data.nameJa)}）</li>
     ${data.caveats.map(c=>`<li>${E(tx(c))}</li>`).join('')}
@@ -300,7 +306,9 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
     $('.ec-prof-full').setAttribute('aria-pressed',stats?'false':'true');
   }
   function drawFull(){
-    const ls=dayLegs(),W=1000,H=260,m={l:46,r:14,t:16,b:30};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const ls=dayLegs(),W=1000,H=260,m={l:46,r:14,t:16,b:30};
+    svg.setAttribute('preserveAspectRatio','none');
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     let off=0;const pts=[],bands=[];for(const l of ls){bands.push({leg:l.leg,x0:off,x1:off+l.km});for(const [d,e,lat,lon] of l.profile)pts.push({x:off+d,e,lat,lon,leg:l.leg});off+=l.km}
     const total=off,top=Math.max(...pts.map(p=>p.e)),emax=top>300?Math.ceil(top/100)*100+100:Math.max(40,Math.ceil(top/20)*20+20);
     const sx=x=>m.l+(x/total)*(W-m.l-m.r),sy=e=>H-m.b-(e/emax)*(H-m.t-m.b);geo={pts,total,sx,sy,W,H,m,leg:false};
@@ -318,43 +326,244 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
     $('.ec-prof-sub').textContent=`${ls[0].from}→${ls.at(-1).to} · ${total.toFixed(1)}km`;
     svg.setAttribute('aria-label',$('.ec-prof-title').textContent);
   }
+  function elevAt(pts,km){
+    if(!pts.length)return 0;
+    if(km<=pts[0].x)return pts[0].e;
+    if(km>=pts.at(-1).x)return pts.at(-1).e;
+    let lo=0,hi=pts.length-1;
+    while(hi-lo>1){const mid=(lo+hi)>>1;pts[mid].x<km?lo=mid:hi=mid}
+    const a=pts[lo],b=pts[hi],f=b.x>a.x?(km-a.x)/(b.x-a.x):0;
+    return a.e+(b.e-a.e)*f;
+  }
+  function shortStation(name){
+    const s=textLang==='zh'?(STATION_ZH[name]??name):name;
+    return s.length>15?s.slice(0,14)+'…':s;
+  }
   function drawLeg(l,stats){
-    const W=1000,H=340,m={l:96,r:18,t:20,b:38};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-    const {lo,hi}=legDomain(stats.min,stats.max),step=axisStep(hi-lo),ticks=axisTicks(lo,hi,step),total=l.km;
+    const W=1120,H=470,m={l:68,r:48,t:150,b:56};
+    svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const minAxis=stats.min>=0&&stats.min<=Math.max(12,(stats.max-stats.min)*0.35)?0:Math.floor(stats.min-Math.max(0.5,(stats.max-stats.min)*0.1));
+    const span=Math.max(stats.max-minAxis,2);
+    const hi=stats.max+span*0.14;
+    const lo=minAxis;
+    const step=axisStep(hi-lo),ticks=[lo,...axisTicks(lo,hi,step)];
+    const total=l.km;
     const pts=l.profile.map(([d,e,lat,lon])=>({x:d,e,lat,lon,leg:l.leg}));
     const sx=x=>m.l+(x/total)*(W-m.l-m.r),sy=e=>m.t+(hi-e)/(hi-lo)*(H-m.t-m.b);
     geo={pts,total,sx,sy,W,H,m,leg:true};
-    const c=col(l.leg),xs=kmTicks(total);
+    const c=col(l.leg),xs=kmTicks(total),gradId=`ec-wash-${data.id}-${l.leg}`;
     const d=pts.map((p,i)=>`${i?'L':'M'}${sx(p.x).toFixed(1)},${sy(p.e).toFixed(1)}`).join('');
-    let h=`<path d="${d}L${sx(pts.at(-1).x).toFixed(1)},${H-m.b}L${sx(pts[0].x).toFixed(1)},${H-m.b}Z" fill="${c}" opacity=".28"/>`;
-    for(const x of xs)h+=`<line x1="${sx(x).toFixed(1)}" x2="${sx(x).toFixed(1)}" y1="${m.t}" y2="${H-m.b}" stroke="#f3eaec"/>`;
-    for(const e of ticks){const y=sy(e);h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#cbbcc2"/><text x="${m.l-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" fill="#776a71">${altLabel(e,step)}m</text>`}
-    h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="#d9cdd1"/>`;
-    h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    xs.forEach((x,i)=>{h+=`<text x="${sx(x).toFixed(1)}" y="${H-12}" text-anchor="${i===0?'start':i===xs.length-1?'end':'middle'}" font-size="12" fill="#776a71">${sampleLabel(x)}${i===xs.length-1?'km':''}</text>`});
-    if(data.id==='hak'&&stats.max>800){const p=pts.find(q=>q.e===stats.max),right=sx(p.x)>W*.62,py=Math.max(16,sy(p.e)-16);h+=`<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.e).toFixed(1)}" r="4.5" fill="#d4ad78" stroke="#59162c" stroke-width="2"/><text x="${(sx(p.x)+(right?-12:12)).toFixed(1)}" y="${py.toFixed(1)}" text-anchor="${right?'end':'start'}" font-size="13" font-weight="700" fill="#59162c">${E(tr('ecTop',{e:Math.round(stats.max)}))}</text>`}
-    h+=`<line class="ec-cur" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="#59162c" stroke-width="1.5" visibility="hidden"/><circle class="ec-dot" r="5" fill="#d4ad78" stroke="#59162c" stroke-width="2.5" visibility="hidden"/>`;
+    const peakPt=pts.reduce((best,p)=>p.e>best.e?p:best,pts[0]);
+    const startPt=pts[0],endPt=pts.at(-1);
+
+    let h=`<defs>
+      <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${c}" stop-opacity=".36"/>
+        <stop offset="55%" stop-color="${c}" stop-opacity=".19"/>
+        <stop offset="100%" stop-color="${c}" stop-opacity=".07"/>
+      </linearGradient>
+    </defs>`;
+
+    // Soft horizontal & vertical paper gridlines
+    for(const e of ticks){
+      const y=sy(e);
+      h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${e===lo?'#6e5f59':'#dfd5cb'}" stroke-width="${e===lo?1.5:1}"/>`;
+      h+=`<text x="${m.l-10}" y="${(y+4.5).toFixed(1)}" text-anchor="end" font-size="13.5" font-weight="600" fill="#4f4045">${altLabel(e,step)}m</text>`;
+    }
+    for(const x of xs){
+      const gx=sx(x);
+      if(x>0&&x<total)h+=`<line x1="${gx.toFixed(1)}" x2="${gx.toFixed(1)}" y1="${m.t-14}" y2="${H-m.b}" stroke="#e7ded4" stroke-width="1"/>`;
+    }
+    // Warm-ink Y axis
+    h+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t-18}" y2="${H-m.b}" stroke="#6e5f59" stroke-width="1.5"/>`;
+
+    // Watercolor wash fill + crisp elevation curve in the leg's original color
+    h+=`<path d="${d}L${sx(endPt.x).toFixed(1)},${(H-m.b).toFixed(1)}L${sx(startPt.x).toFixed(1)},${(H-m.b).toFixed(1)}Z" fill="url(#${gradId})"/>`;
+    h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+    // X-axis distance ticks
+    xs.forEach((x,i)=>{
+      h+=`<text x="${sx(x).toFixed(1)}" y="${H-22}" text-anchor="${i===0?'start':i===xs.length-1?'end':'middle'}" font-size="13.5" font-weight="600" fill="#4f4045">${sampleLabel(x)}${i===xs.length-1?'km':''}</text>`;
+    });
+
+    // Hand-drawn Start Pennant Flag (left)
+    const stX=sx(startPt.x),stY=sy(startPt.e);
+    const stFlagTop=Math.max(m.t+22,Math.min(H-m.b-95,stY-78));
+    h+=`<circle cx="${stX.toFixed(1)}" cy="${stY.toFixed(1)}" r="4.8" fill="${c}" stroke="#faf6f0" stroke-width="1.8"/>`;
+    h+=`<line x1="${stX.toFixed(1)}" y1="${(stY-5).toFixed(1)}" x2="${(stX+18).toFixed(1)}" y2="${(stFlagTop+4).toFixed(1)}" stroke="#5e4b45" stroke-width="1.5"/>`;
+    h+=`<g transform="translate(${(stX+12).toFixed(1)},${(stFlagTop-18).toFixed(1)})">
+      <line x1="6" y1="22" x2="1" y2="2" stroke="#59162c" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M1,2 L24,6 L4,16 Z" fill="#8b4d5a" fill-opacity=".82" stroke="#59162c" stroke-width="1.3" stroke-linejoin="round"/>
+    </g>`;
+    const startWord=textLang==='ja'?'スタート':textLang==='zh'?'起点':'起點';
+    h+=`<g transform="translate(${(stX+42).toFixed(1)},${(stFlagTop-6).toFixed(1)})">
+      <text x="0" y="0" font-size="14" font-weight="750" fill="#59162c">${E(startWord)}</text>
+      <text x="0" y="16" font-size="11.5" font-weight="600" fill="#3e2d32">${E(shortStation(l.from))}</text>
+      <text x="0" y="32" font-size="12.5" font-weight="700" fill="#4f3d42">${sampleLabel(stats.start)}m</text>
+    </g>`;
+
+    // Hand-drawn Finish Checkered Flag (right)
+    const enX=sx(endPt.x),enY=sy(endPt.e);
+    const enFlagTop=Math.max(m.t+24,Math.min(H-m.b-72,enY-54));
+    h+=`<circle cx="${enX.toFixed(1)}" cy="${enY.toFixed(1)}" r="4.8" fill="${c}" stroke="#faf6f0" stroke-width="1.8"/>`;
+    h+=`<g transform="translate(${(enX+3).toFixed(1)},${(enFlagTop+2).toFixed(1)})">
+      <line x1="0" y1="44" x2="8" y2="6" stroke="#59162c" stroke-width="1.8" stroke-linecap="round"/>
+      <g transform="translate(8,4) rotate(12)">
+        <rect x="0" y="0" width="24" height="15" rx="1.5" fill="#faf6f0" stroke="#59162c" stroke-width="1.2"/>
+        <rect x="0" y="0" width="6" height="5" fill="#4e3d3a"/><rect x="12" y="0" width="6" height="5" fill="#4e3d3a"/>
+        <rect x="6" y="5" width="6" height="5" fill="#4e3d3a"/><rect x="18" y="5" width="6" height="5" fill="#4e3d3a"/>
+        <rect x="0" y="10" width="6" height="5" fill="#4e3d3a"/><rect x="12" y="10" width="6" height="5" fill="#4e3d3a"/>
+      </g>
+    </g>`;
+    const endWord=textLang==='ja'?'フィニッシュ':textLang==='zh'?'终点':'終點';
+    h+=`<g transform="translate(${(enX-8).toFixed(1)},${(enFlagTop-16).toFixed(1)})" text-anchor="end">
+      <text x="0" y="0" font-size="14" font-weight="750" fill="#59162c">${E(endWord)}</text>
+      <text x="0" y="16" font-size="11.5" font-weight="600" fill="#3e2d32">${E(shortStation(l.to))}</text>
+      <text x="0" y="32" font-size="12.5" font-weight="700" fill="#4f3d42">${sampleLabel(stats.end)}m</text>
+    </g>`;
+
+    // Peak callout ("最高点 8.4m") with vertical tick, avoiding start/finish flags
+    const px=sx(peakPt.x),py=sy(peakPt.e);
+    const peakLabel=textLang==='ja'?`最高点 ${sampleLabel(peakPt.e)}m`:textLang==='zh'?`最高点 ${sampleLabel(peakPt.e)}m`:`最高點 ${sampleLabel(peakPt.e)}m`;
+    const nearStart=px<m.l+140,nearEnd=px>W-m.r-140;
+    let peakTextY=Math.max(24,py-26);
+    if(nearStart&&peakTextY>stFlagTop-32)peakTextY=Math.max(24,stFlagTop-34);
+    if(nearEnd&&peakTextY>enFlagTop-36)peakTextY=Math.max(24,enFlagTop-38);
+    const peakAnchor=nearStart?'start':nearEnd?'end':'middle';
+    const peakLineEndY=nearStart&&py>stFlagTop-20?stFlagTop-22:nearEnd&&py>enFlagTop-20?enFlagTop-26:py-5;
+    if(peakLineEndY>peakTextY+8){
+      h+=`<line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${(peakTextY+6).toFixed(1)}" y2="${peakLineEndY.toFixed(1)}" stroke="#5c4b4f" stroke-width="1.2"/>`;
+    }
+    h+=`<text x="${px.toFixed(1)}" y="${peakTextY.toFixed(1)}" text-anchor="${peakAnchor}" font-size="14" font-weight="700" fill="#3a252c">${E(peakLabel)}</text>`;
+
+    // Obstacle boxes for 2D collision avoidance
+    const startBox={x1:stX,y1:stFlagTop-24,x2:stX+210,y2:stFlagTop+40};
+    const endBox={x1:enX-210,y1:enFlagTop-34,x2:enX+36,y2:enFlagTop+44};
+    const peakBox={
+      x1:peakAnchor==='start'?px-4:peakAnchor==='end'?px-128:px-66,
+      y1:peakTextY-18,
+      x2:peakAnchor==='start'?px+128:peakAnchor==='end'?px+4:px+66,
+      y2:peakTextY+12
+    };
+    const overlaps=(a,b)=>a.x1<b.x2&&a.x2>b.x1&&a.y1<b.y2&&a.y2>b.y1;
+    const windowMaxE=(centerX,halfW)=>{
+      let maxE=-Infinity;
+      for(const p of pts){
+        const x=sx(p.x);
+        if(x>=centerX-halfW&&x<=centerX+halfW&&p.e>maxE)maxE=p.e;
+      }
+      return maxE>-Infinity?maxE:elevAt(pts,total*0.5);
+    };
+
+    // Curated Landmarks (hand-drawn watercolor vignettes + trilingual captions)
+    const landmarks=EKIDEN_LANDMARKS[data.id]?.[l.leg]||[];
+    const imgW=152,imgH=110;
+    const placed=[];
+    for(const lm of landmarks){
+      const rawX=sx(Math.min(total*0.92,Math.max(total*0.08,lm.km)));
+      let cx=Math.min(W-m.r-92,Math.max(m.l+112,rawX));
+      const labelMain=tx(lm.label);
+      const labelSub=lm.sub?tx(lm.sub):'';
+
+      if(lm.art){
+        const imgHref=landmarkAssetUrl(lm.art,base);
+        const blockH=imgH+(labelSub?38:22);
+        const calcTopY=x=>{
+          const wCurveY=sy(windowMaxE(x,imgW*0.5+10));
+          return Math.max(8,Math.min(wCurveY-blockH-14,m.t-34));
+        };
+        let topY=calcTopY(cx);
+        const boxFor=(x,y)=>({x1:x-imgW*0.48,y1:y-4,x2:x+imgW*0.48,y2:y+blockH+4});
+        if(overlaps(boxFor(cx,topY),startBox)){
+          cx=Math.max(cx,startBox.x2+imgW*0.5+12);
+          topY=calcTopY(cx);
+        }
+        if(overlaps(boxFor(cx,topY),endBox)){
+          cx=Math.min(cx,endBox.x1-imgW*0.5-12);
+          topY=calcTopY(cx);
+        }
+        if(overlaps(boxFor(cx,topY),peakBox)){
+          cx=cx>=px?Math.min(W-m.r-92,peakBox.x2+imgW*0.48+10):Math.max(m.l+112,peakBox.x1-imgW*0.48-10);
+          topY=calcTopY(cx);
+        }
+        // Prevent horizontal collisions between neighboring vignettes
+        for(const prev of placed){
+          if(Math.abs(cx-prev.cx)<174){
+            const tryRight=prev.cx+178;
+            if(tryRight<=endBox.x1-imgW*0.5-8||!overlaps(boxFor(tryRight,calcTopY(tryRight)),endBox)){
+              cx=Math.min(W-m.r-92,tryRight);
+            }else{
+              cx=Math.max(m.l+112,prev.cx-178);
+            }
+            topY=calcTopY(cx);
+          }
+        }
+        placed.push({cx,topY});
+        if(lm.pointAtPeak&&Math.abs(cx-px)>40){
+          const ax1=cx-imgW*0.46,ay1=topY+imgH*0.58;
+          const ax2=px+9,ay2=py+8;
+          const midX=(ax1+ax2)/2,midY=Math.min(ay1,ay2)-12;
+          h+=`<path d="M${ax1.toFixed(1)},${ay1.toFixed(1)} Q${midX.toFixed(1)},${midY.toFixed(1)} ${ax2.toFixed(1)},${ay2.toFixed(1)}" fill="none" stroke="#5a494d" stroke-width="1.3"/>`;
+          h+=`<path d="M${(ax2+5).toFixed(1)},${(ay2-4).toFixed(1)} L${ax2.toFixed(1)},${ay2.toFixed(1)} L${(ax2+6).toFixed(1)},${(ay2+3).toFixed(1)}" fill="none" stroke="#5a494d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        h+=`<g class="ec-landmark">
+          <image href="${E(imgHref)}" x="${(cx-imgW/2).toFixed(1)}" y="${topY.toFixed(1)}" width="${imgW}" height="${imgH}" preserveAspectRatio="xMidYMid meet"/>
+          <text x="${cx.toFixed(1)}" y="${(topY+imgH+16).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2e1f24">${E(labelMain)}</text>
+          ${labelSub?`<text x="${cx.toFixed(1)}" y="${(topY+imgH+33).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#503f44">${E(labelSub)}</text>`:''}
+        </g>`;
+      }else{
+        // Minimal washi-ink landmark pin for legs awaiting bespoke watercolor art
+        const curveY=sy(windowMaxE(cx,40));
+        let pinY=Math.max(46,Math.min(curveY-30,H-m.b-60));
+        const pinBox=x=>({x1:x-72,y1:pinY-18,x2:x+72,y2:pinY+12});
+        if(overlaps(pinBox(cx),startBox))cx=Math.max(cx,startBox.x2+76);
+        if(overlaps(pinBox(cx),endBox))cx=Math.min(cx,endBox.x1-76);
+        for(const prev of placed){
+          if(Math.abs(cx-prev.cx)<152)cx=Math.min(W-m.r-92,prev.cx+156);
+        }
+        placed.push({cx,topY:pinY});
+        h+=`<g class="ec-landmark ec-landmark--pin">
+          <line x1="${rawX.toFixed(1)}" y1="${(sy(elevAt(pts,lm.km))-4).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(pinY+8).toFixed(1)}" stroke="#8d7870" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle cx="${rawX.toFixed(1)}" cy="${sy(elevAt(pts,lm.km)).toFixed(1)}" r="3.8" fill="#d4ad78" stroke="#59162c" stroke-width="1.5"/>
+          <rect x="${(cx-68).toFixed(1)}" y="${(pinY-15).toFixed(1)}" width="136" height="24" rx="12" fill="#f7f0e6" stroke="#cbbba8" stroke-width="1.1"/>
+          <text x="${cx.toFixed(1)}" y="${(pinY+1).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="650" fill="#3a252c">${E(labelMain)}</text>
+        </g>`;
+      }
+    }
+
+    // Interactive hover cursor & dot (synced with Leaflet map)
+    h+=`<line class="ec-cur" x1="0" x2="0" y1="${m.t-18}" y2="${H-m.b}" stroke="#59162c" stroke-width="1.5" visibility="hidden"/><circle class="ec-dot" r="5.5" fill="#d4ad78" stroke="#59162c" stroke-width="2.5" visibility="hidden"/>`;
     svg.innerHTML=h;svg.dataset.profile='leg';svg.dataset.lo=String(lo);svg.dataset.hi=String(hi);
     $('.ec-profile').classList.add('is-leg');
-    $('.ec-prof-title').textContent=`${tr('ecProfile')} · ${tr('ecLeg',{leg:l.leg})}`;
-    $('.ec-prof-sub').textContent=`${l.from}→${l.to} · ${sampleLabel(l.km)} km`;
-    svg.setAttribute('aria-label',`${tr('ecProfile')} ${tr('ecLeg',{leg:l.leg})} ${l.from}→${l.to}`);
-    const rows=[[tr('ecStartE'),sampleLabel(stats.start)],[tr('ecEndE'),sampleLabel(stats.end)],[tr('ecGain'),String(Math.round(stats.gain))],[tr('ecLoss'),String(Math.round(stats.loss))]];
-    const box=$('.ec-prof-stats');box.hidden=false;box.innerHTML=rows.map(([name,value])=>`<div><small>${E(name)}</small><strong>${E(value)} m</strong></div>`).join('');
-    requestAnimationFrame(()=>{if(current===st)fitLegLabels()});
+
+    // Reference-style header: Waseda-wine serif title + subtitle + hand-drawn framed summary card
+    const raceTitle=tx(data.name);
+    const legTitle=tr('ecLeg',{leg:l.leg});
+    $('.ec-prof-title').textContent=`${raceTitle} ${legTitle} ${sampleLabel(l.km)}km`;
+    const fromLabel=textLang==='zh'?(STATION_ZH[l.from]??l.from):l.from;
+    const toLabel=textLang==='zh'?(STATION_ZH[l.to]??l.to):l.to;
+    $('.ec-prof-sub').textContent=`${tr('ecProfile')}・${legTitle}（${fromLabel} → ${toLabel}）`;
+    svg.setAttribute('aria-label',`${raceTitle} ${legTitle} ${fromLabel}→${toLabel}`);
+
+    const upLabel=textLang==='ja'?'上り':textLang==='zh'?'爬升':'爬升';
+    const downLabel=textLang==='ja'?'下り':textLang==='zh'?'下降':'下降';
+    const box=$('.ec-prof-stats');
+    box.hidden=false;
+    box.innerHTML=`<div class="ec-prof-card">
+      <div class="ec-prof-card-top">${E(legTitle)} ${E(sampleLabel(l.km))} km</div>
+      <div class="ec-prof-card-mid">${E(upLabel)} ${Math.round(stats.gain)}m / ${E(downLabel)} ${Math.round(stats.loss)}m</div>
+      <div class="ec-prof-card-bot"><span>${E(startWord)}: ${E(sampleLabel(stats.start))} m</span><span class="ec-prof-sep" aria-hidden="true">|</span><span>${E(endWord)}: ${E(sampleLabel(stats.end))} m</span></div>
+    </div>`;
   }
   function fitLegLabels(){
-    if(svg.dataset.profile!=='leg')return;
-    const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;
-    if(!r.width||!r.height||!vb.width||!vb.height)return;
-    const fix=(r.height/vb.height)/(r.width/vb.width);
-    svg.querySelectorAll('text').forEach(t=>{const x=+t.getAttribute('x')||0,y=+t.getAttribute('y')||0;t.setAttribute('transform',`translate(${x} ${y}) scale(${fix.toFixed(4)} 1) translate(${-x} ${-y})`)});
+    // Leg profiles now use preserveAspectRatio="xMidYMid meet", so labels & illustrations never distort.
   }
   function at(cx){const r=svg.getBoundingClientRect(),vx=(cx-r.left)/r.width*geo.W;const x=Math.min(geo.total,Math.max(0,(vx-geo.m.l)/(geo.W-geo.m.l-geo.m.r)*geo.total));
     let lo=0,hi=geo.pts.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;geo.pts[mid].x<x?lo=mid:hi=mid}const a=geo.pts[lo],b=geo.pts[hi],f=b.x>a.x?Math.min(1,Math.max(0,(x-a.x)/(b.x-a.x))):0;
     return {x,e:a.e+(b.e-a.e)*f,lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f,leg:f>.5?b.leg:a.leg,r}}
   function hover(cx){const p=at(cx),X=geo.sx(p.x),Y=geo.sy(p.e);const c=svg.querySelector('.ec-cur'),d=svg.querySelector('.ec-dot');c.setAttribute('x1',X);c.setAttribute('x2',X);c.setAttribute('visibility','visible');d.setAttribute('cx',X);d.setAttribute('cy',Y);d.setAttribute('visibility','visible');
-    const tip=$('.ec-tip'),sc=p.r.width/geo.W;tip.hidden=false;tip.style.left=X*sc+'px';tip.style.top=Y*(p.r.height/(geo.H||260))+'px';tip.textContent=`${tr('ecLeg',{leg:p.leg})} · ${p.x.toFixed(1)}km · ${geo.leg?sampleLabel(p.e):Math.round(p.e)}m`;if(current===st&&st.pin){try{st.pin.setLatLng([p.lat,p.lon]);st.pin.setOpacity(1)}catch{}}}
+    const tip=$('.ec-tip'),scX=p.r.width/geo.W,scY=p.r.height/geo.H;tip.hidden=false;tip.style.left=X*scX+'px';tip.style.top=Y*scY+'px';tip.textContent=`${tr('ecLeg',{leg:p.leg})} · ${p.x.toFixed(1)}km · ${geo.leg?sampleLabel(p.e):Math.round(p.e)}m`;if(current===st&&st.pin){try{st.pin.setLatLng([p.lat,p.lon]);st.pin.setOpacity(1)}catch{}}}
   function leave(){svg.querySelector('.ec-cur')?.setAttribute('visibility','hidden');svg.querySelector('.ec-dot')?.setAttribute('visibility','hidden');$('.ec-tip').hidden=true;st.pin?.setOpacity(0)}
   svg.addEventListener('pointermove',e=>hover(e.clientX),sig);
   svg.addEventListener('pointerdown',e=>{hover(e.clientX)},sig);
