@@ -201,13 +201,13 @@ function competitionAthlete(name){
  const match=athlete(name) || athletes().find(row=>athleteKey(row.name)===athleteKey(name));
  return match?`<a href="#athletes?name=${encodeURIComponent(match.name)}">${E(officialAthleteName(name))}</a>`:E(officialAthleteName(name));
 }
-// School year on an entry list. Uses the roster grade already shown on the athlete page.
-// Hakone's 2026-12-10 team sheet matches these grades; the same school year covers the other lists.
+// School year on an entry list only. Athlete pages keep first/second/third/fourth.
+// Hakone's 2026-12-10 team sheet matches these roster grades.
 function entryAthleteGradeLabel(name){
  const match=athlete(name)||athletes().find(row=>athleteKey(row.name)===athleteKey(name));
  const grade=Number(match?.grade);
  if(!Number.isInteger(grade)||grade<1||grade>6)return '';
- return gradeName(grade);
+ return t('scheduleEntryYear',{year:grade});
 }
 function entryAthleteItem(name,prefix=''){
  const grade=entryAthleteGradeLabel(name);

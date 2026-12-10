@@ -57,11 +57,12 @@ for(const meet of COMPETITIONS){
   }
  }
 }
+for(const lang of ['ja','zh','zh-Hant']){
+ setLanguage(lang);
+ for(const year of [1,2,3,4])assert.equal(t('scheduleEntryYear',{year}),`${year}年`,lang);
+}
 setLanguage('ja');
 assert.equal(t('first'),'1年');
-assert.equal(t('second'),'2年');
-assert.equal(t('third'),'3年');
-assert.equal(t('fourth'),'4年');
 setLanguage('zh');
 assert.equal(t('first'),'一年级');
 assert.equal(t('fourth'),'四年级');
@@ -168,6 +169,7 @@ assert.equal(streetViewEmbedUrl(panoSample),`https://www.google.com/maps/embed/v
 const appSource=readFileSync(join(dir,'js/app.js'),'utf8');
 assert.match(appSource,/function renderHomeCourseEntry/);
 assert.match(appSource,/schedule-athlete-grade/);
+assert.match(appSource,/function entryAthleteGradeLabel\(name\)\{[\s\S]*?return t\('scheduleEntryYear',\{year:grade\}\);\n\}/);
 assert.match(appSource,/entryAthleteItem\(name,entry\.orderedLegs/);
 assert.match(appSource,/2026-12-10.*第103回箱根駅伝のチームエントリー/);
 assert.match(appSource,/hakone-ekiden\.jp\/topics\/bfa6ff6ccc5fbed411e4d5f8f04a8d45e32d7653\.html/);
