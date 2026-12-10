@@ -55,7 +55,8 @@ export const COMPETITIONS = [
     entrySource:'https://www.hakone-ekiden.jp/topics/bfa6ff6ccc5fbed411e4d5f8f04a8d45e32d7653.html',
     entryHeading:'scheduleRelayEntries',
     // Official チームエントリー published 2026-12-10. Names and order follow that sheet
-    // (4年, then 3年, 2年, 1年). 小平 敦之 is marked 駅伝主将 there.
+    // (4年, then 3年, 2年, 1年). The year beside each name is the roster grade, which
+    // matches this sheet. 小平 敦之 is marked 駅伝主将 there.
     entries:[{
       title:'scheduleTeamEntry', published:'2026-12-10',
       source:'https://www.hakone-ekiden.jp/_assets/2026/68fa4648555752ea477a8b3387d2a1dd30f01441.pdf',

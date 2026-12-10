@@ -182,7 +182,9 @@
 .schedule-list .card-top { flex-wrap: wrap; }
 .schedule-list .result-card h3 { margin-top: 12px; }
 .schedule-past, .schedule-detail > section + section { margin-top: 32px; }
-.schedule-athletes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 24px; padding-inline-start: 20px; }
+.schedule-athletes { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 10px 24px; padding-inline-start: 20px; }
+.schedule-athletes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.schedule-athlete-grade { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .schedule-entry + .schedule-entry { margin-top: 16px; }
 .schedule-detail a { color: var(--wine); text-decoration: underline; }
 

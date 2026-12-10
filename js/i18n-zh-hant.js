@@ -300,6 +300,7 @@ export default {
   "scheduleEntryPublished": "{date} 公佈",
   "scheduleEntryLeg": "第 {leg} 棒",
   "scheduleEntryReserves": "替補",
+  "scheduleEntryYear": "{year}年",
   "scheduleEntriesAwaiting": "本站暫未收錄該場出場名單。",
   "scheduleEntriesUnarchived": "本站暫未收錄賽前名單，可查看下方實際參賽成績。",
   "scheduleStartTime": "{time} 開跑（日本時間）",

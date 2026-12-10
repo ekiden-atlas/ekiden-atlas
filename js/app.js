@@ -201,6 +201,18 @@ function competitionAthlete(name){
  const match=athlete(name) || athletes().find(row=>athleteKey(row.name)===athleteKey(name));
  return match?`<a href="#athletes?name=${encodeURIComponent(match.name)}">${E(officialAthleteName(name))}</a>`:E(officialAthleteName(name));
 }
+// School year on an entry list only. Athlete pages keep first/second/third/fourth.
+// Hakone's 2026-12-10 team sheet matches these roster grades.
+function entryAthleteGradeLabel(name){
+ const match=athlete(name)||athletes().find(row=>athleteKey(row.name)===athleteKey(name));
+ const grade=Number(match?.grade);
+ if(!Number.isInteger(grade)||grade<1||grade>6)return '';
+ return t('scheduleEntryYear',{year:grade});
+}
+function entryAthleteItem(name,prefix=''){
+ const grade=entryAthleteGradeLabel(name);
+ return `<li>${prefix}${grade?`<span class="schedule-athlete-grade">${E(grade)}</span>`:''}${competitionAthlete(name)}${ekidenRoleBadge(name)}</li>`;
+}
 const clubNews=[
  {competition:'hakone-2027',date:'2026-12-10',title:['第103届箱根驿传公布队伍注册名单','第103屆箱根驛傳公布隊伍註冊名單','第103回箱根駅伝のチームエントリー'],publisher:'箱根駅伝公式サイト',url:'https://www.hakone-ekiden.jp/topics/bfa6ff6ccc5fbed411e4d5f8f04a8d45e32d7653.html'},
  {competition:'nittai-334',date:'2026-11-28',title:['第334回日体大长距离赛早稻田成绩','第334回日體大長距離賽早稻田成績','第334回日体大長距離競技会の早稲田の結果'],publisher:'早稲田大学競走部',url:'https://waseda-ac.jp/competition/detail/1079'},
@@ -237,9 +249,9 @@ function renderCompetitionDetail(meet,month){
  ${meet.entries.map(entry=>`<article class="card schedule-entry"><h3>${E(entry.title?t(entry.title,{count:entry.athletes.length+(entry.reserves?.length||0)}):recordLabel(entry.event))}</h3>
  ${entry.published?`<p>${E(t('scheduleEntryPublished',{date:entry.published}))} · ${sourceLink(entry.source)}</p>`:''}
  ${entry.start?`<p>${E(t('scheduleStartTime',{time:entry.start}))}</p>`:''}
- <ul class="schedule-athletes">${entry.athletes.map((name,index)=>`<li>${entry.orderedLegs?`${E(t('scheduleEntryLeg',{leg:index+1}))} · `:''}${competitionAthlete(name)}${ekidenRoleBadge(name)}</li>`).join('')}</ul>
+ <ul class="schedule-athletes">${entry.athletes.map((name,index)=>entryAthleteItem(name,entry.orderedLegs?`${E(t('scheduleEntryLeg',{leg:index+1}))} · `:'')).join('')}</ul>
  ${entry.reserves?.length?`<h4>${E(t('scheduleEntryReserves'))}</h4>
- <ul class="schedule-athletes">${entry.reserves.map(name=>`<li>${competitionAthlete(name)}</li>`).join('')}</ul>`:''}</article>`).join('')}`
+ <ul class="schedule-athletes">${entry.reserves.map(name=>entryAthleteItem(name)).join('')}</ul>`:''}</article>`).join('')}`
  :`<p>${E(t(marks.length?'scheduleEntriesUnarchived':'scheduleEntriesAwaiting'))}</p>`}</section>
  <section aria-labelledby="schedule-results-title"><div class="section-head"><h2 id="schedule-results-title">${E(t('scheduleResults'))}</h2>
  ${meet.relay?`<a class="btn btn-sm" href="${raceArchiveLink(meet.race,meet.relay.year)}">${E(t('navEkiden'))} →</a>`:''}</div>
