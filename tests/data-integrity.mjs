@@ -321,8 +321,15 @@ for(const id of ['hak','izu','zen']){
   });
   for(let i=1;i<along.length;i++)assert.ok(along[i]-along[i-1]>=300,`${id} leg ${leg.leg} streetview spacing`);
  }
+ // Each relay is one elevation: the previous leg's last sample and the next leg's first sample match,
+ // including Hakone 5区 end / 6区 start at 芦ノ湖.
+ for(let i=1;i<course.legs.length;i++){
+  const prev=course.legs[i-1],next=course.legs[i];
+  const end=prev.profile.at(-1),start=next.profile[0];
+  assert.equal(start[1],end[1],`${id} ${prev.leg}→${next.leg} ${prev.to} elevation ${end[1]} vs ${start[1]}`);
+ }
 }
-console.log('PASS: ekiden course files, official distances, leg counts, localized leg text and Street View points.');
+console.log('PASS: ekiden course files, official distances, leg counts, localized leg text, Street View points and relay elevations.');
 
 const {EKIDEN_LANDMARKS}=await import('../data/ekiden-landmarks.js');
 const {existsSync}=await import('node:fs');
