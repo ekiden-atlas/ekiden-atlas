@@ -82,12 +82,14 @@ export const EKIDEN_LANDMARKS = {
       { km: 16.2, art: 'hakone_rokugo_bridge.webp', label: { ja: '酒匂橋・小田原', zh: '酒匂桥·小田原', 'zh-Hant': '酒匂橋・小田原' } }
     ],
     5: [
-      { km: 5.2, art: 'hakone_kanrei_domon.webp', label: { ja: '箱根湯本・函嶺洞門', zh: '箱根汤本·函岭洞门', 'zh-Hant': '箱根湯本・函嶺洞門' } },
-      { km: 14.8, art: 'hakone_peak_torii.webp', label: { ja: '国道1号最高地点・芦ノ湖', zh: '国道1号最高点·芦之湖', 'zh-Hant': '國道1號最高點・蘆之湖' } }
+      { km: 4.4, art: 'hakone_kanrei_domon.webp', label: { ja: '箱根湯本・函嶺洞門', zh: '箱根汤本·函岭洞门', 'zh-Hant': '箱根湯本・函嶺洞門' } },
+      { km: 8.4, art: 'hakone_ohiradai.webp', label: { ja: '大平台ヘアピン', zh: '大平台发夹弯', 'zh-Hant': '大平台髮夾彎' } },
+      { km: 14.4, art: 'hakone_peak_torii.webp', label: { ja: '国道1号最高地点・芦ノ湖', zh: '国道1号最高点·芦之湖', 'zh-Hant': '國道1號最高點・蘆之湖' } }
     ],
     6: [
-      { km: 5.2, art: 'hakone_peak_torii.webp', label: { ja: '国道1号最高地点・芦ノ湖', zh: '国道1号最高点·芦之湖', 'zh-Hant': '國道1號最高點・蘆之湖' } },
-      { km: 15.0, art: 'hakone_kanrei_domon.webp', label: { ja: '函嶺洞門・箱根湯本', zh: '函岭洞门·箱根汤本', 'zh-Hant': '函嶺洞門・箱根湯本' } }
+      { km: 5.0, art: 'hakone_peak_torii.webp', label: { ja: '国道1号最高地点・芦ノ湖', zh: '国道1号最高点·芦之湖', 'zh-Hant': '國道1號最高點・蘆之湖' } },
+      { km: 12.0, art: 'hakone_ohiradai.webp', label: { ja: '大平台ヘアピン', zh: '大平台发夹弯', 'zh-Hant': '大平台髮夾彎' } },
+      { km: 16.2, art: 'hakone_kanrei_domon.webp', label: { ja: '函嶺洞門・箱根湯本', zh: '函岭洞门·箱根汤本', 'zh-Hant': '函嶺洞門・箱根湯本' } }
     ],
     7: [
       { km: 6.2, art: 'hakone_rokugo_bridge.webp', label: { ja: '酒匂橋・国府津', zh: '酒匂桥·国府津', 'zh-Hant': '酒匂橋・國府津' } },
