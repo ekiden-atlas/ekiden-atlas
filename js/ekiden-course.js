@@ -6,6 +6,19 @@ import {EKIDEN_LANDMARKS} from '../data/ekiden-landmarks.js';
 // Ekiden course page module (vanilla ESM). Renders {hak|izu|zen} from data/ekiden-course-<id>.json.
 // Usage: const m=await import('./ekiden-course.js'); await m.renderEkidenCourse(el,{id:'hak',t,lang,base:'.'}); ... m.destroyEkidenCourse();
 const COLORS=['#c0392b','#e67e22','#c9a227','#2e8b57','#1f7a8c','#5b4bb7','#9b3f9b','#d6336c','#7a5230','#34495e'];
+// Muted Japanese watercolor pigment tones (和色・淡彩) for hand-drawn leg elevation cards
+const SKETCH_COLORS=[
+  {stroke:'#8c4a49',wash:'#b3706b'}, // 1区 蘇芳茶
+  {stroke:'#9a6443',wash:'#c18d67'}, // 2区 柿渋
+  {stroke:'#8c733d',wash:'#b59d65'}, // 3区 朽葉
+  {stroke:'#4e7560',wash:'#799e89'}, // 4区 若竹
+  {stroke:'#476d74',wash:'#73979d'}, // 5区 浅葱鼠
+  {stroke:'#5d5782',wash:'#8983ac'}, // 6区 藤鼠
+  {stroke:'#785272',wash:'#a17c9b'}, // 7区 葡萄鼠
+  {stroke:'#8c4d5e',wash:'#b67988'}, // 8区 梅鼠（早稲田淡紅）
+  {stroke:'#725742',wash:'#9d816a'}, // 9区 焦茶
+  {stroke:'#4b5b6d',wash:'#77879a'}  // 10区 藍鉄
+];
 const STATION_ZH={
   '大手町':'大手町','鶴見':'鹤见','戸塚':'户塚','平塚':'平塚','小田原':'小田原','芦ノ湖':'芦之湖',
   '出雲大社正面鳥居前':'出云大社正门鸟居前',
@@ -352,46 +365,69 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
     const pts=l.profile.map(([d,e,lat,lon])=>({x:d,e,lat,lon,leg:l.leg}));
     const sx=x=>m.l+(x/total)*(W-m.l-m.r),sy=e=>m.t+(hi-e)/(hi-lo)*(H-m.t-m.b);
     geo={pts,total,sx,sy,W,H,m,leg:true};
-    const c=col(l.leg),xs=kmTicks(total),gradId=`ec-wash-${data.id}-${l.leg}`;
+    const sc=SKETCH_COLORS[(l.leg-1)%SKETCH_COLORS.length],c=sc.stroke,wCol=sc.wash;
+    const xs=kmTicks(total),uid=`${data.id}-${l.leg}`;
+    const gradId=`ec-wash-${uid}`,inkId=`ec-ink-${uid}`,wcId=`ec-wc-${uid}`,areaClipId=`ec-area-${uid}`;
     const d=pts.map((p,i)=>`${i?'L':'M'}${sx(p.x).toFixed(1)},${sy(p.e).toFixed(1)}`).join('');
     const peakPt=pts.reduce((best,p)=>p.e>best.e?p:best,pts[0]);
     const startPt=pts[0],endPt=pts.at(-1);
+    const areaD=`${d}L${sx(endPt.x).toFixed(1)},${(H-m.b).toFixed(1)}L${sx(startPt.x).toFixed(1)},${(H-m.b).toFixed(1)}Z`;
 
     let h=`<defs>
       <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${c}" stop-opacity=".36"/>
-        <stop offset="55%" stop-color="${c}" stop-opacity=".19"/>
-        <stop offset="100%" stop-color="${c}" stop-opacity=".07"/>
+        <stop offset="0%" stop-color="${wCol}" stop-opacity=".36"/>
+        <stop offset="52%" stop-color="${wCol}" stop-opacity=".18"/>
+        <stop offset="100%" stop-color="${wCol}" stop-opacity=".04"/>
       </linearGradient>
+      <filter id="${inkId}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+        <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="2" seed="${l.leg*7+3}" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.45" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="${wcId}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="${l.leg*13+5}" result="wcNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="wcNoise" scale="4.2" xChannelSelector="R" yChannelSelector="G" result="wcDisp"/>
+        <feGaussianBlur in="wcDisp" stdDeviation="0.55"/>
+      </filter>
+      <clipPath id="${areaClipId}"><path d="${areaD}"/></clipPath>
     </defs>`;
 
-    // Soft horizontal & vertical paper gridlines
+    // Soft hand-sketched paper gridlines
     for(const e of ticks){
       const y=sy(e);
-      h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${e===lo?'#6e5f59':'#dfd5cb'}" stroke-width="${e===lo?1.5:1}"/>`;
-      h+=`<text x="${m.l-10}" y="${(y+4.5).toFixed(1)}" text-anchor="end" font-size="13.5" font-weight="600" fill="#4f4045">${altLabel(e,step)}m</text>`;
+      if(e===lo){
+        h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#7a6860" stroke-width="1.5" filter="url(#${inkId})"/>`;
+      }else{
+        h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e3d8cb" stroke-width="1" stroke-dasharray="3 3"/>`;
+      }
+      h+=`<text x="${m.l-10}" y="${(y+4.5).toFixed(1)}" text-anchor="end" font-size="13.5" font-weight="600" fill="#544448">${altLabel(e,step)}m</text>`;
     }
     for(const x of xs){
       const gx=sx(x);
-      if(x>0&&x<total)h+=`<line x1="${gx.toFixed(1)}" x2="${gx.toFixed(1)}" y1="${m.t-14}" y2="${H-m.b}" stroke="#e7ded4" stroke-width="1"/>`;
+      if(x>0&&x<total)h+=`<line x1="${gx.toFixed(1)}" x2="${gx.toFixed(1)}" y1="${m.t-14}" y2="${H-m.b}" stroke="#e7ddd0" stroke-width="1" stroke-dasharray="3 4"/>`;
     }
-    // Warm-ink Y axis
-    h+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t-18}" y2="${H-m.b}" stroke="#6e5f59" stroke-width="1.5"/>`;
+    // Hand-inked Y axis
+    h+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t-18}" y2="${H-m.b}" stroke="#7a6860" stroke-width="1.5" filter="url(#${inkId})"/>`;
 
-    // Watercolor wash fill + crisp elevation curve in the leg's original color
-    h+=`<path d="${d}L${sx(endPt.x).toFixed(1)},${(H-m.b).toFixed(1)}L${sx(startPt.x).toFixed(1)},${(H-m.b).toFixed(1)}Z" fill="url(#${gradId})"/>`;
-    h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    // Layered watercolor pigment wash + wet-edge bloom clipped cleanly inside the terrain
+    h+=`<g clip-path="url(#${areaClipId})">
+      <rect x="${m.l}" y="${m.t-20}" width="${W-m.l-m.r}" height="${H-m.b-m.t+22}" fill="url(#${gradId})"/>
+      <path d="${d}" fill="none" stroke="${wCol}" stroke-width="10" opacity=".20" filter="url(#${wcId})"/>
+      <path d="${d}" fill="none" stroke="${c}" stroke-width="4.5" opacity=".16" filter="url(#${wcId})" transform="translate(0,3)"/>
+    </g>`;
+    // Hand-drawn watercolor brush stroke + fine sepia fountain-pen contour line
+    h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" opacity=".88" filter="url(#${inkId})"/>`;
+    h+=`<path d="${d}" fill="none" stroke="#4d373b" stroke-width="0.95" stroke-linejoin="round" stroke-linecap="round" opacity=".46" filter="url(#${inkId})" transform="translate(0,0.7)"/>`;
 
     // X-axis distance ticks
     xs.forEach((x,i)=>{
-      h+=`<text x="${sx(x).toFixed(1)}" y="${H-22}" text-anchor="${i===0?'start':i===xs.length-1?'end':'middle'}" font-size="13.5" font-weight="600" fill="#4f4045">${sampleLabel(x)}${i===xs.length-1?'km':''}</text>`;
+      h+=`<text x="${sx(x).toFixed(1)}" y="${H-22}" text-anchor="${i===0?'start':i===xs.length-1?'end':'middle'}" font-size="13.5" font-weight="600" fill="#544448">${sampleLabel(x)}${i===xs.length-1?'km':''}</text>`;
     });
 
     // Start point (hand-drawn pennant flag only on Leg 1)
     const isFirstLeg=l.leg===1,isLastLeg=l.leg===data.legs.length;
     const stX=sx(startPt.x),stY=sy(startPt.e);
     const stFlagTop=Math.max(m.t+22,Math.min(H-m.b-95,stY-78));
-    h+=`<circle cx="${stX.toFixed(1)}" cy="${stY.toFixed(1)}" r="4.8" fill="${c}" stroke="#faf6f0" stroke-width="1.8"/>`;
+    h+=`<circle cx="${stX.toFixed(1)}" cy="${stY.toFixed(1)}" r="4.6" fill="${c}" stroke="#faf6f0" stroke-width="1.8"/>`;
     if(isFirstLeg){
       h+=`<line x1="${stX.toFixed(1)}" y1="${(stY-5).toFixed(1)}" x2="${(stX+18).toFixed(1)}" y2="${(stFlagTop+4).toFixed(1)}" stroke="#5e4b45" stroke-width="1.5"/>`;
       h+=`<g transform="translate(${(stX+12).toFixed(1)},${(stFlagTop-18).toFixed(1)})">
@@ -410,7 +446,7 @@ export async function renderEkidenCourse(root,{id,t,base='.',lang,leg}={}){
     // Finish point (hand-drawn checkered flag only on the final leg)
     const enX=sx(endPt.x),enY=sy(endPt.e);
     const enFlagTop=Math.max(m.t+24,Math.min(H-m.b-72,enY-54));
-    h+=`<circle cx="${enX.toFixed(1)}" cy="${enY.toFixed(1)}" r="4.8" fill="${c}" stroke="#faf6f0" stroke-width="1.8"/>`;
+    h+=`<circle cx="${enX.toFixed(1)}" cy="${enY.toFixed(1)}" r="4.6" fill="${c}" stroke="#faf6f0" stroke-width="1.8"/>`;
     if(isLastLeg){
       h+=`<g transform="translate(${(enX+3).toFixed(1)},${(enFlagTop+2).toFixed(1)})">
         <line x1="0" y1="44" x2="8" y2="6" stroke="#59162c" stroke-width="1.8" stroke-linecap="round"/>
