@@ -5,18 +5,18 @@ import {canonicalAthleteName} from './athlete-names.js';
 import {EKIDEN_LANDMARKS} from '../data/ekiden-landmarks.js';
 // Ekiden course page module (vanilla ESM). Renders {hak|izu|zen} from data/ekiden-course-<id>.json.
 // Usage: const m=await import('./ekiden-course.js'); await m.renderEkidenCourse(el,{id:'hak',t,lang,base:'.'}); ... m.destroyEkidenCourse();
-// Muted Japanese watercolor pigment tones (和色・淡彩) shared across leg chips, map routes, and elevation cards
+// Deepened macaron palette (深马卡龙色) shared across leg chips, Leaflet map routes, and watercolor elevation cards
 const SKETCH_COLORS=[
-  {stroke:'#8c4a49',wash:'#b3706b'}, // 1区 蘇芳茶
-  {stroke:'#9a6443',wash:'#c18d67'}, // 2区 柿渋
-  {stroke:'#8c733d',wash:'#b59d65'}, // 3区 朽葉
-  {stroke:'#4e7560',wash:'#799e89'}, // 4区 若竹
-  {stroke:'#476d74',wash:'#73979d'}, // 5区 浅葱鼠
-  {stroke:'#5d5782',wash:'#8983ac'}, // 6区 藤鼠
-  {stroke:'#785272',wash:'#a17c9b'}, // 7区 葡萄鼠
-  {stroke:'#8c4d5e',wash:'#b67988'}, // 8区 梅鼠（早稲田淡紅）
-  {stroke:'#725742',wash:'#9d816a'}, // 9区 焦茶
-  {stroke:'#4b5b6d',wash:'#77879a'}  // 10区 藍鉄
+  {stroke:'#c95b68',wash:'#df8590'}, // 1区 深草莓
+  {stroke:'#d4824a',wash:'#e6a373'}, // 2区 深杏桃
+  {stroke:'#c79b3b',wash:'#ddba66'}, // 3区 深蜂蜜黄
+  {stroke:'#4f9c76',wash:'#7bc09d'}, // 4区 深薄荷绿
+  {stroke:'#438fa8',wash:'#6fb5cc'}, // 5区 深海盐蓝
+  {stroke:'#6972c4',wash:'#929ae0'}, // 6区 深薰衣草蓝
+  {stroke:'#9a68b8',wash:'#bc90d4'}, // 7区 深香芋紫
+  {stroke:'#c46386',wash:'#de8eab'}, // 8区 深覆盆子粉
+  {stroke:'#a17456',wash:'#c49b7e'}, // 9区 深焦糖可可
+  {stroke:'#5578a3',wash:'#7fa1c9'}  // 10区 深蓝莓蓝
 ];
 const COLORS=SKETCH_COLORS.map(c=>c.stroke);
 const STATION_ZH={
