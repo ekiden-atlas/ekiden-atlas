@@ -750,7 +750,11 @@ html[lang="ja"] .home-ob-ticker-track{font-family:"Hiragino Mincho ProN","Yu Min
 .ec-panel .hint{color:var(--muted);font-size:13.5px}
 .ec-profile{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;box-shadow:var(--shadow)}
 .ec-profile.is-leg{
-  background:radial-gradient(circle at 18% 12%,rgba(255,253,249,.92),rgba(248,243,235,.97)),#faf6f0;
+  background:
+    radial-gradient(circle at 18% 12%,rgba(255,253,249,.86),rgba(247,241,232,.95)),
+    repeating-linear-gradient(0deg,rgba(130,104,80,.018) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(90deg,rgba(130,104,80,.014) 0 1px,transparent 1px 5px),
+    #faf6f0;
   border:1px solid #dfd3c5;
   border-radius:16px;
   padding:22px 24px 16px;
