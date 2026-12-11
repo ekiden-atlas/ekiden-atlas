@@ -5,8 +5,7 @@ import {canonicalAthleteName} from './athlete-names.js';
 import {EKIDEN_LANDMARKS} from '../data/ekiden-landmarks.js';
 // Ekiden course page module (vanilla ESM). Renders {hak|izu|zen} from data/ekiden-course-<id>.json.
 // Usage: const m=await import('./ekiden-course.js'); await m.renderEkidenCourse(el,{id:'hak',t,lang,base:'.'}); ... m.destroyEkidenCourse();
-const COLORS=['#c0392b','#e67e22','#c9a227','#2e8b57','#1f7a8c','#5b4bb7','#9b3f9b','#d6336c','#7a5230','#34495e'];
-// Muted Japanese watercolor pigment tones (和色・淡彩) for hand-drawn leg elevation cards
+// Muted Japanese watercolor pigment tones (和色・淡彩) shared across leg chips, map routes, and elevation cards
 const SKETCH_COLORS=[
   {stroke:'#8c4a49',wash:'#b3706b'}, // 1区 蘇芳茶
   {stroke:'#9a6443',wash:'#c18d67'}, // 2区 柿渋
@@ -19,6 +18,7 @@ const SKETCH_COLORS=[
   {stroke:'#725742',wash:'#9d816a'}, // 9区 焦茶
   {stroke:'#4b5b6d',wash:'#77879a'}  // 10区 藍鉄
 ];
+const COLORS=SKETCH_COLORS.map(c=>c.stroke);
 const STATION_ZH={
   '大手町':'大手町','鶴見':'鹤见','戸塚':'户塚','平塚':'平塚','小田原':'小田原','芦ノ湖':'芦之湖',
   '出雲大社正面鳥居前':'出云大社正门鸟居前',
