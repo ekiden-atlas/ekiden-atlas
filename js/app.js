@@ -214,6 +214,11 @@ function entryAthleteItem(name,prefix=''){
  return `<li>${prefix}${grade?`<span class="schedule-athlete-grade">${E(grade)}</span>`:''}${competitionAthlete(name)}${ekidenRoleBadge(name)}</li>`;
 }
 const clubNews=[
+ {competition:'hakone-2027',date:'2026-12-12',title:['铃木琉胤谈箱根赛前训练','鈴木琉胤談箱根賽前訓練','鈴木琉胤が語る箱根前の練習'],publisher:'読売新聞',url:'https://www.yomiuri.co.jp/hakone-ekiden/news/20261212-GYT1T00310/'},
+ {competition:'hakone-2027',date:'2026-12-12',title:['本田桜二郎谈自己的目标','本田桜二郎談自己的目標','本田桜二郎が語る自身の目標'],publisher:'スポーツ報知',url:'https://hochi.news/articles/20261212-OHT1T51248.html'},
+ {competition:'hakone-2027',date:'2026-12-12',title:['増子陽太谈早稻田队内的将棋热潮','増子陽太談早稻田隊內的將棋熱潮','増子陽太が語る早大の将棋ブーム'],publisher:'スポーツ報知',url:'https://hochi.news/articles/20261212-OHT1T51240.html'},
+ {competition:'hakone-2027',date:'2026-12-11',title:['第103届箱根驿传官方节目册开售','第103屆箱根驛傳官方節目冊開售','第103回箱根駅伝の公式プログラム販売開始'],publisher:'箱根駅伝公式サイト',url:'https://www.hakone-ekiden.jp/topics/48aaa9e1827749500610ac61b8e2a3f1f0cfbb8e.html'},
+ {competition:'hakone-2027',date:'2026-12-10',title:['花田胜彦教练谈早稻田三名新生备战箱根','花田勝彥教練談早稻田三名新生備戰箱根','花田勝彦監督が語る早大ルーキー3人の箱根への準備'],publisher:'読売新聞',url:'https://www.yomiuri.co.jp/hakone-ekiden/news/20261210-GYT1T00370/'},
  {competition:'hakone-2027',date:'2026-12-10',title:['第103届箱根驿传公布队伍注册名单','第103屆箱根驛傳公布隊伍註冊名單','第103回箱根駅伝のチームエントリー'],publisher:'箱根駅伝公式サイト',url:'https://www.hakone-ekiden.jp/topics/bfa6ff6ccc5fbed411e4d5f8f04a8d45e32d7653.html'},
  {competition:'nittai-334',date:'2026-11-28',title:['第334回日体大长距离赛早稻田成绩','第334回日體大長距離賽早稻田成績','第334回日体大長距離競技会の早稲田の結果'],publisher:'早稲田大学競走部',url:'https://waseda-ac.jp/competition/detail/1079'},
  {competition:'hakone-2027',date:'2026-11-25',title:['第103届箱根驿传公布竞赛规程','第103屆箱根驛傳公布競賽規程','第103回箱根駅伝の開催要項'],publisher:'箱根駅伝公式サイト',url:'https://www.hakone-ekiden.jp/topics/05faf13c7bfedf84386942d753ba43c6969ada48.html'},
@@ -222,7 +227,7 @@ const clubNews=[
  {competition:'all-japan-58',date:'2026-11-03',title:['全日本大学驿传夺冠发布会','全日本大學驛傳奪冠記者會','全日本大学駅伝の優勝会見'],publisher:'早稲田スポーツ新聞会',url:'https://wasedasports-sousupo.com/news/trackandfield/ekiden/300863/'}
 ];
 function renderClubNews(competition){
- const rows=competition?clubNews.filter(row=>row.competition===competition):clubNews.slice(0,5);
+ const rows=competition?clubNews.filter(row=>row.competition===competition):clubNews.slice(0,8);
  if(!rows.length)return '';
  const index={zh:0,'zh-Hant':1,ja:2}[language()];
  return `<section class="${competition?'':'wrap section'}" aria-labelledby="club-news-title">
